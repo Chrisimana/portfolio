@@ -21,6 +21,14 @@ lifestyle education. The entire interface, its user flows, and its visual
 system were designed in Figma first, then implemented as code. That
 implementation lives as a separate project, EcoTopia Sphere.
 
+## Project Context
+
+This design is part of the final project for the Web Design course in the
+Informatics Study Program at Institut Teknologi Kalimantan (ITK). The
+original design can be viewed in Figma through the Demo link above, and its
+implementation as the actual website is live at
+[ecotopia-sphere.vercel.app](https://ecotopia-sphere.vercel.app/).
+
 ## My Role
 
 I worked as the UI/UX Designer and also built it. The design work covered the

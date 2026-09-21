@@ -34,6 +34,15 @@ dan gaya hidup berkelanjutan dalam konteks kota cerdas, menghubungkan
 edukasi, aksi komunitas, dan inovasi teknologi hijau dalam satu ekosistem
 digital.
 
+## Konteks Proyek
+
+EcoTopia Sphere adalah proyek akhir mata kuliah Desain Web pada Program Studi
+Informatika, Institut Teknologi Kalimantan (ITK). Proyek ini dikerjakan utuh
+dari desain hingga implementasi: rancangan antarmuka aslinya dibuat di
+[Figma](https://www.figma.com/design/lhdJK3EnwUYlHKJQvdhUNK/Website-%7C-EcoTopia-Sphere?node-id=3-11),
+lalu diwujudkan menjadi situs web yang berjalan di
+[ecotopia-sphere.vercel.app](https://ecotopia-sphere.vercel.app/).
+
 ## Masalah
 
 Edukasi tentang gaya hidup ramah lingkungan sering tersebar di berbagai

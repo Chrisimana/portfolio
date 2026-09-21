@@ -21,6 +21,14 @@ ramah lingkungan. Seluruh antarmuka, alur pengguna, dan sistem visualnya saya
 rancang lebih dulu di Figma sebelum diimplementasikan menjadi kode. Halaman
 implementasinya ada sebagai project tersendiri, EcoTopia Sphere.
 
+## Konteks Proyek
+
+Rancangan ini adalah bagian dari proyek akhir mata kuliah Desain Web pada
+Program Studi Informatika, Institut Teknologi Kalimantan (ITK). Desain
+aslinya bisa dilihat di Figma lewat tautan Demo di atas, dan hasil
+implementasinya sebagai situs web asli dapat dibuka di
+[ecotopia-sphere.vercel.app](https://ecotopia-sphere.vercel.app/).
+
 ## Peran Saya
 
 Saya berperan sebagai UI/UX Designer sekaligus yang membangunnya. Pekerjaan

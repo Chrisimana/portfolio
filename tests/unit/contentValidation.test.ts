@@ -34,7 +34,7 @@ describe('validasi konten', () => {
   })
 
   it('validate MENGGAGALKAN (exit 1) saat sebuah field frontmatter dirusak', async () => {
-    const target = join(sandbox, 'content/id/projects/winterra.md')
+    const target = join(sandbox, 'content/id/projects/saferoute.md')
     const md = await readFile(target, 'utf8')
     await writeFile(target, md.replace(/^category:.*$/m, 'category: WEBSITE'))
 

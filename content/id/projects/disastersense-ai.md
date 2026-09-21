@@ -34,6 +34,11 @@ masyarakat Indonesia mempersiapkan diri menghadapi bencana alam dengan
 menganalisis data cuaca real-time dan menghitung tingkat risiko bencana
 secara otomatis berdasarkan lokasi pengguna.
 
+## Konteks Proyek
+
+DisasterSense AI dibuat untuk lomba "IDCamp 2025 Developer Challenge: Small
+Apps for Big Preparedness" yang diselenggarakan oleh Dicoding Indonesia.
+
 ## Masalah
 
 Sistem peringatan bencana yang ada seringkali terlalu teknis untuk dipahami

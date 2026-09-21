@@ -34,6 +34,11 @@ communities prepare for natural disasters by analyzing real-time weather data
 and automatically calculating disaster risk levels based on the user's
 location.
 
+## Project Context
+
+DisasterSense AI was built for the "IDCamp 2025 Developer Challenge: Small
+Apps for Big Preparedness" competition organized by Dicoding Indonesia.
+
 ## Problem
 
 Existing disaster warning systems are often too technical for the general

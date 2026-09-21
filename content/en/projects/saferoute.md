@@ -34,6 +34,11 @@ respond to natural disasters through real-time information and easy to
 understand guidance all running directly in the browser with no extra
 installation.
 
+## Project Context
+
+SafeRoute was built for the "IDCamp 2025 Developer Challenge: Small Apps for
+Big Preparedness" competition organized by Dicoding Indonesia.
+
 ## Problem
 
 Disaster risk information is often hard to access in an understandable form,

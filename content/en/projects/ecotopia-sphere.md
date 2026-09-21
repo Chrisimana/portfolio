@@ -34,6 +34,16 @@ sustainable living in the context of smart cities, connecting education,
 community action, and green technology innovation into one digital
 ecosystem.
 
+## Project Context
+
+EcoTopia Sphere is the final project for the Web Design course in the
+Informatics Study Program at Institut Teknologi Kalimantan (ITK). It was
+delivered end to end, from design to implementation: the original interface
+design was made in
+[Figma](https://www.figma.com/design/lhdJK3EnwUYlHKJQvdhUNK/Website-%7C-EcoTopia-Sphere?node-id=3-11),
+then built into the live website at
+[ecotopia-sphere.vercel.app](https://ecotopia-sphere.vercel.app/).
+
 ## Problem
 
 Education about eco-friendly living is often scattered across disconnected

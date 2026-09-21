@@ -32,13 +32,11 @@ Portofolio ini menampilkan proyek pengembangan dan desain yang telah saya kerjak
 
 | Proyek | Ringkasan | Tautan |
 |--------|-----------|--------|
-| **WinterRa** | Platform liburan akhir tahun interaktif dengan pengalaman 3D, kalkulator budget, dan checklist packing | [Demo](https://winterra.vercel.app/) · [Kode](https://github.com/Chrisimana/winterra) |
-| **SafeRoute** | Platform kesiapsiagaan bencana dengan peta risiko interaktif, cuaca real-time, dan jalur evakuasi | [Demo](https://saferoute-drab.vercel.app/#/) · [Kode](https://github.com/Chrisimana/saferoute) |
-| **DisasterSense AI** | Sistem peringatan dini bencana berbasis lokasi yang menghitung tingkat risiko dari data cuaca real-time | [Demo](https://disastersense-ai.vercel.app/) · [Kode](https://github.com/Chrisimana/disastersense-ai) |
-| **Ecotopia Sphere** | Platform edukasi gaya hidup ramah lingkungan dengan showcase teknologi hijau dan ruang aksi komunitas | [Demo](https://ecotopia-sphere.vercel.app/) · [Kode](https://github.com/Chrisimana/ecotopia-sphere) |
-| **EcoTopia Sphere (Desain UI/UX)** | Perancangan antarmuka, alur pengguna, dan sistem komponen untuk EcoTopia Sphere, dikerjakan di Figma | [Figma](https://www.figma.com/design/lhdJK3EnwUYlHKJQvdhUNK/Website-%7C-EcoTopia-Sphere?node-id=3-11) |
+| **SafeRoute** | Platform kesiapsiagaan bencana dengan peta risiko interaktif, cuaca real-time, dan jalur evakuasi (proyek lomba IDCamp 2025 Developer Challenge oleh Dicoding Indonesia) | [Demo](https://saferoute-drab.vercel.app/#/) · [Kode](https://github.com/Chrisimana/saferoute) |
+| **DisasterSense AI** | Sistem peringatan dini bencana berbasis lokasi yang menghitung tingkat risiko dari data cuaca real-time (proyek lomba IDCamp 2025 Developer Challenge oleh Dicoding Indonesia) | [Demo](https://disastersense-ai.vercel.app/) · [Kode](https://github.com/Chrisimana/disastersense-ai) |
+| **Ecotopia Sphere** | Platform edukasi gaya hidup ramah lingkungan dengan showcase teknologi hijau dan ruang aksi komunitas (proyek akhir mata kuliah Desain Web, Informatika ITK) | [Demo](https://ecotopia-sphere.vercel.app/) · [Kode](https://github.com/Chrisimana/ecotopia-sphere) |
+| **EcoTopia Sphere (Desain UI/UX)** | Perancangan antarmuka, alur pengguna, dan sistem komponen untuk EcoTopia Sphere, dikerjakan di Figma (bagian dari proyek akhir mata kuliah Desain Web, Informatika ITK) | [Figma](https://www.figma.com/design/lhdJK3EnwUYlHKJQvdhUNK/Website-%7C-EcoTopia-Sphere?node-id=3-11) |
 | **NearBy Balikpapan** | Direktori UMKM berbasis lokasi untuk menemukan usaha kecil menengah terdekat di Balikpapan (proyek tim, peran saya: Front-End & UI/UX) | [Demo](https://nearbybalikpapan.com/) · [Kode](https://github.com/Yoga141/NearBy-Bringing-Busines) |
-| **Finara** | Simulator edukasi keuangan pribadi tanpa akun untuk memahami pemasukan, mengatur pengeluaran, dan merencanakan tabungan | [Demo](https://finara-eight.vercel.app/) · [Kode](https://github.com/Chrisimana/finara) |
 
 Detail tiap proyek tersedia di halaman situs.
 

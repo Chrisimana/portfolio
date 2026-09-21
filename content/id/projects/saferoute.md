@@ -34,6 +34,11 @@ mempersiapkan diri dan merespons bencana alam lewat informasi real-time dan
 panduan yang mudah dipahami. Semuanya berjalan langsung di browser tanpa
 instalasi aplikasi tambahan.
 
+## Konteks Proyek
+
+SafeRoute dibuat untuk lomba "IDCamp 2025 Developer Challenge: Small Apps for
+Big Preparedness" yang diselenggarakan oleh Dicoding Indonesia.
+
 ## Masalah
 
 Informasi risiko bencana sering kali sulit diakses dalam bentuk yang mudah

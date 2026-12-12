@@ -10,7 +10,7 @@ backend:
   repo: Chrisimana/portfolio
   branch: main
   # Ganti dengan URL Sveltia CMS Authenticator milikmu (lihat docs/ADMIN-SETUP.md).
-  base_url: https://GANTI-DENGAN-URL-WORKER.workers.dev
+  base_url: https://sveltia-cms-auth.chrisimana.workers.dev
   commit_messages:
     create: 'konten: tambah {{collection}} "{{slug}}"'
     update: 'konten: ubah {{collection}} "{{slug}}"'

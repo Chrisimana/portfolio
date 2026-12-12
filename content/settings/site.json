@@ -23,7 +23,7 @@
       "platform": "instagram",
       "url": "https://www.instagram.com/chrisimana/",
       "label": "",
-      "showInSidebar": true
+      "showInSidebar": false
     },
     {
       "platform": "kaggle",
@@ -35,7 +35,7 @@
       "platform": "medium",
       "url": "https://medium.com/@chrisimana",
       "label": "",
-      "showInSidebar": true
+      "showInSidebar": false
     },
     {
       "platform": "artstation",
@@ -65,9 +65,10 @@
       "platform": "hugging-face",
       "url": "https://huggingface.co/Chrisimana",
       "label": "",
-      "showInSidebar": false
+      "showInSidebar": true
     }
   ],
+  "contactSocialOrder": "alphabetical",
   "workModes": [],
   "navigation": {
     "about": true,

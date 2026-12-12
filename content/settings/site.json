@@ -5,7 +5,7 @@
     "alt": "Foto profil Christian Imanuel Admojo"
   },
   "email": "christianimanueladmojo@gmail.com",
-  "cvUrl": "",
+  "cvUrl": "/uploads/cv/CV_Christian Imanuel Admojo.pdf",
   "socials": [
     {
       "platform": "github",
@@ -20,6 +20,41 @@
     {
       "platform": "instagram",
       "url": "https://www.instagram.com/chrisimana/",
+      "label": ""
+    },
+    {
+      "platform": "kaggle",
+      "url": "https://www.kaggle.com/chrisimana",
+      "label": ""
+    },
+    {
+      "platform": "medium",
+      "url": "https://medium.com/@chrisimana",
+      "label": ""
+    },
+    {
+      "platform": "artstation",
+      "url": "https://www.artstation.com/chrisimana",
+      "label": ""
+    },
+    {
+      "platform": "youtube",
+      "url": "https://www.youtube.com/@Chrisimana",
+      "label": ""
+    },
+    {
+      "platform": "flickr",
+      "url": "https://www.flickr.com/photos/205234938@N04/",
+      "label": ""
+    },
+    {
+      "platform": "wattpad",
+      "url": "https://www.wattpad.com/user/Chrisimana",
+      "label": ""
+    },
+    {
+      "platform": "hugging-face",
+      "url": "https://huggingface.co/Chrisimana",
       "label": ""
     }
   ],

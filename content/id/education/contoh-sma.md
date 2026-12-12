@@ -1,12 +1,11 @@
 ---
-institution: "Contoh — SMA Negeri Contoh"
-degree: "SMA"
-major: "MIPA"
-location: "Balikpapan"
-logo: /uploads/education/contoh-logo-2.webp
-start: 2020-07-01
-end: 2023-06-30
+institution: SMA Negeri 1 Samarinda
+logo: /uploads/education/smansa.webp
+degree: SMA
+major: MIPA
+gpa: ''
+start: 2021-06-14
+end: 2024-04-30
+location: Samarinda
 published: true
 ---
-
-Ini entri contoh. Ganti atau hapus lewat panel admin.

@@ -1,12 +1,11 @@
 ---
-institution: "Example — Example Senior High School"
-degree: "High School"
-major: "Science"
-location: "Balikpapan"
-logo: /uploads/education/contoh-logo-2.webp
-start: 2020-07-01
-end: 2023-06-30
+institution: SMA Negeri 1 Samarinda
+logo: /uploads/education/smansa.webp
+degree: High School
+major: Science
+gpa: ''
+start: 2021-06-14
+end: 2024-04-30
+location: Samarinda
 published: true
 ---
-
-This is an example entry. Replace or delete it from the admin panel.

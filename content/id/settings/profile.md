@@ -8,6 +8,8 @@ shortBio: Seorang mahasiswa Jurusan Informatika di Institut Teknologi Kalimantan
 languages:
   - name: Indonesia
     level: Penutur asli
+  - name: Inggris
+    level: Dasar
 seo:
   title: Personal Web Christian Imanuel Admojo
   description: Selamat datang di website pribadi saya, tempat untuk mengenal saya dan berbagai proyek yang telah saya kerjakan.

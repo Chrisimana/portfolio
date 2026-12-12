@@ -8,6 +8,8 @@ shortBio: An adaptive and communicative Informatics student at the Institut Tekn
 languages:
   - name: Indonesian
     level: Native
+  - name: English
+    level: Basic
 seo:
   title: Christian Imanuel Admojo's Portfolio
   description: Welcome to my personal website, a place to get to know me and explore the projects I have worked on.

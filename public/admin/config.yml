@@ -156,6 +156,19 @@ collections:
                 required: false
                 maxlength: 40
                 hint: 'Kosongkan untuk memakai nama platform. WAJIB diisi bila Platform = Lainnya, mis. "Portofolio lama". Nomor WhatsApp tidak pernah ditampilkan, kecuali kamu tulis sendiri di sini.'
+              - name: showInSidebar
+                label: Tampilkan di sidebar
+                widget: boolean
+                default: false
+                hint: Maksimal 5 akun yang dicentang akan tampil sebagai ikon di sidebar. Semua akun tetap tampil di halaman Kontak.
+          - name: contactSocialOrder
+            label: Urutan media sosial di halaman Kontak
+            widget: select
+            default: alphabetical
+            options:
+              - { label: Abjad (A–Z), value: alphabetical }
+              - { label: Sesuai urutan daftar, value: list }
+            hint: Abjad mengurutkan kartu berdasarkan nama platform atau Teks tampilan. Ikon di sidebar selalu mengikuti urutan daftar.
           - name: workModes
             label: Mode kerja yang bersedia
             widget: select

@@ -18,6 +18,7 @@ import {
   PROJECT_STATUSES,
   PROJECT_SUBCATEGORIES,
   PROJECT_TYPES,
+  CONTACT_SOCIAL_ORDERS,
   SOCIAL_PLATFORM_VALUES,
   TECH_CATEGORIES,
   WORK_MODES,
@@ -108,6 +109,8 @@ export const socialLinkSchema = z.object({
   url: httpsUrl,
   /** Teks tampilan; kosong = nama platform. Wajib bila platform = Lainnya. */
   label: emptyToUndefined(trimmed.max(40)),
+  /** Tampil sebagai ikon di sidebar (maks. SIDEBAR_SOCIALS_MAX; kelebihannya hanya diperingatkan). */
+  showInSidebar: z.boolean().default(false),
 }).superRefine((link, ctx) => {
   if (link.platform === 'other' && !link.label) {
     ctx.addIssue({
@@ -138,6 +141,8 @@ export const siteSchema = z.object({
   /** Kosong = tombol unduh CV disembunyikan. */
   cvUrl: emptyToUndefined(cvLink),
   socials: optionalList(socialLinkSchema, LIMITS.socialsMax),
+  /** Urutan kartu di halaman Kontak. Sidebar selalu mengikuti urutan daftar. */
+  contactSocialOrder: z.enum(CONTACT_SOCIAL_ORDERS).default('alphabetical'),
   workModes: optionalList(z.enum(WORK_MODES)),
   navigation: navigationSchema.default({}),
   seo: z.object({

@@ -1,6 +1,6 @@
 import type { IconName } from '~/components/ui/iconRegistry'
-import { SOCIAL_PLATFORMS } from '~~/shared/constants'
-import type { SocialPlatformDef } from '~~/shared/constants'
+import { SIDEBAR_SOCIALS_MAX, SOCIAL_PLATFORMS } from '~~/shared/constants'
+import type { ContactSocialOrder, SocialPlatformDef } from '~~/shared/constants'
 
 export interface SocialMeta {
   icon: IconName
@@ -53,4 +53,27 @@ const META = new Map<string, SocialMeta>(SOCIAL_PLATFORMS.map((p: SocialPlatform
 
 export function socialMeta(platform: string): SocialMeta {
   return META.get(platform) ?? META.get('other')!
+}
+
+/**
+ * Akun untuk ikon sidebar: yang dicentang "Tampilkan di sidebar", sesuai urutan daftar,
+ * maksimal `max`. Bila tidak ada yang dicentang, `max` akun teratas supaya sidebar tidak kosong.
+ */
+export function pickSidebarSocials<T extends { showInSidebar?: boolean }>(list: readonly T[], max = SIDEBAR_SOCIALS_MAX): T[] {
+  const checked = list.filter(social => social.showInSidebar)
+  return (checked.length ? checked : list).slice(0, max)
+}
+
+/**
+ * Urutan kartu di halaman Kontak. `alphabetical`: menurut label tampilan (nama platform atau
+ * Teks tampilan), tanpa membedakan huruf besar/kecil; label sama tetap sesuai urutan daftar.
+ */
+export function orderContactSocials<T extends { label: string }>(
+  list: readonly T[],
+  order: ContactSocialOrder = 'alphabetical',
+  locale?: string,
+): T[] {
+  if (order === 'list') return [...list]
+  const collator = new Intl.Collator(locale, { sensitivity: 'accent', numeric: true })
+  return [...list].sort((a, b) => collator.compare(a.label, b.label))
 }

@@ -47,6 +47,24 @@ describe('validasi konten', () => {
     }
   })
 
+  it('lebih dari 5 akun "Tampilkan di sidebar" hanya diperingatkan, build tidak gagal', async () => {
+    const target = join(sandbox, 'content/settings/site.json')
+    const original = await readFile(target, 'utf8')
+    const site = JSON.parse(original)
+    site.socials = ['github', 'gitlab', 'kaggle', 'medium', 'behance', 'youtube'].map(platform => ({
+      platform, url: `https://contoh.com/${platform}`, label: '', showInSidebar: true,
+    }))
+    await writeFile(target, JSON.stringify(site, null, 2))
+    try {
+      const { stdout } = await run('node', [validateScript], { cwd: sandbox })
+      expect(stdout).toContain('Validasi lolos')
+      expect(stdout).toContain('6 akun dicentang "Tampilkan di sidebar"; hanya 5 teratas yang tampil')
+    }
+    finally {
+      await writeFile(target, original)
+    }
+  })
+
   it('field wajib yang hilang dilaporkan sebagai "wajib diisi"', async () => {
     const target = join(sandbox, 'content/id/experience/contoh-magang-front-end.md')
     const original = await readFile(target, 'utf8')

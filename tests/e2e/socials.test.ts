@@ -4,7 +4,7 @@ import { SIDEBAR_SOCIALS_MAX } from '../../shared/constants'
 import { baseURL, gotoHydrated, launchBrowser, openPage } from './browser'
 import { FIXTURE_SOCIALS } from './config'
 
-describe('media sosial: sidebar (5 teratas) dan halaman Kontak (semua)', () => {
+describe('media sosial: sidebar (yang dicentang, maks. 5) dan halaman Kontak (semua, A–Z)', () => {
   let browser: Browser
   let page: Page
 
@@ -17,12 +17,15 @@ describe('media sosial: sidebar (5 teratas) dan halaman Kontak (semua)', () => {
     await browser?.close()
   })
 
-  it('sidebar hanya menampilkan 5 akun teratas, sesuai urutan di admin, plus email', async () => {
+  const inSidebar = FIXTURE_SOCIALS.filter(s => 'sidebar' in s).slice(0, SIDEBAR_SOCIALS_MAX)
+
+  it('sidebar hanya menampilkan akun yang dicentang, urutan daftar, maks. 5, plus email', async () => {
     const links = page.locator('aside a[target="_blank"]')
     expect(await links.count()).toBe(SIDEBAR_SOCIALS_MAX)
     const hrefs = await links.evaluateAll(els => els.map(el => el.getAttribute('href')))
-    expect(hrefs).toEqual(FIXTURE_SOCIALS.slice(0, SIDEBAR_SOCIALS_MAX).map(s => s.url))
-    for (const social of FIXTURE_SOCIALS.slice(0, SIDEBAR_SOCIALS_MAX)) {
+    expect(hrefs).toEqual(inSidebar.map(s => s.url))
+    expect(hrefs).not.toContain(FIXTURE_SOCIALS[0].url) // LinkedIn teratas tapi tidak dicentang.
+    for (const social of inSidebar) {
       const icon = page.locator(`aside a[href="${social.url}"]`)
       expect(await icon.getAttribute('aria-label')).toBe(social.label)
       expect(await icon.locator('svg').count()).toBe(1)
@@ -30,9 +33,13 @@ describe('media sosial: sidebar (5 teratas) dan halaman Kontak (semua)', () => {
     expect(await page.locator('aside a[href^="mailto:"]').count()).toBe(1)
   })
 
-  it('halaman Kontak menampilkan semua akun, berurutan', async () => {
+  it('halaman Kontak menampilkan semua akun, urut abjad (default) menurut label', async () => {
     const hrefs = await page.locator('main ul a[target="_blank"]').evaluateAll(els => els.map(el => el.getAttribute('href')))
-    expect(hrefs).toEqual(FIXTURE_SOCIALS.map(s => s.url))
+    const expected = [...FIXTURE_SOCIALS]
+      .sort((a, b) => a.label.localeCompare(b.label, 'id', { sensitivity: 'accent', numeric: true }))
+      .map(s => s.url)
+    expect(hrefs).toEqual(expected)
+    expect(hrefs[0]).toBe('https://contoh.my.id/arsip') // "Arsip Tulisan" (Teks tampilan) paling depan.
   })
 
   it.each(FIXTURE_SOCIALS.map(s => [s.platform, s] as const))('%s: kartu berlabel, berikon, dan berwarna', async (_, social) => {
@@ -59,7 +66,7 @@ describe('media sosial: sidebar (5 teratas) dan halaman Kontak (semua)', () => {
     const drawer = mobile.getByRole('dialog')
     await drawer.waitFor()
     const list = drawer.locator('ul:has(a[target="_blank"])')
-    expect(await list.locator('a[target="_blank"]').count()).toBe(SIDEBAR_SOCIALS_MAX)
+    expect(await list.locator('a[target="_blank"]').count()).toBe(inSidebar.length)
     const fits = await list.evaluate((el) => {
       const panel = el.closest('.drawer-panel')!.getBoundingClientRect()
       return [...el.querySelectorAll('a')].every((a) => {

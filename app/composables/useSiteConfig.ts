@@ -48,6 +48,7 @@ export function useSocialLinks() {
         key: `${social.platform}-${index}`,
         platform: social.platform,
         url: social.url,
+        showInSidebar: social.showInSidebar ?? false,
         ...meta,
         label: social.label || meta.brand || t(`enums.social.${social.platform}`),
         /**

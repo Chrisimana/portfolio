@@ -351,7 +351,14 @@ async function pinSettings(dir: string): Promise<void> {
   const site = JSON.parse(await readFile(sitePath, 'utf8'))
   site.navigation = { ...site.navigation, blog: true, achievements: false }
   // Hanya "Lainnya" yang memakai Teks tampilan; platform lain memakai nama merek.
-  site.socials = FIXTURE_SOCIALS.map(s => ({ platform: s.platform, url: s.url, label: 'custom' in s ? s.label : '' }))
+  site.socials = FIXTURE_SOCIALS.map(s => ({
+    platform: s.platform,
+    url: s.url,
+    label: 'custom' in s ? s.label : '',
+    showInSidebar: 'sidebar' in s,
+  }))
+  // Urutan Kontak dibiarkan default (Abjad) agar default-nya ikut teruji.
+  delete site.contactSocialOrder
   await writeFile(sitePath, JSON.stringify(site, null, 2))
   for (const locale of ['id', 'en'] as const) {
     const profilePath = join(dir, `content/${locale}/settings/profile.md`)

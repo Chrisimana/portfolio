@@ -101,6 +101,17 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     expect(errors).toContainEqual(expect.stringContaining('site.socials.label: hint harus menyebut'))
   })
 
+  it('field Tampilkan di sidebar dan Urutan media sosial ikut dicek', () => {
+    const config = load()
+    const site = collection(config, 'settings').files!.find(f => f.name === 'site')!
+    const socials = field(site.fields!, 'socials')
+    socials.fields = socials.fields!.filter(f => f.name !== 'showInSidebar')
+    field(site.fields!, 'contactSocialOrder').options!.pop()
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('showInSidebar: field ada di schema zod'))
+    expect(errors).toContainEqual(expect.stringContaining('contactSocialOrder: pilihan'))
+  })
+
   it('field Bidang (focusAreas) di Profil ikut dicek', () => {
     const config = load()
     const settings = collection(config, 'settings')

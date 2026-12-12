@@ -1,7 +1,9 @@
 <script setup lang="ts">
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const site = useSiteConfig()
-const socials = useSocialLinks()
+const all = useSocialLinks()
+/** Semua akun; urutannya sesuai pilihan "Urutan media sosial di halaman Kontak". */
+const socials = computed(() => orderContactSocials(all.value, site.value?.contactSocialOrder, locale.value))
 
 usePageSeo({
   title: () => t('contactPage.title'),

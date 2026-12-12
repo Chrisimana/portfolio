@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import { SIDEBAR_SOCIALS_MAX } from '~~/shared/constants'
-
 const { t } = useI18n()
 const site = useSiteConfig()
 const all = useSocialLinks()
-/** Sidebar hanya memuat akun teratas (urutan = urutan di admin); semuanya ada di halaman Kontak. */
-const socials = computed(() => all.value.slice(0, SIDEBAR_SOCIALS_MAX))
+/** Akun yang dicentang "Tampilkan di sidebar" (maks. 5, urutan daftar); semuanya ada di halaman Kontak. */
+const socials = computed(() => pickSidebarSocials(all.value))
 
 const linkClass
   = 'inline-flex size-10 items-center justify-center text-fg-muted rounded-[var(--radius-md)] '

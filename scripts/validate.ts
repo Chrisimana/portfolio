@@ -11,6 +11,7 @@ import {
   LIMITS,
   profileSchema,
   projectSchema,
+  SIDEBAR_SOCIALS_MAX,
   siteSchema,
   technologySchema,
 } from '../shared/content-schema.ts'
@@ -100,6 +101,10 @@ else {
     const platforms = site.socials.map(s => s.platform)
     const dupes = platforms.filter((p, i) => p !== 'other' && platforms.indexOf(p) !== i)
     if (dupes.length) warn(`content/${siteRel}: platform sosial ganda: ${[...new Set(dupes)].join(', ')}.`)
+    const inSidebar = site.socials.filter(s => s.showInSidebar).length
+    if (inSidebar > SIDEBAR_SOCIALS_MAX) {
+      warn(`content/${siteRel}: ${inSidebar} akun dicentang "Tampilkan di sidebar"; hanya ${SIDEBAR_SOCIALS_MAX} teratas yang tampil.`)
+    }
   }
 }
 

@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { parse } from 'yaml'
-import { SOCIAL_PLATFORMS, SOCIAL_PLATFORM_VALUES, socialAdminLabel, socialLinkSchema } from '~~/shared/content-schema'
+import { SOCIAL_PLATFORMS, SOCIAL_PLATFORM_VALUES, siteSchema, socialAdminLabel, socialLinkSchema } from '~~/shared/content-schema'
 import { personNode } from '~/composables/useStructuredData'
 import { iconRegistry, isIconName } from '~/components/ui/iconRegistry'
-import { contrastRatio, socialMeta } from '~/utils/social'
+import { contrastRatio, orderContactSocials, pickSidebarSocials, socialMeta } from '~/utils/social'
 import type { SiteConfig } from '~~/types'
 
 const root = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
@@ -113,5 +113,68 @@ describe('JSON-LD sameAs', () => {
       ],
     } as unknown as SiteConfig
     expect(personNode(site, 'https://contoh.dev/').sameAs).toEqual(['https://github.com/rani'])
+  })
+})
+
+describe('ikon Kaggle', () => {
+  it('memakai simbol "k" (satu path ringkas), bukan wordmark', async () => {
+    const html = await renderToString(createSSRApp({ render: () => h(iconRegistry['brand-kaggle'], { size: 18 }) }))
+    const d = html.match(/ d="([^"]+)"/)![1]!
+    expect(d.startsWith('M18.825 23.859')).toBe(true)
+    expect(d.length).toBeLessThan(600)
+  })
+})
+
+describe('Tampilkan di sidebar', () => {
+  const acc = (label: string, showInSidebar = false) => ({ label, showInSidebar })
+  const names = (list: Array<{ label: string }>) => list.map(s => s.label)
+
+  it('default false di schema', () => {
+    expect(socialLinkSchema.parse({ platform: 'github', url: 'https://github.com/a' }).showInSidebar).toBe(false)
+  })
+
+  it('hanya akun yang dicentang, sesuai urutan daftar', () => {
+    const list = [acc('A'), acc('B', true), acc('C'), acc('D', true)]
+    expect(names(pickSidebarSocials(list))).toEqual(['B', 'D'])
+  })
+
+  it('maksimal 5 walau lebih banyak yang dicentang', () => {
+    const list = ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map(l => acc(l, true))
+    expect(names(pickSidebarSocials(list))).toEqual(['A', 'B', 'C', 'D', 'E'])
+  })
+
+  it('tidak ada yang dicentang: jatuh kembali ke 5 teratas', () => {
+    const list = ['A', 'B', 'C', 'D', 'E', 'F'].map(l => acc(l))
+    expect(names(pickSidebarSocials(list))).toEqual(['A', 'B', 'C', 'D', 'E'])
+    expect(pickSidebarSocials([])).toEqual([])
+  })
+})
+
+describe('urutan media sosial di halaman Kontak', () => {
+  const list = [
+    { label: 'YouTube' }, { label: 'github' }, { label: 'Arsip Tulisan' }, { label: 'LinkedIn' }, { label: 'itch.io' },
+  ]
+  const names = (items: Array<{ label: string }>) => items.map(s => s.label)
+
+  it('default schema = Abjad', () => {
+    const site = siteSchema.parse({ name: 'Rani' })
+    expect(site.contactSocialOrder).toBe('alphabetical')
+    expect(siteSchema.safeParse({ name: 'Rani', contactSocialOrder: 'acak' }).success).toBe(false)
+  })
+
+  it('Abjad: menurut label tampilan, tanpa membedakan huruf besar/kecil', () => {
+    expect(names(orderContactSocials(list, 'alphabetical', 'id'))).toEqual(['Arsip Tulisan', 'github', 'itch.io', 'LinkedIn', 'YouTube'])
+    expect(names(orderContactSocials(list))).toEqual(['Arsip Tulisan', 'github', 'itch.io', 'LinkedIn', 'YouTube'])
+  })
+
+  it('Abjad: label sama tetap sesuai urutan daftar', () => {
+    const same = [{ label: 'GitHub', url: 1 }, { label: 'github', url: 2 }, { label: 'Behance', url: 3 }]
+    expect(orderContactSocials(same, 'alphabetical', 'en').map(s => s.url)).toEqual([3, 1, 2])
+  })
+
+  it('Sesuai urutan daftar: tidak diubah, dan daftar asli tidak dimutasi', () => {
+    expect(names(orderContactSocials(list, 'list'))).toEqual(names(list))
+    orderContactSocials(list, 'alphabetical')
+    expect(list[0]!.label).toBe('YouTube')
   })
 })

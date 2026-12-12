@@ -157,8 +157,15 @@ export const socialAdminLabel = (p: SocialPlatformDef) => `${SOCIAL_GROUPS[p.gro
 export const isMessagingPlatform = (platform: string) =>
   SOCIAL_PLATFORMS.some(p => p.value === platform && p.group === 'messaging')
 
-/** Sidebar hanya menampilkan sekian akun teratas; halaman Kontak menampilkan semuanya. */
+/**
+ * Sidebar menampilkan paling banyak sekian akun: yang dicentang "Tampilkan di sidebar",
+ * atau (bila tidak ada yang dicentang) sekian akun teratas. Halaman Kontak menampilkan semuanya.
+ */
 export const SIDEBAR_SOCIALS_MAX = 5
+
+/** Urutan kartu media sosial di halaman Kontak. Label admin: "Abjad (A–Z)" / "Sesuai urutan daftar". */
+export const CONTACT_SOCIAL_ORDERS = ['alphabetical', 'list'] as const
+export type ContactSocialOrder = (typeof CONTACT_SOCIAL_ORDERS)[number]
 export const EXPERIENCE_GROUPS = ['work', 'organization'] as const
 export const EXPERIENCE_TYPES = [
   'full_time', 'part_time', 'internship', 'freelance', 'contract',

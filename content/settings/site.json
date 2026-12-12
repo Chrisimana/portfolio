@@ -10,52 +10,62 @@
     {
       "platform": "github",
       "url": "https://github.com/Chrisimana",
-      "label": ""
+      "label": "",
+      "showInSidebar": true
     },
     {
       "platform": "linkedin",
       "url": "https://www.linkedin.com/in/christian-imanuel-admojo-a78102324/",
-      "label": ""
+      "label": "",
+      "showInSidebar": true
     },
     {
       "platform": "instagram",
       "url": "https://www.instagram.com/chrisimana/",
-      "label": ""
+      "label": "",
+      "showInSidebar": true
     },
     {
       "platform": "kaggle",
       "url": "https://www.kaggle.com/chrisimana",
-      "label": ""
+      "label": "",
+      "showInSidebar": true
     },
     {
       "platform": "medium",
       "url": "https://medium.com/@chrisimana",
-      "label": ""
+      "label": "",
+      "showInSidebar": true
     },
     {
       "platform": "artstation",
       "url": "https://www.artstation.com/chrisimana",
-      "label": ""
+      "label": "",
+      "showInSidebar": false
     },
     {
       "platform": "youtube",
       "url": "https://www.youtube.com/@Chrisimana",
-      "label": ""
+      "label": "",
+      "showInSidebar": false
     },
     {
       "platform": "flickr",
       "url": "https://www.flickr.com/photos/205234938@N04/",
-      "label": ""
+      "label": "",
+      "showInSidebar": false
     },
     {
       "platform": "wattpad",
       "url": "https://www.wattpad.com/user/Chrisimana",
-      "label": ""
+      "label": "",
+      "showInSidebar": false
     },
     {
       "platform": "hugging-face",
       "url": "https://huggingface.co/Chrisimana",
-      "label": ""
+      "label": "",
+      "showInSidebar": false
     }
   ],
   "workModes": [],

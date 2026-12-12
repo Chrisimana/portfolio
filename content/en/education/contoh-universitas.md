@@ -1,6 +1,6 @@
 ---
 institution: Institut Teknologi Kalimantan
-logo: /uploads/education/Logo ITK.webp
+logo: /uploads/education/logo-itk.webp
 degree: Bachelor's Degree
 major: Informatics
 gpa: 3,30 / 4,00

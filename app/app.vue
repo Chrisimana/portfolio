@@ -4,10 +4,9 @@ const htmlAttrs = useLocaleHead({ lang: true, dir: true, seo: false })
 useHead(htmlAttrs)
 
 const site = useSiteConfig()
-const { locale } = useI18n()
+const profile = useProfile()
 useHead(() => {
-  const loc = locale.value as 'id' | 'en'
-  const suffix = site.value?.seo.title[loc]?.trim() || site.value?.name?.trim()
+  const suffix = profile.value?.seo?.title?.trim() || site.value?.name?.trim()
   return {
     titleTemplate: (pageTitle?: string) => {
       if (!suffix) return pageTitle ?? ''

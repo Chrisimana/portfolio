@@ -1,0 +1,10 @@
+{
+  "slug": "three-js",
+  "name": "Three.js",
+  "category": "Frontend",
+  "logo": "/images/tech/three-js.svg",
+  "url": "https://threejs.org",
+  "main": true,
+  "order": 160,
+  "visible": true
+}

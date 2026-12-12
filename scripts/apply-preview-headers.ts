@@ -23,7 +23,8 @@ if (!existsSync(OUTPUT_HEADERS)) {
 
 const contents = readFileSync(OUTPUT_HEADERS, 'utf8')
 
-if (contents.includes('X-Robots-Tag: noindex')) {
+// Hanya blok situs (/*) yang dicek: blok /admin/* memang selalu noindex.
+if (contents.includes('/*\n  X-Robots-Tag: noindex')) {
   console.log('[headers] X-Robots-Tag: noindex sudah ada — dilewati.')
   process.exit(0)
 }

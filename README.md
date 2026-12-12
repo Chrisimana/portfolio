@@ -24,7 +24,9 @@
 
 ## 📋 Tentang
 
-Portofolio ini menampilkan proyek pengembangan dan desain yang telah saya kerjakan selama ini. Dibangun sebagai situs statis penuh dengan Nuxt dan Vue, setiap halaman diprerender menjadi HTML saat build, tersedia dalam Bahasa Indonesia dan Inggris, dan di-deploy sebagai berkas statis ke Cloudflare Pages. Prinsip yang dipegang, tanpa database, tanpa admin panel, tanpa API runtime, tanpa dependency yang butuh akun atau API key. Seluruh konten berasal dari berkas, dan konten yang tidak valid menggagalkan build.
+Portofolio ini menampilkan profil, pengalaman, proyek, dan pencapaian saya. Situsnya statis penuh: setiap halaman diprerender menjadi HTML saat build, tersedia dalam Bahasa Indonesia dan Inggris, lalu di-deploy ke Cloudflare Pages. Seluruh isinya berasal dari berkas di `content/` dan bisa dikelola lewat panel admin di `/admin/` tanpa menyentuh kode. Tanpa database, tanpa server runtime, dan semua layanan yang dipakai gratis.
+
+**Halaman:** Beranda · Tentang · Pengalaman · Proyek (+ detail) · Pencapaian · Kontak · Blog (nonaktif secara default). Setiap menu bisa dimatikan dari data; menu yang mati hilang dari sidebar, tidak di-build, dan membalas 404.
 
 ---
 
@@ -45,22 +47,70 @@ Detail tiap proyek tersedia di halaman situs.
 ## 🛠️ Dibangun Dengan
 
 - **Nuxt 4** + **Vue 3** (Composition API) + **TypeScript** (`strict`)
-- **Tailwind CSS 4** : design system dibangun sendiri
-- **Nuxt Content** : Markdown + frontmatter sebagai sumber data tunggal
+- **Tailwind CSS 4** : design system dibangun sendiri, tema terang/gelap
+- **Nuxt Content 3** + **zod** : Markdown/JSON sebagai sumber data tunggal, divalidasi saat build
 - **@nuxtjs/i18n** : dwibahasa ID/EN dengan `hreflang` & `canonical`
 - **@nuxt/image** : gambar responsif dihasilkan saat build
+- **Embla Carousel** : slider galeri dengan swipe, keyboard, dan thumbnail
+- **Sveltia CMS** : panel admin berbasis Git di `/admin/`
 - **Vitest** + **Playwright** + **axe-core** : unit, komponen, E2E, dan aksesibilitas
-- **Cloudflare Pages** : hosting statik
+- **Cloudflare Pages** : hosting statis
 
 ---
 
 ## ✨ Sorotan
 
-- Prerender penuh, setiap halaman menjadi HTML statis, tanpa server runtime
-- Tema mengikuti preferensi sistem (gelap/terang), dengan opsi override manual
-- Filter kategori & pencarian yang muncul otomatis mengikuti isi konten
+- Layout sidebar di desktop, drawer di ponsel, transisi halaman yang menghormati `prefers-reduced-motion`
+- Durasi pengalaman dihitung otomatis ("1 tahun 2 bulan", "Sekarang")
+- Filter dengan jumlah, pencarian, dan pengurutan di Proyek dan Pencapaian
+- Slider galeri + lightbox dengan zoom; setiap gambar wajib punya teks alternatif
 - SEO lengkap: Open Graph, JSON-LD, `sitemap.xml`, `robots.txt`
-- Aksesibilitas diuji otomatis. Lighthouse desktop 100/100/100/100
+- Konten tidak valid menggagalkan build dengan pesan Bahasa Indonesia yang menunjuk file dan field-nya
+- Aksesibilitas diuji otomatis dengan axe di semua halaman, kedua bahasa, kedua tema
+
+---
+
+## 💻 Menjalankan Secara Lokal
+
+Butuh **Node.js 22.19+ atau 24.11+** (lihat `.nvmrc`) dan Google Chrome (untuk test E2E).
+
+```bash
+npm install
+npm run dev          # http://localhost:3000
+```
+
+| Perintah | Fungsi |
+|----------|--------|
+| `npm run dev` | Server pengembangan |
+| `npm run generate` | Build statis ke `dist/` (didahului `npm run validate`) |
+| `npm run validate` | Validasi konten, ukuran gambar, data pribadi di kode, dan form admin vs schema |
+| `npm run lint` / `npm run typecheck` | ESLint / pemeriksaan tipe |
+| `npm run test:unit` | Test unit dan komponen |
+| `npm run test:e2e` | Build salinan sementara berisi fikstur, lalu test navigasi, slider, drawer, responsif, dan axe |
+
+Salin `.env.example` menjadi `.env` bila situs memakai domain selain bawaan (`NUXT_PUBLIC_SITE_URL`).
+
+---
+
+## 📝 Mengelola Konten
+
+Semua isi ada di `content/`, gambar di `public/uploads/`:
+
+```
+content/
+  settings/site.json          nama, foto, email, CV, media sosial, menu, SEO
+  {id,en}/settings/profile.md peran, headline, bio singkat, bio lengkap (isi markdown)
+  technologies/*.json         teknologi (dirujuk proyek & pengalaman lewat slug)
+  {id,en}/projects/*.md       proyek
+  {id,en}/experience/*.md     pengalaman kerja & organisasi
+  {id,en}/education/*.md      pendidikan
+  {id,en}/achievements/*.md   pencapaian
+  {id,en}/blog/*.md           blog
+```
+
+Cara termudah adalah lewat **panel admin** di `/admin/` (Sveltia CMS): isi form, tekan Save, dan Cloudflare Pages build ulang otomatis. Gambar dikompres ke WebP secara otomatis. Panduan pemasangan langkah demi langkah ada di **[docs/ADMIN-SETUP.md](docs/ADMIN-SETUP.md)**.
+
+Mengedit berkas langsung juga boleh; aturan setiap field ada di `shared/content-schema.ts`. Versi Inggris boleh menyusul: bila belum ada, situs memakai versi Indonesia.
 
 ---
 

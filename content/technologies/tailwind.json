@@ -1,0 +1,10 @@
+{
+  "slug": "tailwind",
+  "name": "Tailwind CSS",
+  "category": "Frontend",
+  "logo": "/images/tech/tailwind.svg",
+  "url": "https://tailwindcss.com",
+  "main": true,
+  "order": 100,
+  "visible": true
+}

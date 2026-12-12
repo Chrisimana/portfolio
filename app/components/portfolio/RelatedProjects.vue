@@ -19,7 +19,10 @@ const related = useRelatedProjects(() => category, () => currentSlug)
       {{ t('project.related') }}
     </h2>
     <div class="mt-6">
-      <ProjectGrid :entries="related" />
+      <ProjectGrid
+        :entries="related"
+        :columns="2"
+      />
     </div>
   </section>
 </template>

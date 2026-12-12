@@ -1,0 +1,393 @@
+import { z } from 'zod'
+import {
+  achievementSchema,
+  blogSchema,
+  educationSchema,
+  experienceSchema,
+  profileSchema,
+  projectSchema,
+  siteSchema,
+  technologySchema,
+} from '../../shared/content-schema.ts'
+import {
+  PROJECT_CATEGORIES,
+  PROJECT_DETAIL_KEYS,
+  PROJECT_LINKS,
+  PROJECT_SUBCATEGORIES,
+  type ProjectCategoryValue,
+} from '../../shared/constants.ts'
+import { projectBodyTemplate } from '../../shared/project-templates.ts'
+
+/*
+ * Mencocokkan public/admin/config.yml (Sveltia CMS) dengan schema zod.
+ * Yang dicek, per field dan rekursif ke object/list:
+ * - setiap field schema punya field form, dan sebaliknya (kecuali `body` = isi markdown);
+ * - wajib/opsional: form tidak boleh opsional bila schema mewajibkan, dan tidak
+ *   boleh mewajibkan bila schema opsional (kecuali schema punya nilai default);
+ * - pilihan `select` sama persis dengan enum;
+ * - jenis widget cocok (teks / boolean / angka / object / daftar);
+ * - `maxlength` teks dan `min`/`max` daftar sama dengan batas schema;
+ * - di koleksi berterjemahan, setiap field menyatakan `i18n` (true / duplicate),
+ *   supaya file bahasa Inggris tetap memuat field wajib;
+ * - media_folder per koleksi ada di bawah public/uploads/.
+ *
+ * Proyek punya satu koleksi per bidang (`projects-web`, `projects-mobile`, ...).
+ * Masing-masing dicek terhadap projectSchema yang "dikunci" ke bidangnya: hanya
+ * objek field khusus bidang itu (wajib), sub-bidang = pilihan bidang itu, link =
+ * link bidang itu + `other`. Ditambah: `category` tersembunyi dengan default =
+ * bidang, `filter` = bidang, folder sama, dan default isi = template heading.
+ */
+
+export interface CmsField {
+  name: string
+  label?: string
+  widget?: string
+  required?: boolean
+  i18n?: boolean | 'translate' | 'duplicate' | 'none'
+  multiple?: boolean
+  options?: Array<string | { label: string, value: string }>
+  fields?: CmsField[]
+  field?: CmsField
+  maxlength?: number
+  min?: number
+  max?: number
+  default?: unknown
+}
+
+export interface CmsCollection {
+  name: string
+  folder?: string
+  filter?: { field?: string, value?: unknown }
+  i18n?: boolean
+  media_folder?: string
+  public_folder?: string
+  fields?: CmsField[]
+  files?: Array<CmsCollection & { file: string }>
+}
+
+export interface CmsConfig {
+  media_folder?: string
+  public_folder?: string
+  collections?: CmsCollection[]
+}
+
+/** Koleksi CMS (atau `koleksi.file`) → schema zod yang harus dipatuhi. */
+export const CMS_SCHEMAS: Record<string, z.ZodTypeAny> = {
+  'settings.site': siteSchema,
+  'settings.profile': profileSchema,
+  'technologies': technologySchema,
+  'experience': experienceSchema,
+  'education': educationSchema,
+  'achievements': achievementSchema,
+  'blog': blogSchema,
+}
+
+/** Nama koleksi admin per bidang proyek, mis. `projects-data-science`. */
+export const projectCollectionName = (category: ProjectCategoryValue) => `projects-${category}`
+
+export const PROJECT_COLLECTIONS: Record<string, ProjectCategoryValue> = Object.fromEntries(
+  PROJECT_CATEGORIES.map(category => [projectCollectionName(category), category]),
+)
+for (const name of Object.keys(PROJECT_COLLECTIONS)) CMS_SCHEMAS[name] = projectSchema
+
+const PROJECT_FOLDER = 'content/{{locale}}/projects'
+
+/** Field yang memang hanya ada di salah satu sisi. */
+const CMS_ONLY = new Set(['body'])
+/** `placeholder`: penanda internal proyek contoh, tidak untuk diisi lewat admin. */
+const SCHEMA_ONLY: Record<string, string[]> = Object.fromEntries(
+  Object.keys(PROJECT_COLLECTIONS).map(name => [name, ['placeholder']]),
+)
+
+type Kind = 'string' | 'boolean' | 'number' | 'object' | 'array' | 'unknown'
+
+interface Inspected {
+  kind: Kind
+  /** Schema menerima nilai tidak ada (undefined). */
+  optional: boolean
+  hasDefault: boolean
+  enumValues?: string[]
+  maxLength?: number
+  minItems?: number
+  maxItems?: number
+  shape?: Record<string, z.ZodTypeAny>
+  element?: z.ZodTypeAny
+}
+
+function inspect(schema: z.ZodTypeAny): Inspected {
+  const optional = schema.safeParse(undefined).success
+  let hasDefault = false
+  let s: z.ZodTypeAny = schema
+  // Buka pembungkus: preprocess/refine, optional, nullable, default.
+  for (;;) {
+    if (s instanceof z.ZodEffects) s = s.innerType()
+    else if (s instanceof z.ZodOptional || s instanceof z.ZodNullable) s = s.unwrap()
+    else if (s instanceof z.ZodDefault) {
+      hasDefault = true
+      s = s.removeDefault()
+    }
+    else break
+  }
+
+  const base = { optional, hasDefault }
+  if (s instanceof z.ZodString) {
+    const max = s._def.checks.find(c => c.kind === 'max') as { value: number } | undefined
+    return { ...base, kind: 'string', maxLength: max?.value }
+  }
+  if (s instanceof z.ZodEnum) return { ...base, kind: 'string', enumValues: [...s.options] }
+  if (s instanceof z.ZodUnion) {
+    const allStrings = (s.options as z.ZodTypeAny[]).every(o => inspect(o).kind === 'string')
+    return { ...base, kind: allStrings ? 'string' : 'unknown' }
+  }
+  if (s instanceof z.ZodBoolean) return { ...base, kind: 'boolean' }
+  if (s instanceof z.ZodNumber) return { ...base, kind: 'number' }
+  if (s instanceof z.ZodObject) return { ...base, kind: 'object', shape: s.shape }
+  if (s instanceof z.ZodArray) {
+    return {
+      ...base,
+      kind: 'array',
+      element: s.element,
+      minItems: s._def.minLength?.value,
+      maxItems: s._def.maxLength?.value,
+    }
+  }
+  return { ...base, kind: 'unknown' }
+}
+
+const STRING_WIDGETS = new Set(['string', 'text', 'markdown', 'image', 'file', 'datetime', 'select', 'relation', 'color'])
+
+function fieldKind(field: CmsField): Kind {
+  const widget = field.widget ?? 'string'
+  if ((widget === 'select' || widget === 'relation') && field.multiple) return 'array'
+  if (widget === 'list') return 'array'
+  if (widget === 'object') return 'object'
+  if (widget === 'boolean') return 'boolean'
+  if (widget === 'number') return 'number'
+  if (STRING_WIDGETS.has(widget)) return 'string'
+  return 'unknown'
+}
+
+const optionValues = (field: CmsField) =>
+  (field.options ?? []).map(o => (typeof o === 'string' ? o : o.value))
+
+const sameSet = (a: string[], b: string[]) =>
+  a.length === b.length && a.every(v => b.includes(v))
+
+interface Ctx {
+  errors: string[]
+  /** Koleksi berterjemahan: setiap field wajib menyatakan `i18n`. */
+  translated: boolean
+}
+
+function checkField(ctx: Ctx, where: string, field: CmsField, schema: z.ZodTypeAny, requireI18n: boolean) {
+  const info = inspect(schema)
+  const kind = fieldKind(field)
+  const required = field.required !== false
+  const err = (msg: string) => ctx.errors.push(`${where}: ${msg}`)
+
+  // `{ hint: a, b }` tanpa tanda kutip memecah teks menjadi kunci baru "b".
+  for (const key of Object.keys(field)) {
+    if (!/^[a-z_][a-z0-9_]*$/i.test(key)) err(`kunci aneh "${key}": beri tanda kutip pada teks yang memuat koma`)
+  }
+
+  if (requireI18n && field.i18n === undefined) {
+    err('tambahkan `i18n: true` (diterjemahkan) atau `i18n: duplicate` (sama di semua bahasa)')
+  }
+
+  if (kind !== info.kind && info.kind !== 'unknown') {
+    err(`widget "${field.widget ?? 'string'}" menghasilkan ${kind}, padahal schema mengharapkan ${info.kind}`)
+    return
+  }
+
+  // Boolean selalu tertulis oleh form (true/false), jadi aturan wajib tidak relevan.
+  if (kind !== 'boolean') {
+    if (!required && !info.optional) {
+      err('schema mewajibkan field ini, tetapi di form `required: false`')
+    }
+    if (required && info.optional && !info.hasDefault) {
+      err('schema menganggap field ini opsional, tetapi di form wajib (tambahkan `required: false`)')
+    }
+  }
+
+  if (info.enumValues) {
+    const values = optionValues(field)
+    if (!sameSet(values, info.enumValues)) {
+      err(`pilihan [${values.join(', ')}] tidak sama dengan enum schema [${info.enumValues.join(', ')}]`)
+    }
+  }
+
+  if (kind === 'string' && info.maxLength !== undefined && field.maxlength !== info.maxLength) {
+    err(`maxlength di form ${field.maxlength ?? '(tidak ada)'}, schema membatasi ${info.maxLength} karakter`)
+  }
+
+  if (kind === 'object' && info.shape) {
+    const childI18n = ctx.translated && field.i18n === true
+    checkFields(ctx, where, field.fields ?? [], info.shape, childI18n, [])
+  }
+
+  if (kind === 'array' && info.element) {
+    if (info.maxItems !== undefined && field.max !== info.maxItems) {
+      err(`max di form ${field.max ?? '(tidak ada)'}, schema membatasi ${info.maxItems} item`)
+    }
+    if (info.minItems !== undefined && (field.min ?? 0) !== info.minItems) {
+      err(`min di form ${field.min ?? '(tidak ada)'}, schema mewajibkan minimal ${info.minItems} item`)
+    }
+
+    const element = inspect(info.element)
+    const widget = field.widget ?? 'string'
+    if (widget === 'select') {
+      if (element.enumValues && !sameSet(optionValues(field), element.enumValues)) {
+        err(`pilihan [${optionValues(field).join(', ')}] tidak sama dengan enum schema [${element.enumValues.join(', ')}]`)
+      }
+    }
+    else if (widget === 'list') {
+      const childI18n = ctx.translated && field.i18n === true
+      if (element.kind === 'object' && element.shape) {
+        if (!field.fields) err('daftar berisi object: pakai `fields`, bukan `field`')
+        else checkFields(ctx, where, field.fields, element.shape, childI18n, [])
+      }
+      else if (field.field) {
+        // Daftar nilai tunggal mewarisi i18n dari induknya.
+        checkField(ctx, `${where}[]`, field.field, info.element, false)
+      }
+      else if (field.fields) {
+        err('daftar berisi nilai tunggal: pakai `field`, bukan `fields`')
+      }
+    }
+  }
+}
+
+function checkFields(
+  ctx: Ctx,
+  where: string,
+  fields: CmsField[],
+  shape: Record<string, z.ZodTypeAny>,
+  requireI18n: boolean,
+  schemaOnly: string[],
+  fixed: Record<string, string> = {},
+) {
+  const names = new Set<string>()
+  for (const field of fields) {
+    names.add(field.name)
+    const path = `${where}.${field.name}`
+    if (field.name in fixed) {
+      // Nilai yang ditentukan koleksi (mis. `category` di koleksi per bidang).
+      if (field.widget !== 'hidden') ctx.errors.push(`${path}: harus \`widget: hidden\` (nilainya ditentukan koleksi)`)
+      if (field.default !== fixed[field.name]) ctx.errors.push(`${path}: default harus "${fixed[field.name]}", di form "${String(field.default)}"`)
+      if (requireI18n && field.i18n === undefined) ctx.errors.push(`${path}: tambahkan \`i18n: duplicate\``)
+      continue
+    }
+    const schema = shape[field.name]
+    if (!schema) {
+      if (!CMS_ONLY.has(field.name)) ctx.errors.push(`${path}: field ada di form tetapi tidak dikenal schema zod`)
+      continue
+    }
+    checkField(ctx, path, field, schema, requireI18n)
+  }
+  for (const key of [...Object.keys(shape), ...Object.keys(fixed)]) {
+    if (!names.has(key) && !schemaOnly.includes(key)) {
+      ctx.errors.push(`${where}.${key}: field ada di schema zod tetapi tidak ada di form admin`)
+    }
+  }
+}
+
+/**
+ * projectSchema yang dikunci ke satu bidang. `category` dikeluarkan (dicek
+ * sebagai nilai tetap), objek bidang lain dibuang, objek bidang ini wajib.
+ */
+export function projectShapeFor(category: ProjectCategoryValue): Record<string, z.ZodTypeAny> {
+  const own = category === 'other' ? undefined : PROJECT_DETAIL_KEYS[category]
+  const detailKeys: string[] = Object.values(PROJECT_DETAIL_KEYS)
+  const shape = Object.fromEntries(
+    Object.entries(shapeOf(projectSchema)).filter(([key]) => key !== 'category' && (key === own || !detailKeys.includes(key))),
+  )
+  if (own) shape[own] = (shape[own] as z.ZodOptional<z.ZodTypeAny>).unwrap()
+  if (category !== 'other') {
+    shape.subcategory = z.enum(PROJECT_SUBCATEGORIES[category] as unknown as [string, ...string[]])
+  }
+  const links = inspect(shape.links!).shape!
+  const allowed = [...PROJECT_LINKS[category], 'other']
+  shape.links = z.object(Object.fromEntries(allowed.map(key => [key, links[key]!]))).partial().optional()
+  return shape
+}
+
+function checkProjectCollection(errors: string[], key: string, category: ProjectCategoryValue, collection: CmsCollection) {
+  if (collection.folder !== PROJECT_FOLDER) {
+    errors.push(`${key}: folder harus "${PROJECT_FOLDER}" (semua koleksi proyek berbagi folder)`)
+  }
+  if (collection.filter?.field !== 'category' || collection.filter.value !== category) {
+    errors.push(`${key}: tambahkan \`filter: { field: category, value: ${category} }\``)
+  }
+  const body = collection.fields?.find(f => f.name === 'body')
+  const expected = projectBodyTemplate(category, 'id')
+  if (!body) errors.push(`${key}.body: field isi markdown tidak ada`)
+  else if (typeof body.default !== 'string' || body.default.trimEnd() !== expected.trimEnd()) {
+    errors.push(`${key}.body: default harus template heading dari shared/project-templates.ts:\n${expected}`)
+  }
+}
+
+function shapeOf(schema: z.ZodTypeAny) {
+  const info = inspect(schema)
+  if (!info.shape) throw new Error('schema koleksi harus berupa object')
+  return info.shape
+}
+
+function checkMedia(errors: string[], where: string, entry: { media_folder?: string, public_folder?: string }) {
+  if (entry.media_folder === undefined && entry.public_folder === undefined) return
+  const media = entry.media_folder ?? ''
+  const pub = entry.public_folder ?? ''
+  if (!media.startsWith('/public/uploads')) {
+    errors.push(`${where}: media_folder "${media}" harus di bawah /public/uploads (admin hanya boleh menulis ke sana)`)
+  }
+  else if (pub !== media.replace(/^\/public/, '')) {
+    errors.push(`${where}: public_folder "${pub}" harus "${media.replace(/^\/public/, '')}"`)
+  }
+}
+
+/** Kembalikan daftar pesan kesalahan; kosong = konfigurasi cocok dengan schema. */
+export function checkCmsConfig(config: CmsConfig, expected: string[] = Object.keys(CMS_SCHEMAS)): string[] {
+  const errors: string[] = []
+  checkMedia(errors, 'config', config)
+
+  const seen = new Set<string>()
+  for (const collection of config.collections ?? []) {
+    checkMedia(errors, collection.name, collection)
+
+    const targets = collection.files
+      ? collection.files.map(file => ({ key: `${collection.name}.${file.name}`, entry: file, translated: collection.i18n === true && file.i18n !== false }))
+      : [{ key: collection.name, entry: collection, translated: collection.i18n === true }]
+
+    for (const { key, entry, translated } of targets) {
+      seen.add(key)
+      if (entry !== collection) checkMedia(errors, key, entry)
+      if (collection.folder && !collection.folder.startsWith('content/')) {
+        errors.push(`${key}: folder "${collection.folder}" harus di bawah content/`)
+      }
+      if ('file' in entry && !String(entry.file).startsWith('content/')) {
+        errors.push(`${key}: file "${String(entry.file)}" harus di bawah content/`)
+      }
+      if (translated && 'folder' in entry && !String(entry.folder).includes('{{locale}}')) {
+        errors.push(`${key}: koleksi berterjemahan harus memakai folder content/{{locale}}/...`)
+      }
+
+      const schema = CMS_SCHEMAS[key]
+      if (!schema) {
+        errors.push(`${key}: koleksi admin tanpa schema zod (tambahkan ke CMS_SCHEMAS)`)
+        continue
+      }
+      const category = PROJECT_COLLECTIONS[key]
+      if (category) {
+        checkProjectCollection(errors, key, category, collection)
+        checkFields({ errors, translated }, key, entry.fields ?? [], projectShapeFor(category), translated, SCHEMA_ONLY[key] ?? [], { category })
+      }
+      else {
+        checkFields({ errors, translated }, key, entry.fields ?? [], shapeOf(schema), translated, SCHEMA_ONLY[key] ?? [])
+      }
+    }
+  }
+
+  for (const key of expected) {
+    if (!seen.has(key)) errors.push(`${key}: koleksi data ini belum punya form di admin`)
+  }
+  return errors
+}

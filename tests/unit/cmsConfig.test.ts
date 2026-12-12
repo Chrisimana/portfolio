@@ -1,0 +1,213 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import matter from 'gray-matter'
+import { describe, expect, it } from 'vitest'
+import { parse } from 'yaml'
+import { checkCmsConfig, projectCollectionName, type CmsCollection, type CmsConfig, type CmsField } from '../../scripts/lib/cms-config'
+import { PROJECT_CATEGORIES } from '../../shared/constants'
+import { projectBodyTemplate } from '../../shared/project-templates'
+
+const configPath = fileURLToPath(new URL('../../public/admin/config.yml', import.meta.url))
+const load = () => parse(readFileSync(configPath, 'utf8')) as CmsConfig
+
+const collection = (config: CmsConfig, name: string) =>
+  config.collections!.find(c => c.name === name) as CmsCollection
+
+const field = (fields: CmsField[], name: string) => fields.find(f => f.name === name) as CmsField
+
+describe('public/admin/config.yml', () => {
+  it('cocok dengan schema zod', () => {
+    expect(checkCmsConfig(load())).toEqual([])
+  })
+
+  it('memakai backend GitHub, repo, dan kompresi WebP yang diminta', () => {
+    const raw = parse(readFileSync(configPath, 'utf8'))
+    expect(raw.backend).toMatchObject({ name: 'github', repo: 'Chrisimana/portfolio', branch: 'main' })
+    expect(raw.media_folder).toBe('/public/uploads')
+    expect(raw.public_folder).toBe('/uploads')
+    expect(raw.media_libraries.default.config.transformations.raster_image).toMatchObject({ format: 'webp' })
+    expect(raw.i18n).toMatchObject({ locales: ['id', 'en'], default_locale: 'id' })
+  })
+})
+
+describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
+  it('field wajib dijadikan opsional', () => {
+    const config = load()
+    field(collection(config, 'projects-web').fields!, 'title').required = false
+    // Field bersama memakai alias YAML: satu perubahan berlaku di ketujuh koleksi proyek.
+    expect(checkCmsConfig(config)).toContainEqual(expect.stringContaining('projects-web.title: schema mewajibkan'))
+    expect(checkCmsConfig(config)).toContainEqual(expect.stringContaining('projects-other.title: schema mewajibkan'))
+  })
+
+  it('field opsional dijadikan wajib', () => {
+    const config = load()
+    delete field(collection(config, 'experience').fields!, 'end').required
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('experience.end: schema menganggap field ini opsional')])
+  })
+
+  it('pilihan select berbeda dari enum', () => {
+    const config = load()
+    field(collection(config, 'achievements').fields!, 'category').options!.pop()
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('achievements.category: pilihan')])
+  })
+
+  it('field schema tidak ada di form, dan field form tidak dikenal', () => {
+    const config = load()
+    const achievements = collection(config, 'achievements')
+    achievements.fields = achievements.fields!.filter(f => f.name !== 'issuer')
+    achievements.fields.push({ name: 'penerbit', widget: 'string', i18n: true })
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('achievements.issuer: field ada di schema zod'))
+    expect(errors).toContainEqual(expect.stringContaining('achievements.penerbit: field ada di form'))
+  })
+
+  it('batas panjang dan jumlah item berbeda', () => {
+    const config = load()
+    const blog = collection(config, 'blog')
+    field(blog.fields!, 'summary').maxlength = 500
+    field(blog.fields!, 'tags').max = 99
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('blog.summary: maxlength'))
+    expect(errors).toContainEqual(expect.stringContaining('blog.tags: max'))
+  })
+
+  it('field bersarang di dalam object dan daftar ikut dicek', () => {
+    const config = load()
+    const projects = collection(config, 'projects-web')
+    field(field(projects.fields!, 'gallery').fields!, 'alt').required = false
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('projects-web.gallery.alt: schema mewajibkan'))
+    expect(errors).toContainEqual(expect.stringContaining('projects-business-intelligence.businessIntelligence.pages.image.alt: schema mewajibkan'))
+  })
+
+  it('field tanpa pernyataan i18n di koleksi berterjemahan', () => {
+    const config = load()
+    delete field(collection(config, 'blog').fields!, 'date').i18n
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('blog.date: tambahkan `i18n')])
+  })
+
+  it('widget yang salah jenis', () => {
+    const config = load()
+    field(collection(config, 'technologies').fields!, 'main').widget = 'string'
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('technologies.main: widget "string"')])
+  })
+
+  it('teks dengan koma tanpa tanda kutip', () => {
+    const config = load()
+    Object.assign(field(collection(config, 'blog').fields!, 'title'), { 'muncul tombol': null })
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('blog.title: kunci aneh "muncul tombol"')])
+  })
+
+  it('koleksi data tanpa form admin, dan media di luar public/uploads', () => {
+    const config = load()
+    config.collections = config.collections!.filter(c => c.name !== 'education')
+    collection(config, 'blog').media_folder = '/public/images'
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('education: koleksi data ini belum punya form'))
+    expect(errors).toContainEqual(expect.stringContaining('blog: media_folder "/public/images"'))
+  })
+})
+
+describe('koleksi proyek per bidang', () => {
+  it('ada satu koleksi per bidang, berbagi folder, dengan filter dan template isi', () => {
+    const config = load()
+    for (const category of PROJECT_CATEGORIES) {
+      const c = collection(config, projectCollectionName(category))
+      expect(c, category).toBeDefined()
+      expect(c.folder).toBe('content/{{locale}}/projects')
+      expect(c.filter).toEqual({ field: 'category', value: category })
+      expect(field(c.fields!, 'category')).toMatchObject({ widget: 'hidden', default: category })
+      expect(field(c.fields!, 'body').default).toBe(projectBodyTemplate(category, 'id'))
+      expect(c.media_folder).toBe('/public/uploads/projects')
+    }
+  })
+
+  it('judul koleksi menulis "Business Intelligence" lengkap', () => {
+    const raw = readFileSync(configPath, 'utf8')
+    expect(raw).toContain('label: Proyek — Business Intelligence')
+    expect(raw).not.toMatch(/\bBI\b/)
+  })
+
+  it('koleksi satu bidang hilang', () => {
+    const config = load()
+    config.collections = config.collections!.filter(c => c.name !== 'projects-data-science')
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('projects-data-science: koleksi data ini belum punya form')])
+  })
+
+  it('category tidak tersembunyi atau default-nya salah', () => {
+    const config = load()
+    Object.assign(field(collection(config, 'projects-mobile').fields!, 'category'), { widget: 'string', default: 'web' })
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('projects-mobile.category: harus `widget: hidden`'))
+    expect(errors).toContainEqual(expect.stringContaining('projects-mobile.category: default harus "mobile"'))
+  })
+
+  it('filter tidak cocok dengan bidang koleksi', () => {
+    const config = load()
+    collection(config, 'projects-ui-ux').filter = { field: 'category', value: 'web' }
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('projects-ui-ux: tambahkan `filter')])
+  })
+
+  it('template isi berbeda dari shared/project-templates.ts', () => {
+    const config = load()
+    field(collection(config, 'projects-data-analysis').fields!, 'body').default = '## Ringkasan\n'
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('projects-data-analysis.body: default harus template')])
+  })
+
+  it('field khusus bidang hilang, opsional, atau pilihan sub-bidang salah', () => {
+    const config = load()
+    const ds = collection(config, 'projects-data-science')
+    const details = field(ds.fields!, 'dataScience')
+    details.fields = details.fields!.filter(f => f.name !== 'metrics')
+    field(ds.fields!, 'subcategory').options!.pop()
+    field(collection(config, 'projects-web').fields!, 'web').required = false
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('projects-data-science.dataScience.metrics: field ada di schema zod'))
+    expect(errors).toContainEqual(expect.stringContaining('projects-data-science.subcategory: pilihan'))
+    expect(errors).toContainEqual(expect.stringContaining('projects-web.web: schema mewajibkan'))
+  })
+
+  it('objek atau link bidang lain tidak boleh ada di form', () => {
+    const config = load()
+    const mobile = collection(config, 'projects-mobile')
+    mobile.fields!.push({ name: 'web', widget: 'object', i18n: true, fields: [] })
+    field(mobile.fields!, 'links').fields!.push({ name: 'figma', widget: 'string', required: false, i18n: 'duplicate' })
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('projects-mobile.web: field ada di form tetapi tidak dikenal'))
+    expect(errors).toContainEqual(expect.stringContaining('projects-mobile.links.figma: field ada di form tetapi tidak dikenal'))
+  })
+
+  it('field gambar bersarang di field khusus bidang ikut dicek', () => {
+    const config = load()
+    const ux = field(collection(config, 'projects-ui-ux').fields!, 'uiUx')
+    field(field(ux.fields!, 'stages').fields!, 'images').min = 0
+    expect(checkCmsConfig(config)).toEqual([expect.stringContaining('projects-ui-ux.uiUx.stages.images: min')])
+  })
+
+  it('setiap key di frontmatter proyek yang ada punya field di form koleksinya', () => {
+    const config = load()
+    /** Key data yang tidak punya field form = tidak terlihat dan tidak bisa diedit di admin. */
+    const missing = (data: unknown, fields: CmsField[], where: string): string[] => {
+      if (!data || typeof data !== 'object' || Array.isArray(data)) return []
+      return Object.entries(data as Record<string, unknown>).flatMap(([key, value]) => {
+        if (key === 'placeholder') return []
+        const f = fields.find(x => x.name === key)
+        if (!f) return [`${where}.${key}`]
+        const children = f.fields ?? []
+        if (Array.isArray(value)) return value.flatMap((item, i) => missing(item, children, `${where}.${key}[${i}]`))
+        return missing(value, children, `${where}.${key}`)
+      })
+    }
+    const problems: string[] = []
+    for (const locale of ['id', 'en']) {
+      const dir = fileURLToPath(new URL(`../../content/${locale}/projects/`, import.meta.url))
+      for (const file of readdirSync(dir).filter(f => f.endsWith('.md'))) {
+        const { data } = matter(readFileSync(dir + file, 'utf8'))
+        const c = collection(config, projectCollectionName(data.category))
+        expect(c, `${locale}/${file}`).toBeDefined()
+        problems.push(...missing(data, c.fields!, `${locale}/${file}`))
+      }
+    }
+    expect(problems).toEqual([])
+  })
+})

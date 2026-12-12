@@ -1,15 +1,20 @@
 {
   "a11y": {
-    "skipToContent": "Lewati ke konten utama"
+    "skipToContent": "Lewati ke konten utama",
+    "opensInNewTab": "(membuka tab baru)"
   },
   "nav": {
     "home": "Beranda",
     "about": "Tentang",
-    "techStack": "Tech Stack",
     "projects": "Proyek",
-    "openCv": "CV",
     "menu": "Buka menu",
-    "closeMenu": "Tutup menu"
+    "closeMenu": "Tutup menu",
+    "label": "Navigasi utama",
+    "experience": "Pengalaman",
+    "achievements": "Pencapaian",
+    "contact": "Kontak",
+    "blog": "Blog",
+    "downloadCv": "Unduh CV"
   },
   "actions": {
     "viewProjects": "Lihat Proyek",
@@ -22,35 +27,99 @@
     "backToTop": "Kembali ke atas",
     "viewAllProjects": "Lihat semua proyek"
   },
-  "hero": {
-    "greeting": "Halo semua, saya"
-  },
   "about": {
-    "heading": "Tentang Saya",
-    "focusedOn": "Fokus saat ini:"
-  },
-  "area": {
-    "WEB": "Pengembangan Web",
-    "MOBILE": "Pengembangan Mobile",
-    "ML_AI": "Machine Learning / AI",
-    "DATA": "Data",
-    "DESIGN": "Desain UI/UX",
-    "OTHER": "Lainnya"
-  },
-  "techStack": {
-    "heading": "Tech Stack"
-  },
-  "featured": {
-    "heading": "Proyek Pilihan"
+    "title": "Tentang Saya",
+    "subtitle": "Latar belakang, pendidikan, dan bahasa yang saya kuasai.",
+    "bioTitle": "Biografi",
+    "educationTitle": "Pendidikan",
+    "languagesTitle": "Bahasa",
+    "educationEmpty": "Data pendidikan belum ditambahkan.",
+    "bioEmpty": "Biografi belum ditambahkan.",
+    "gpa": "IPK"
   },
   "project": {
     "viewProject": "Lihat proyek",
     "source": "Kode",
     "demo": "Demo",
-    "docs": "Dokumentasi",
     "gallery": "Galeri",
     "links": "Tautan",
-    "related": "Proyek Terkait"
+    "linkType": {
+      "demo": "Demo",
+      "repo": "Kode",
+      "apiDocs": "Dokumentasi API",
+      "playStore": "Google Play",
+      "appStore": "App Store",
+      "apk": "Unduh APK",
+      "notebook": "Notebook",
+      "report": "Laporan",
+      "slides": "Slide",
+      "dashboard": "Dashboard",
+      "model": "Model",
+      "paper": "Paper",
+      "figma": "Figma",
+      "prototype": "Prototipe",
+      "showcase": "Portofolio desain"
+    },
+    "related": "Proyek Terkait",
+    "featured": "Unggulan",
+    "role": "Peran saya",
+    "technologies": "Teknologi",
+    "backToList": "Semua proyek",
+    "galleryLabel": "Galeri {title}",
+    "period": "Periode",
+    "projectType": "Jenis proyek"
+  },
+  "projectDetails": {
+    "problem": "Masalah",
+    "features": "Fitur utama",
+    "uiHighlights": "Highlight UI & state management",
+    "architecture": "Arsitektur",
+    "architectureMobile": "Arsitektur & state management",
+    "endpoints": "Endpoint API utama",
+    "endpointsCaption": "Daftar endpoint API utama",
+    "method": "Method",
+    "path": "Path",
+    "description": "Keterangan",
+    "database": "Database",
+    "impact": "Hasil & dampak",
+    "platforms": "Platform",
+    "screenshots": "Tangkapan layar",
+    "questions": "Pertanyaan analisis",
+    "dataset": "Dataset",
+    "datasetName": "Nama",
+    "datasetSource": "Sumber",
+    "datasetSize": "Ukuran",
+    "datasetPeriod": "Periode",
+    "datasetLink": "Lihat dataset",
+    "cleaning": "Pembersihan data",
+    "insights": "Insight utama",
+    "recommendations": "Rekomendasi",
+    "stakeholders": "Pengguna dashboard",
+    "kpis": "KPI yang dipantau",
+    "dataSources": "Sumber data & ETL",
+    "dataModel": "Data model",
+    "pages": "Halaman dashboard",
+    "embed": "Dashboard interaktif",
+    "embedTitle": "Dashboard {title}",
+    "openInNewTab": "Buka di tab baru",
+    "embedNote": "Dashboard dimuat dari layanan luar. Bila tidak tampil, buka di tab baru.",
+    "problemStatement": "Problem statement",
+    "taskType": "Jenis tugas",
+    "preprocessing": "Preprocessing & feature engineering",
+    "models": "Model yang dicoba",
+    "selectedModel": "Model terpilih",
+    "selected": "Terpilih",
+    "metrics": "Metrik evaluasi",
+    "results": "Hasil visual",
+    "deployment": "Deployment",
+    "research": "Metode riset",
+    "personas": "Persona",
+    "userFlows": "User flow",
+    "stages": "Tahapan desain",
+    "stageStep": "Tahap {n}",
+    "usability": "Hasil usability testing",
+    "iterations": "Iterasi",
+    "tableScroll": "Tabel dapat digulir ke samping"
   },
   "status": {
     "COMPLETED": "Selesai",
@@ -58,12 +127,53 @@
     "ARCHIVED": "Diarsipkan"
   },
   "category": {
-    "WEB": "Web",
-    "MOBILE": "Mobile",
-    "ML_AI": "ML / AI",
-    "DATA": "Data",
-    "DESIGN": "Desain",
-    "OTHER": "Lainnya"
+    "web": "Web",
+    "mobile": "Aplikasi Mobile",
+    "data-analysis": "Analisis Data",
+    "business-intelligence": "Business Intelligence",
+    "data-science": "Data Science",
+    "ui-ux": "UI/UX",
+    "other": "Lainnya"
+  },
+  "categoryFull": {
+    "web": "Pengembangan Web",
+    "mobile": "Aplikasi Mobile",
+    "data-analysis": "Analisis Data",
+    "business-intelligence": "Business Intelligence",
+    "data-science": "Data Science",
+    "ui-ux": "Desain UI/UX",
+    "other": "Lainnya"
+  },
+  "subcategory": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "fullstack": "Fullstack",
+    "android": "Android",
+    "ios": "iOS",
+    "cross-platform": "Lintas platform",
+    "exploratory": "Eksploratif",
+    "reporting": "Pelaporan",
+    "sql-analysis": "Analisis SQL",
+    "dashboard": "Dashboard",
+    "data-modeling": "Pemodelan data",
+    "etl": "ETL",
+    "machine-learning": "Machine Learning",
+    "deep-learning": "Deep Learning",
+    "nlp": "NLP",
+    "computer-vision": "Computer Vision",
+    "time-series": "Time Series",
+    "research": "Riset",
+    "ui-design": "Desain UI",
+    "prototype": "Prototipe",
+    "design-system": "Design System"
+  },
+  "projectType": {
+    "personal": "Pribadi",
+    "team": "Tim",
+    "academic": "Kuliah",
+    "competition": "Lomba",
+    "internship": "Magang",
+    "freelance": "Freelance"
   },
   "langSwitcher": {
     "label": "Pilih bahasa",
@@ -83,7 +193,7 @@
   },
   "projects": {
     "listTitle": "Semua Proyek",
-    "metaDescription": "Daftar proyek pengembangan web — studi kasus, teknologi yang dipakai, dan tautan ke kode sumber serta demo.",
+    "metaDescription": "Daftar proyek beserta teknologi yang dipakai serta tautan ke kode sumber dan demo.",
     "empty": "Belum ada proyek yang dipublikasikan.",
     "filterLabel": "Saring per kategori",
     "filterAll": "Semua",
@@ -96,7 +206,10 @@
     "searchLabel": "Cari proyek",
     "searchPlaceholder": "Ketik nama atau teknologi…",
     "searchNoMatch": "Tidak ada proyek yang cocok dengan \"{query}\". Coba kata kunci lain.",
-    "searchUnavailable": "Pencarian sedang tidak tersedia. Daftar di bawah tetap bisa dijelajahi."
+    "searchUnavailable": "Pencarian sedang tidak tersedia. Daftar di bawah tetap bisa dijelajahi.",
+    "subtitle": "Kumpulan proyek yang pernah saya kerjakan beserta teknologi yang dipakai.",
+    "subFilterLabel": "Saring per sub-bidang",
+    "subFilterAll": "Semua {category}"
   },
   "pagination": {
     "label": "Navigasi halaman",
@@ -114,5 +227,164 @@
     "description": "Halaman yang kamu cari tidak ada atau sudah dipindahkan.",
     "toHome": "Ke beranda",
     "toProjects": "Lihat semua proyek"
+  },
+  "home": {
+    "greeting": "Halo, saya {name}",
+    "rolesLabel": "Peran",
+    "skillsTitle": "Keahlian",
+    "skillsSubtitle": "Teknologi dan alat yang saya gunakan.",
+    "skillsFilterLabel": "Saring keahlian per kategori",
+    "filterAll": "Semua",
+    "featuredTitle": "Proyek Unggulan",
+    "featuredSubtitle": "Beberapa proyek pilihan yang pernah saya kerjakan.",
+    "skillsEmpty": "Belum ada keahlian yang ditambahkan.",
+    "featuredEmpty": "Belum ada proyek unggulan.",
+    "locationLabel": "Lokasi",
+    "workModesLabel": "Mode kerja"
+  },
+  "experiencePage": {
+    "title": "Pengalaman",
+    "subtitle": "Pengalaman kerja, magang, organisasi, dan kepanitiaan.",
+    "empty": "Belum ada pengalaman yang ditambahkan.",
+    "emptyHint": "Data pengalaman akan tampil di sini setelah ditambahkan.",
+    "showDetail": "Tampilkan detail",
+    "hideDetail": "Sembunyikan detail",
+    "technologies": "Teknologi",
+    "emptyGroup": "Belum ada entri di kategori ini."
+  },
+  "achievementsPage": {
+    "title": "Pencapaian",
+    "subtitle": "Sertifikat, penghargaan, dan lencana.",
+    "empty": "Belum ada pencapaian yang ditambahkan.",
+    "emptyHint": "Sertifikat dan penghargaan akan tampil di sini setelah ditambahkan.",
+    "searchLabel": "Cari pencapaian",
+    "searchPlaceholder": "Cari judul, penerbit, atau tag…",
+    "typeLabel": "Jenis",
+    "categoryLabel": "Kategori",
+    "total": "Total: {n}",
+    "issuedOn": "Diterbitkan pada {date}",
+    "credentialId": "ID kredensial",
+    "verify": "Verifikasi",
+    "verifyLabel": "Verifikasi {title} (membuka tab baru)",
+    "openImage": "Perbesar gambar {title}"
+  },
+  "contactPage": {
+    "title": "Kontak",
+    "subtitle": "Mari terhubung. Kirim email atau temukan saya di media sosial.",
+    "emailTitle": "Email",
+    "emailHint": "Cara tercepat untuk menghubungi saya.",
+    "sendEmail": "Kirim email",
+    "socialsTitle": "Media Sosial",
+    "empty": "Informasi kontak belum ditambahkan."
+  },
+  "blogPage": {
+    "title": "Blog",
+    "subtitle": "Tulisan dan catatan.",
+    "empty": "Belum ada tulisan.",
+    "emptyHint": "Tulisan akan tampil di sini setelah dipublikasikan.",
+    "searchLabel": "Cari tulisan",
+    "searchPlaceholder": "Cari judul atau tag…",
+    "backToList": "Semua tulisan"
+  },
+  "common": {
+    "present": "Sekarang",
+    "all": "Semua",
+    "noMatch": "Tidak ada yang cocok",
+    "noMatchHint": "Coba kata kunci lain atau hapus filter."
+  },
+  "enums": {
+    "workMode": {
+      "remote": "Remote",
+      "onsite": "On-site",
+      "hybrid": "Hybrid"
+    },
+    "social": {
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "instagram": "Instagram",
+      "x": "X",
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "facebook": "Facebook",
+      "behance": "Behance",
+      "dribbble": "Dribbble",
+      "medium": "Medium",
+      "website": "Situs web",
+      "other": "Tautan"
+    },
+    "techCategory": {
+      "Frontend": "Frontend",
+      "Backend": "Backend",
+      "Mobile": "Mobile",
+      "Database": "Database",
+      "Design": "Desain",
+      "Data/AI": "Data/AI",
+      "Tools": "Alat"
+    },
+    "experienceGroup": {
+      "work": "Kerja / Magang",
+      "organization": "Organisasi / Kepanitiaan"
+    },
+    "experienceType": {
+      "full_time": "Penuh waktu",
+      "part_time": "Paruh waktu",
+      "internship": "Magang",
+      "freelance": "Lepas",
+      "contract": "Kontrak",
+      "organization": "Organisasi",
+      "committee": "Kepanitiaan",
+      "volunteer": "Relawan"
+    },
+    "achievementType": {
+      "certificate": "Sertifikat",
+      "award": "Penghargaan",
+      "badge": "Lencana"
+    },
+    "achievementCategory": {
+      "web": "Web",
+      "mobile": "Mobile",
+      "data_ai": "Data & AI",
+      "design": "Desain",
+      "cloud": "Cloud",
+      "programming": "Pemrograman",
+      "soft_skill": "Soft skill",
+      "other": "Lainnya"
+    },
+    "mobilePlatform": {
+      "android": "Android",
+      "ios": "iOS"
+    },
+    "dsTaskType": {
+      "classification": "Klasifikasi",
+      "regression": "Regresi",
+      "clustering": "Clustering",
+      "forecasting": "Peramalan",
+      "nlp": "NLP",
+      "computer-vision": "Computer Vision",
+      "recommendation": "Sistem rekomendasi",
+      "other": "Lainnya"
+    },
+    "designStage": {
+      "wireframe": "Wireframe",
+      "low-fidelity": "Low-fidelity",
+      "high-fidelity": "High-fidelity",
+      "final": "Desain akhir"
+    }
+  },
+  "duration": {
+    "years": "{n} tahun",
+    "months": "{n} bulan"
+  },
+  "gallery": {
+    "counter": "{current} / {total}",
+    "previous": "Gambar sebelumnya",
+    "next": "Gambar berikutnya",
+    "goTo": "Tampilkan gambar {n}",
+    "thumbnails": "Daftar gambar",
+    "openImage": "Perbesar gambar: {alt}",
+    "close": "Tutup",
+    "zoomIn": "Perbesar",
+    "zoomOut": "Perkecil",
+    "lightboxLabel": "Pratinjau gambar"
   }
 }

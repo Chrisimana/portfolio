@@ -1,14 +1,6 @@
 import type { ProjectItem } from '~~/types'
 import { LIMITS } from '~~/shared/constants'
-import { slugFromPath } from '~~/shared/slug'
-
-function collectionForLocale(locale: string) {
-  return locale === 'en' ? ('projectsEn' as const) : ('projectsId' as const)
-}
-
-function slugOf(item: { path?: string, stem?: string }): string {
-  return slugFromPath(item.path ?? item.stem)
-}
+import { projectSortDate } from '~~/shared/project'
 
 export interface ProjectEntry {
   project: ProjectItem
@@ -17,36 +9,24 @@ export interface ProjectEntry {
   fallback: boolean
 }
 
+/** Kolom untuk kartu/daftar: tanpa `body` agar payload halaman tetap kecil. */
+const CARD_FIELDS = [
+  'title', 'shortDescription', 'category', 'subcategory', 'projectType', 'status', 'role',
+  'featured', 'featuredOrder', 'start', 'end', 'cover', 'technologies',
+] as const
+
+/** Semua proyek published untuk locale aktif (termasuk ARCHIVED). */
+function useAllProjects() {
+  const { entries } = useLocalizedCollection('projects', CARD_FIELDS)
+  return computed<ProjectEntry[]>(() =>
+    entries.value.map(({ item, slug, fallback }) => ({ project: item, slug, fallback })),
+  )
+}
+
 /** ARCHIVED dikecualikan dari daftar, tapi halaman detailnya tetap hidup. */
 export function useProjectList() {
-  const { locale } = useI18n()
-
-  const { data } = useAsyncData('project-index', async () => {
-    const [idRows, enRows] = await Promise.all([
-      queryCollection('projectsId').where('published', '=', true).all(),
-      queryCollection('projectsEn').where('published', '=', true).all(),
-    ])
-    return { idRows, enRows }
-  })
-
-  return computed<ProjectEntry[]>(() => {
-    const idRows = data.value?.idRows ?? []
-    const enRows = data.value?.enRows ?? []
-    const enBySlug = new Map(enRows.map(row => [slugOf(row), row]))
-
-    return idRows
-      .filter(row => row.status !== 'ARCHIVED')
-      .map((idRow): ProjectEntry => {
-        const slug = slugOf(idRow)
-        const en = enBySlug.get(slug)
-        if (locale.value === 'en') {
-          return en
-            ? { project: en, slug, fallback: false }
-            : { project: idRow, slug, fallback: true }
-        }
-        return { project: idRow, slug, fallback: false }
-      })
-  })
+  const all = useAllProjects()
+  return computed(() => all.value.filter(entry => entry.project.status !== 'ARCHIVED'))
 }
 
 export function useFilledCategories() {
@@ -55,67 +35,41 @@ export function useFilledCategories() {
 }
 
 export function useFeaturedProjects() {
-  const { locale } = useI18n()
-
-  const { data } = useAsyncData(
-    'featured-projects',
-    () =>
-      queryCollection(collectionForLocale(locale.value))
-        .where('published', '=', true)
-        .where('featured', '=', true)
-        .order('featuredOrder', 'ASC')
-        .limit(LIMITS.featuredMax)
-        .all(),
-    { watch: [locale] },
-  )
-
+  const all = useAllProjects()
   return computed(() =>
-    (data.value ?? []).map(project => ({ project, slug: slugOf(project) })),
+    all.value
+      .filter(entry => entry.project.featured)
+      .sort((a, b) => (a.project.featuredOrder ?? 0) - (b.project.featuredOrder ?? 0))
+      .slice(0, LIMITS.featuredMax),
   )
 }
 
-/** Mengembalikan versi ID dan versi locale supaya halaman bisa memutuskan fallback. */
+/** Mengembalikan versi ID dan EN supaya halaman bisa memutuskan fallback. */
 export function useProjectDetail(slug: MaybeRefOrGetter<string>) {
-  const key = computed(() => `project-detail-${toValue(slug)}`)
-
-  const { data } = useAsyncData(
-    key.value,
+  return useAsyncData(
+    () => `project:${toValue(slug)}`,
     async () => {
       const s = toValue(slug)
       const [id, en] = await Promise.all([
-        queryCollection('projectsId').path(`/id/projects/${s}`).first(),
-        queryCollection('projectsEn').path(`/en/projects/${s}`).first(),
+        queryCollection('projects').path(`/id/projects/${s}`).first(),
+        queryCollection('projects').path(`/en/projects/${s}`).first(),
       ])
       return { id, en }
     },
-    { watch: [key] },
+    { watch: [() => toValue(slug)] },
   )
-
-  return data
 }
 
+/** Kategori sama, bukan ARCHIVED, bukan proyek ini, terbaru dulu, maksimal 3. */
 export function useRelatedProjects(
   category: MaybeRefOrGetter<string>,
   excludeSlug: MaybeRefOrGetter<string>,
 ) {
-  const { locale } = useI18n()
-  const key = computed(() => `related-${toValue(category)}-${toValue(excludeSlug)}-${locale.value}`)
-
-  const { data } = useAsyncData(
-    key.value,
-    () =>
-      queryCollection(collectionForLocale(locale.value))
-        .where('published', '=', true)
-        .where('category', '=', toValue(category))
-        .order('publishedAt', 'DESC')
-        .all(),
-    { watch: [key] },
-  )
-
+  const list = useProjectList()
   return computed(() =>
-    (data.value ?? [])
-      .filter(project => project.status !== 'ARCHIVED' && slugOf(project) !== toValue(excludeSlug))
-      .slice(0, LIMITS.relatedMax)
-      .map(project => ({ project, slug: slugOf(project) })),
+    list.value
+      .filter(entry => entry.project.category === toValue(category) && entry.slug !== toValue(excludeSlug))
+      .sort((a, b) => projectSortDate(b.project).localeCompare(projectSortDate(a.project)))
+      .slice(0, LIMITS.relatedMax),
   )
 }

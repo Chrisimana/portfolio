@@ -1,34 +1,52 @@
 export type ThemeChoice = 'light' | 'dark' | 'system'
 type ResolvedTheme = 'light' | 'dark'
 
-const COOKIE_MAX_AGE = 60 * 60 * 24 * 400 // ~13 bulan
+/** Kunci localStorage — juga dibaca skrip anti-FOUC inline di nuxt.config.ts. */
+const STORAGE_KEY = 'theme'
 
 function systemTheme(): ResolvedTheme {
   if (!import.meta.client) return 'light'
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
 
-export function useTheme() {
-  const cookie = useCookie<ResolvedTheme | undefined>('theme', {
-    maxAge: COOKIE_MAX_AGE,
-    sameSite: 'lax',
-    path: '/',
-  })
+function readStored(): ResolvedTheme | null {
+  if (!import.meta.client) return null
+  try {
+    const value = window.localStorage.getItem(STORAGE_KEY)
+    return value === 'dark' || value === 'light' ? value : null
+  }
+  catch {
+    return null
+  }
+}
 
-  const choice = computed<ThemeChoice>(() => cookie.value ?? 'system')
-  const resolved = useState<ResolvedTheme>('theme:resolved', () => cookie.value ?? 'light')
+function writeStored(value: ResolvedTheme | null): void {
+  try {
+    if (value) window.localStorage.setItem(STORAGE_KEY, value)
+    else window.localStorage.removeItem(STORAGE_KEY)
+  }
+  catch {
+    // localStorage diblokir (mode privat ketat) — tema tetap berlaku untuk sesi ini.
+  }
+}
+
+export function useTheme() {
+  // Prerender tidak tahu tema pengunjung; nilai sebenarnya disinkronkan saat mount.
+  const resolved = useState<ResolvedTheme>('theme:resolved', () => 'light')
+  const choice = useState<ThemeChoice>('theme:choice', () => 'system')
 
   function applyToDom(theme: ResolvedTheme): void {
     if (import.meta.client) document.documentElement.setAttribute('data-theme', theme)
   }
 
   function set(next: ThemeChoice): void {
+    choice.value = next
     if (next === 'system') {
-      cookie.value = undefined
+      writeStored(null)
       resolved.value = systemTheme()
     }
     else {
-      cookie.value = next
+      writeStored(next)
       resolved.value = next
     }
     applyToDom(resolved.value)
@@ -39,16 +57,17 @@ export function useTheme() {
   }
 
   onMounted(() => {
+    const stored = readStored()
+    choice.value = stored ?? 'system'
     const current = document.documentElement.getAttribute('data-theme')
-    resolved.value = current === 'dark' || current === 'light' ? current : systemTheme()
+    resolved.value = current === 'dark' || current === 'light' ? current : (stored ?? systemTheme())
 
     // Ikuti perubahan preferensi sistem selama belum ada pilihan manual.
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
     const onChange = (): void => {
-      if (!cookie.value) {
-        resolved.value = mq.matches ? 'dark' : 'light'
-        applyToDom(resolved.value)
-      }
+      if (readStored()) return
+      resolved.value = mq.matches ? 'dark' : 'light'
+      applyToDom(resolved.value)
     }
     mq.addEventListener('change', onChange)
     onScopeDispose(() => mq.removeEventListener('change', onChange))

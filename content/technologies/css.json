@@ -1,0 +1,10 @@
+{
+  "slug": "css",
+  "name": "CSS",
+  "category": "Frontend",
+  "logo": "/images/tech/css.svg",
+  "url": "https://developer.mozilla.org/docs/Web/CSS",
+  "main": false,
+  "order": 20,
+  "visible": true
+}

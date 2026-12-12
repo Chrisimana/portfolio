@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { Locale } from '~~/types'
 
-// Tautan asli (bukan tombol JS) ke path locale saat ini, switchLocalePath mempertahankan halaman, termasuk slug project.
+// Toggle ID/EN berbentuk pill. Tautan asli (bukan tombol JS) ke halaman yang sama
+// di locale lain — switchLocalePath mempertahankan path, termasuk slug.
 const { locale, locales, t } = useI18n()
 const switchLocalePath = useSwitchLocalePath()
 </script>
@@ -9,29 +10,22 @@ const switchLocalePath = useSwitchLocalePath()
 <template>
   <nav
     :aria-label="t('langSwitcher.label')"
-    class="flex items-center gap-2 text-sm"
+    class="inline-flex h-9 items-center gap-0.5 border border-border bg-surface p-0.5 rounded-full"
   >
-    <template
-      v-for="(loc, i) in locales"
+    <NuxtLink
+      v-for="loc in locales"
       :key="loc.code"
+      :to="switchLocalePath(loc.code as Locale)"
+      :hreflang="loc.code"
+      :lang="loc.code"
+      :aria-current="loc.code === locale ? 'true' : undefined"
+      :title="t(`langSwitcher.${loc.code}`)"
+      class="inline-flex h-full min-w-10 items-center justify-center px-2.5 text-xs font-semibold tracking-wide rounded-full transition-colors duration-150"
+      :class="loc.code === locale
+        ? 'bg-accent text-accent-contrast'
+        : 'text-fg-muted hover:text-fg'"
     >
-      <span
-        v-if="i > 0"
-        aria-hidden="true"
-        class="text-fg-subtle"
-      >|</span>
-      <NuxtLink
-        :to="switchLocalePath(loc.code as Locale)"
-        :hreflang="loc.code"
-        :lang="loc.code"
-        :aria-current="loc.code === locale ? 'true' : undefined"
-        class="rounded-xs px-0.5 transition-colors duration-150"
-        :class="loc.code === locale
-          ? 'font-medium text-fg'
-          : 'text-fg-subtle hover:text-fg-muted'"
-      >
-        {{ loc.code.toUpperCase() }}
-      </NuxtLink>
-    </template>
+      {{ loc.code.toUpperCase() }}
+    </NuxtLink>
   </nav>
 </template>

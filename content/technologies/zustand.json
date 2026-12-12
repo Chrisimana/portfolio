@@ -1,0 +1,10 @@
+{
+  "slug": "zustand",
+  "name": "Zustand",
+  "category": "Frontend",
+  "logo": "/images/tech/zustand.webp",
+  "url": "https://zustand.docs.pmnd.rs",
+  "main": true,
+  "order": 130,
+  "visible": true
+}

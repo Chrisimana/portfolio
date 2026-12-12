@@ -1,0 +1,9 @@
+{
+  "slug": "python",
+  "name": "Python",
+  "category": "Data/AI",
+  "url": "https://www.python.org",
+  "main": false,
+  "order": 500,
+  "visible": false
+}

@@ -59,6 +59,17 @@ const statusVariant = computed(() => {
       </div>
 
       <span
+        v-if="project.featured"
+        class="absolute top-2 left-2 inline-flex items-center gap-1 bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-contrast shadow-[var(--shadow-sm)] rounded-full"
+      >
+        <Icon
+          name="star"
+          :size="12"
+        />
+        {{ t('project.featured') }}
+      </span>
+
+      <span
         v-if="fallback"
         class="absolute top-2 right-2 border border-border bg-surface/90 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-fg-muted rounded-[var(--radius-sm)]"
         :title="t('fallback.cardBadgeLabel')"
@@ -71,6 +82,9 @@ const statusVariant = computed(() => {
       <div class="flex flex-wrap items-center gap-2">
         <Badge variant="accent">
           {{ t(`category.${project.category}`) }}
+        </Badge>
+        <Badge variant="outline">
+          {{ subcategoryLabel(project, t) }}
         </Badge>
         <Badge
           :variant="statusVariant"
@@ -90,16 +104,11 @@ const statusVariant = computed(() => {
         {{ project.shortDescription }}
       </p>
 
-      <ul class="mt-3 flex flex-wrap gap-1.5">
-        <li
-          v-for="tech in project.technologies.slice(0, 4)"
-          :key="tech"
-        >
-          <Badge :pill="false">
-            {{ tech }}
-          </Badge>
-        </li>
-      </ul>
+      <TechChips
+        class="mt-3"
+        :slugs="project.technologies"
+        :max="4"
+      />
 
       <div class="mt-auto pt-4">
         <NuxtLink
@@ -115,12 +124,12 @@ const statusVariant = computed(() => {
         </NuxtLink>
 
         <div
-          v-if="project.links?.github || project.links?.demo"
+          v-if="project.links?.repo || project.links?.demo"
           class="relative z-10 mt-3 flex flex-wrap gap-4 text-sm text-fg-muted"
         >
           <a
-            v-if="project.links?.github"
-            :href="project.links.github"
+            v-if="project.links?.repo"
+            :href="project.links.repo"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 hover:text-fg"

@@ -1,0 +1,10 @@
+{
+  "slug": "vitest",
+  "name": "Vitest",
+  "category": "Tools",
+  "logo": "/images/tech/vitest.svg",
+  "url": "https://vitest.dev",
+  "main": false,
+  "order": 60,
+  "visible": true
+}

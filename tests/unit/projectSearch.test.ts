@@ -7,21 +7,21 @@ const index: SearchableProject[] = [
     slug: 'toko-hijau',
     title: 'Toko Hijau',
     shortDescription: 'Etalase produk ramah lingkungan dengan checkout cepat.',
-    category: 'WEB',
+    category: 'web',
     technologies: ['nuxt', 'typescript', 'stripe'],
   },
   {
     slug: 'panel-cuaca',
     title: 'Panel Cuaca Kota',
     shortDescription: 'Dasbor prakiraan cuaca real-time.',
-    category: 'WEB',
+    category: 'web',
     technologies: ['vue', 'tailwind'],
   },
   {
     slug: 'arsip-foto',
     title: 'Arsip Foto',
     shortDescription: 'Galeri statis dengan pencarian metadata.',
-    category: 'WEB',
+    category: 'web',
     technologies: ['nuxt-content', 'typescript'],
   },
 ]
@@ -65,5 +65,14 @@ describe('matchSearchQuery', () => {
 
   it('tidak memakai library fuzzy — typo tidak cocok', () => {
     expect(matchSearchQuery(index, 'cuacaa')).toEqual(new Set())
+  })
+
+  it('mencocokkan label bidang/sub-bidang yang ditambahkan klien', () => {
+    const labelled = index.map(entry => ({
+      ...entry,
+      labels: entry.slug === 'panel-cuaca' ? ['Web', 'Pengembangan Web', 'Frontend'] : ['Web'],
+    }))
+    expect(matchSearchQuery(labelled, 'frontend')).toEqual(new Set(['panel-cuaca']))
+    expect(matchSearchQuery(labelled, 'pengembangan')).toEqual(new Set(['panel-cuaca']))
   })
 })

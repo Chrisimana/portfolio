@@ -1,17 +1,22 @@
 ---
-title: "EcoTopia Sphere (Desain UI/UX)"
-shortDescription: "Perancangan antarmuka dan alur pengguna untuk platform edukasi gaya hidup ramah lingkungan EcoTopia Sphere, dikerjakan di Figma."
-category: DESIGN
+title: EcoTopia Sphere (Desain UI/UX)
+shortDescription: Perancangan antarmuka dan alur pengguna untuk platform edukasi gaya hidup ramah lingkungan EcoTopia Sphere, dikerjakan di Figma.
+category: ui-ux
+subcategory: ui-design
+projectType: academic
 status: COMPLETED
 featured: false
-publishedAt: 2025-04-18
+start: 2025-04-18
+end: 2025-04-18
 published: true
 cover:
-  src: /images/projects/ecotopia-sphere/cover.webp
-  alt: "Halaman utama EcoTopia Sphere, hasil akhir dari rancangan antarmuka"
+  src: /uploads/projects/ecotopia-sphere/cover.webp
+  alt: Halaman utama EcoTopia Sphere, hasil akhir dari rancangan antarmuka
 technologies: [figma]
 links:
-  demo: https://www.figma.com/design/lhdJK3EnwUYlHKJQvdhUNK/Website-%7C-EcoTopia-Sphere?node-id=3-11
+  figma: https://www.figma.com/design/lhdJK3EnwUYlHKJQvdhUNK/Website-%7C-EcoTopia-Sphere?node-id=3-11
+uiUx:
+  problem: Konten edukasinya banyak, artikel, showcase inovasi, dan ruang aksi komunitas, sehingga tantangan utamanya adalah menata semuanya agar tetap mudah dijelajahi dan tidak terasa padat. Selain itu, nuansa "ramah lingkungan" harus terasa tanpa jatuh ke klise hijau yang berlebihan.
 ---
 
 ## Ringkasan
@@ -35,13 +40,6 @@ Saya berperan sebagai UI/UX Designer sekaligus yang membangunnya. Pekerjaan
 desain mencakup penyusunan arsitektur informasi untuk konten edukasi yang
 cukup banyak, perancangan wireframe tiap halaman, pembuatan sistem komponen,
 dan prototipe interaktif di Figma sebagai acuan implementasi.
-
-## Tantangan Desain
-
-Konten edukasinya banyak, artikel, showcase inovasi, dan ruang aksi komunitas,
-sehingga tantangan utamanya adalah menata semuanya agar tetap mudah
-dijelajahi dan tidak terasa padat. Selain itu, nuansa "ramah lingkungan"
-harus terasa tanpa jatuh ke klise hijau yang berlebihan.
 
 ## Proses Desain
 

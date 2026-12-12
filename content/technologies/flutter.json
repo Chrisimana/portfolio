@@ -1,0 +1,9 @@
+{
+  "slug": "flutter",
+  "name": "Flutter",
+  "category": "Mobile",
+  "url": "https://flutter.dev",
+  "main": false,
+  "order": 560,
+  "visible": false
+}

@@ -1,0 +1,9 @@
+{
+  "slug": "pandas",
+  "name": "Pandas",
+  "category": "Data/AI",
+  "url": "https://pandas.pydata.org",
+  "main": false,
+  "order": 510,
+  "visible": false
+}

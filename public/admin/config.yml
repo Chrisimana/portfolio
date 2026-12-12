@@ -1,0 +1,1416 @@
+# Konfigurasi panel admin Sveltia CMS (https://sveltiacms.app).
+#
+# Aturan wajib/opsional, pilihan, dan batas panjang di sini HARUS sama dengan
+# schema zod di shared/content-schema.ts. `npm run check:cms` (ikut berjalan di
+# `npm run validate`) menggagalkan build bila keduanya tidak cocok.
+# Panduan pemasangan: docs/ADMIN-SETUP.md
+
+backend:
+  name: github
+  repo: Chrisimana/portfolio
+  branch: main
+  # Ganti dengan URL Sveltia CMS Authenticator milikmu (lihat docs/ADMIN-SETUP.md).
+  base_url: https://GANTI-DENGAN-URL-WORKER.workers.dev
+  commit_messages:
+    create: 'konten: tambah {{collection}} "{{slug}}"'
+    update: 'konten: ubah {{collection}} "{{slug}}"'
+    delete: 'konten: hapus {{collection}} "{{slug}}"'
+    uploadMedia: 'media: unggah "{{path}}"'
+    deleteMedia: 'media: hapus "{{path}}"'
+
+# Admin hanya menulis ke content/ dan public/uploads/.
+media_folder: /public/uploads
+public_folder: /uploads
+
+# Gambar dikompres otomatis di browser sebelum diunggah: WebP, sisi terpanjang
+# maks. 2000px, kualitas 85. SVG dirapikan.
+media_libraries:
+  default:
+    config:
+      max_file_size: 15000000
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2000
+          height: 2000
+        svg:
+          optimize: true
+
+# Tombol "Lihat situs" di admin. Samakan dengan DEFAULT_SITE_URL di nuxt.config.ts.
+site_url: https://chrisimana.pages.dev
+logo:
+  src: /favicon.svg
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
+i18n:
+  structure: multiple_folders
+  locales: [id, en]
+  default_locale: id
+  # Versi Inggris boleh dimatikan per entri: situs memakai versi Indonesia
+  # bila versi Inggris belum ada.
+  initial_locales: all
+
+collections:
+  # ------------------------------------------------------------------ Pengaturan
+  - name: settings
+    label: Pengaturan Situs
+    label_singular: Pengaturan
+    description: Data diri, menu, media sosial, dan SEO. Hanya satu untuk seluruh situs.
+    icon: settings
+    editor:
+      preview: false
+    i18n: true
+    files:
+      - name: site
+        label: Situs, Menu & Kontak
+        file: content/settings/site.json
+        format: json
+        i18n: false
+        media_folder: /public/uploads/profile
+        public_folder: /uploads/profile
+        fields:
+          - { name: name, label: Nama lengkap, widget: string, maxlength: 80 }
+          - name: photo
+            label: Foto profil
+            widget: object
+            required: false
+            hint: Kosongkan untuk menampilkan inisial nama.
+            fields:
+              - { name: src, label: Gambar, widget: image }
+              - name: alt
+                label: Teks alternatif (alt)
+                widget: string
+                required: false
+                maxlength: 160
+                hint: Deskripsi singkat foto untuk pembaca layar.
+          - name: email
+            label: Email
+            widget: string
+            required: false
+            hint: Tampil di halaman Kontak dan dipakai tombol "Kirim email".
+          - name: cvUrl
+            label: File CV (PDF)
+            widget: file
+            required: false
+            media_folder: /public/uploads/cv
+            public_folder: /uploads/cv
+            accept: application/pdf
+            hint: Unggah PDF (maks. 5 MB) atau tempel URL. Kosongkan untuk menyembunyikan tombol unduh CV.
+          - name: socials
+            label: Media sosial
+            label_singular: Akun
+            widget: list
+            required: false
+            max: 15
+            summary: '{{fields.platform}} · {{fields.url}}'
+            fields:
+              - name: platform
+                label: Platform
+                widget: select
+                default: github
+                options:
+                  - { label: GitHub, value: github }
+                  - { label: LinkedIn, value: linkedin }
+                  - { label: Instagram, value: instagram }
+                  - { label: X (Twitter), value: x }
+                  - { label: YouTube, value: youtube }
+                  - { label: TikTok, value: tiktok }
+                  - { label: Facebook, value: facebook }
+                  - { label: Behance, value: behance }
+                  - { label: Dribbble, value: dribbble }
+                  - { label: Medium, value: medium }
+                  - { label: Situs web, value: website }
+                  - { label: Lainnya, value: other }
+              - { name: url, label: URL, widget: string, hint: 'Lengkap dengan https://' }
+              - name: label
+                label: Teks tampilan
+                widget: string
+                required: false
+                maxlength: 40
+                hint: Kosongkan untuk memakai nama platform.
+          - name: workModes
+            label: Mode kerja yang bersedia
+            widget: select
+            multiple: true
+            required: false
+            options:
+              - { label: Remote, value: remote }
+              - { label: On-site, value: onsite }
+              - { label: Hybrid, value: hybrid }
+          - name: navigation
+            label: Menu
+            widget: object
+            hint: Menu yang dimatikan hilang dari sidebar, tidak dibuat saat build, dan membalas 404.
+            fields:
+              - { name: about, label: Tentang, widget: boolean, default: true }
+              - { name: experience, label: Pengalaman, widget: boolean, default: true }
+              - { name: projects, label: Proyek, widget: boolean, default: true }
+              - { name: achievements, label: Pencapaian, widget: boolean, default: true }
+              - { name: contact, label: Kontak, widget: boolean, default: true }
+              - { name: blog, label: Blog, widget: boolean, default: false }
+          - name: seo
+            label: SEO
+            widget: object
+            fields:
+              - name: ogImage
+                label: Gambar pratinjau tautan (OG)
+                widget: image
+                required: false
+                hint: PNG/JPG 1200×630 yang muncul saat tautan dibagikan di media sosial.
+
+      - name: profile
+        label: Profil & Bio
+        file: content/{{locale}}/settings/profile.md
+        i18n: true
+        fields:
+          - name: roles
+            label: Peran
+            label_singular: Peran
+            widget: list
+            i18n: true
+            min: 1
+            max: 10
+            hint: Ditampilkan bergantian dengan animasi ketik di Beranda.
+            field: { name: role, label: Peran, widget: string, maxlength: 60 }
+          - { name: location, label: Lokasi, widget: string, required: false, maxlength: 80, i18n: true }
+          - { name: headline, label: Kalimat pembuka, widget: text, maxlength: 300, i18n: true }
+          - name: shortBio
+            label: Bio singkat
+            widget: text
+            maxlength: 900
+            i18n: true
+            hint: Tampil di Beranda. Bio lengkap ditulis di kolom "Bio lengkap" di bawah.
+          - name: languages
+            label: Bahasa yang dikuasai
+            label_singular: Bahasa
+            widget: list
+            required: false
+            max: 10
+            i18n: true
+            summary: '{{fields.name}} — {{fields.level}}'
+            fields:
+              - { name: name, label: Bahasa, widget: string, maxlength: 40, i18n: true }
+              - { name: level, label: Tingkat, widget: string, required: false, maxlength: 40, i18n: true, hint: 'Mis. "Penutur asli" atau "Menengah (B1)"' }
+          - name: seo
+            label: SEO
+            widget: object
+            required: false
+            i18n: true
+            fields:
+              - { name: title, label: Judul halaman, widget: string, required: false, maxlength: 120, i18n: true }
+              - { name: description, label: Deskripsi, widget: text, required: false, maxlength: 160, i18n: true }
+          - { name: body, label: Bio lengkap, widget: markdown, required: false, i18n: true, hint: Tampil di halaman Tentang. }
+
+  # ------------------------------------------------------------------ Teknologi
+  - name: technologies
+    label: Teknologi
+    label_singular: Teknologi
+    description: Daftar teknologi yang dirujuk oleh proyek dan pengalaman.
+    icon: code
+    folder: content/technologies
+    extension: json
+    format: json
+    create: true
+    i18n: false
+    identifier_field: name
+    slug: '{{fields.slug}}'
+    media_folder: /public/uploads/technologies
+    public_folder: /uploads/technologies
+    summary: '{{name}} · {{category}}'
+    sortable_fields:
+      fields: [name, category, order]
+      default: { field: order, direction: ascending }
+    view_groups:
+      - { label: Kategori, field: category }
+    editor:
+      preview: false
+    fields:
+      - { name: name, label: Nama, widget: string, maxlength: 60 }
+      - name: slug
+        label: Slug
+        widget: string
+        pattern: ['^[a-z0-9]+(?:-[a-z0-9]+)*$', 'Huruf kecil, angka, dan tanda hubung saja (mis. vue-router).']
+        hint: Kode unik yang dipakai proyek untuk merujuk teknologi ini. Jangan diubah setelah dipakai.
+      - name: category
+        label: Kategori
+        widget: select
+        default: Frontend
+        options:
+          - { label: Frontend, value: Frontend }
+          - { label: Backend, value: Backend }
+          - { label: Mobile, value: Mobile }
+          - { label: Database, value: Database }
+          - { label: Desain, value: Design }
+          - { label: Data/AI, value: Data/AI }
+          - { label: Alat, value: Tools }
+      - { name: logo, label: Logo, widget: image, required: false, hint: SVG atau WebP. Kosongkan untuk ubin inisial. }
+      - { name: url, label: Situs resmi, widget: string, required: false }
+      - { name: main, label: Keahlian utama, widget: boolean, default: false, hint: Tampil di bagian "Keahlian" Beranda. }
+      - { name: order, label: Urutan, widget: number, value_type: int, default: 0, hint: Angka kecil tampil lebih dulu. }
+      - { name: visible, label: Tampilkan di situs, widget: boolean, default: true, hint: Matikan untuk menyembunyikan tanpa merusak proyek yang merujuknya. }
+
+  # ------------------------------------------------------------------ Proyek
+  # Satu koleksi per bidang. Ketujuhnya menulis ke folder yang sama dan hanya
+  # menampilkan proyek dengan `category` yang cocok (lihat `filter`). Field
+  # `category` tersembunyi dan terisi otomatis sesuai koleksi.
+  #
+  # Field bersama ditulis sekali di koleksi Web (tanda &nama) lalu dipakai ulang
+  # di koleksi lain (*nama). Ubah field bersama di koleksi Web saja.
+  # Daftar sub-bidang, link, dan template isi harus sama dengan shared/constants.ts
+  # dan shared/project-templates.ts; `npm run check:cms` mengeceknya.
+
+  - name: projects-web
+    label: Proyek — Pengembangan Web
+    label_singular: Proyek Web
+    description: Situs dan aplikasi web (frontend, backend, fullstack).
+    icon: language
+    folder: content/{{locale}}/projects
+    filter: { field: category, value: web }
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/projects
+    public_folder: /uploads/projects
+    summary: &p_summary '{{title}} · {{subcategory}} · {{start | date("MMM YYYY")}}{{published | ternary("", " · DRAF")}}'
+    sortable_fields: &p_sortable
+      fields: [start, title, featuredOrder]
+      default: { field: start, direction: descending }
+    view_filters: &p_view_filters
+      - { label: Unggulan, field: featured, pattern: true }
+      - { label: Draf, field: published, pattern: false }
+    view_groups: &p_view_groups
+      - { label: Sub-bidang, field: subcategory }
+    fields:
+      - { name: category, widget: hidden, default: web, i18n: duplicate }
+      - &p_title { name: title, label: Judul, widget: string, maxlength: 120, i18n: true }
+      - &p_short { name: shortDescription, label: Deskripsi singkat, widget: text, maxlength: 160, i18n: true, hint: Tampil di kartu proyek (2 baris). }
+      - name: subcategory
+        label: Sub-bidang
+        widget: select
+        i18n: duplicate
+        hint: Dipakai untuk filter tingkat kedua di halaman Proyek.
+        options:
+          - { label: Frontend, value: frontend }
+          - { label: Backend, value: backend }
+          - { label: Fullstack, value: fullstack }
+      - &p_type
+        name: projectType
+        label: Jenis proyek
+        widget: select
+        i18n: duplicate
+        default: personal
+        options:
+          - { label: Pribadi, value: personal }
+          - { label: Tim, value: team }
+          - { label: Kuliah, value: academic }
+          - { label: Lomba, value: competition }
+          - { label: Magang, value: internship }
+          - { label: Freelance, value: freelance }
+      - &p_status
+        name: status
+        label: Status
+        widget: select
+        i18n: duplicate
+        default: COMPLETED
+        options:
+          - { label: Selesai, value: COMPLETED }
+          - { label: Dalam pengerjaan, value: IN_PROGRESS }
+          - { label: Diarsipkan, value: ARCHIVED }
+      - &p_role { name: role, label: Peran saya, widget: string, required: false, maxlength: 80, i18n: true, hint: 'Mis. "Front-End Developer".' }
+      - &p_featured { name: featured, label: Unggulan, widget: boolean, default: false, i18n: duplicate, hint: Tampil di Beranda dan diberi lencana. }
+      - &p_featured_order { name: featuredOrder, label: Urutan unggulan, widget: number, value_type: int, min: 1, required: false, i18n: duplicate, hint: Wajib diisi bila Unggulan aktif. 1 = paling depan. }
+      - &p_start { name: start, label: Tanggal mulai, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, i18n: duplicate }
+      - &p_end { name: end, label: Tanggal selesai, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, required: false, i18n: duplicate, hint: Kosongkan bila masih berjalan (tampil "Sekarang"). }
+      - &p_published { name: published, label: Tampilkan di situs, widget: boolean, default: true, i18n: duplicate, hint: Matikan untuk menyimpan sebagai draf. }
+      - &p_cover
+        name: cover
+        label: Gambar sampul
+        widget: object
+        i18n: true
+        hint: Rasio 16:9 disarankan.
+        fields:
+          - &img_src { name: src, label: Gambar, widget: image, i18n: duplicate }
+          - &img_alt { name: alt, label: Teks alternatif (alt), widget: string, maxlength: 160, i18n: true, hint: Deskripsi singkat gambar untuk pembaca layar. }
+      - &p_technologies
+        name: technologies
+        label: Teknologi
+        widget: relation
+        collection: technologies
+        value_field: slug
+        search_fields: [name, slug]
+        display_fields: [name]
+        multiple: true
+        min: 1
+        i18n: duplicate
+        hint: Belum ada di daftar? Tambahkan dulu di menu Teknologi.
+      - name: links
+        label: Tautan
+        widget: object
+        required: false
+        i18n: duplicate
+        fields:
+          - &l_demo { name: demo, label: Demo, widget: string, required: false, i18n: duplicate, hint: 'Lengkap dengan https://' }
+          - &l_repo { name: repo, label: Repositori kode, widget: string, required: false, i18n: duplicate, hint: 'Mis. https://github.com/nama/repo' }
+          - { name: apiDocs, label: Dokumentasi API, widget: string, required: false, i18n: duplicate, hint: 'Swagger, Postman, dsb.' }
+          - &l_other
+            name: other
+            label: Tautan lain
+            label_singular: Tautan
+            widget: list
+            required: false
+            max: 6
+            i18n: duplicate
+            summary: '{{fields.label}}'
+            fields:
+              - { name: label, label: Teks tombol, widget: string, maxlength: 40, i18n: duplicate }
+              - { name: url, label: URL, widget: string, i18n: duplicate }
+      - &p_gallery
+        name: gallery
+        label: Galeri
+        label_singular: Gambar
+        widget: list
+        required: false
+        max: 12
+        i18n: true
+        hint: Ditampilkan di slider setelah gambar sampul.
+        summary: '{{fields.alt}}'
+        fields: &img_fields
+          - *img_src
+          - *img_alt
+      - name: web
+        label: Detail proyek web
+        widget: object
+        i18n: true
+        hint: Ditampilkan sebagai section khusus di halaman detail.
+        fields:
+          - &d_problem { name: problem, label: Masalah yang diselesaikan, widget: text, maxlength: 600, i18n: true }
+          - &d_features
+            name: features
+            label: Fitur utama
+            label_singular: Fitur
+            widget: list
+            min: 1
+            max: 12
+            i18n: true
+            field: { name: feature, label: Fitur, widget: string, maxlength: 200 }
+          - name: uiHighlights
+            label: Highlight UI & state management
+            label_singular: Highlight
+            widget: list
+            required: false
+            max: 8
+            i18n: true
+            hint: Untuk frontend/fullstack, mis. "Mode gelap otomatis" atau "State global dengan Pinia".
+            field: { name: highlight, label: Highlight, widget: string, maxlength: 200 }
+          - { name: architecture, label: Ringkasan arsitektur, widget: text, required: false, maxlength: 1500, i18n: true, hint: Untuk backend/fullstack. }
+          - &d_diagram
+            name: architectureDiagram
+            label: Diagram arsitektur
+            widget: object
+            required: false
+            i18n: true
+            fields: *img_fields
+          - name: endpoints
+            label: Endpoint API utama
+            label_singular: Endpoint
+            widget: list
+            required: false
+            max: 20
+            i18n: true
+            hint: Untuk backend/fullstack.
+            summary: '{{fields.method}} {{fields.path}}'
+            fields:
+              - name: method
+                label: Method
+                widget: select
+                default: GET
+                i18n: duplicate
+                options: [GET, POST, PUT, PATCH, DELETE]
+              - { name: path, label: Path, widget: string, maxlength: 120, i18n: duplicate, hint: 'Mis. /api/products/:id' }
+              - { name: description, label: Keterangan, widget: string, maxlength: 200, i18n: true }
+          - { name: database, label: Database, widget: string, required: false, maxlength: 80, i18n: duplicate, hint: 'Mis. PostgreSQL, Firestore.' }
+          - &d_impact { name: impact, label: Hasil / dampak, widget: text, required: false, maxlength: 600, i18n: true }
+      - &p_seo
+        name: seo
+        label: SEO (opsional)
+        widget: object
+        required: false
+        collapsed: true
+        i18n: true
+        fields:
+          - { name: title, label: Judul halaman, widget: string, required: false, maxlength: 120, i18n: true }
+          - { name: description, label: Deskripsi, widget: text, required: false, maxlength: 160, i18n: true }
+      - name: body
+        label: Isi
+        widget: markdown
+        required: false
+        i18n: true
+        hint: Template heading sudah terisi. Hapus heading yang sudah terwakili field di atas.
+        default: |
+          ## Ringkasan
+
+          ## Masalah
+
+          ## Peran Saya
+
+          ## Fitur Utama
+
+          ## Arsitektur
+
+          ## Tantangan & Solusi
+
+          ## Hasil
+
+  - name: projects-mobile
+    label: Proyek — Aplikasi Mobile
+    label_singular: Proyek Mobile
+    description: Aplikasi Android, iOS, atau lintas platform.
+    icon: smartphone
+    folder: content/{{locale}}/projects
+    filter: { field: category, value: mobile }
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/projects
+    public_folder: /uploads/projects
+    summary: *p_summary
+    sortable_fields: *p_sortable
+    view_filters: *p_view_filters
+    view_groups: *p_view_groups
+    fields:
+      - { name: category, widget: hidden, default: mobile, i18n: duplicate }
+      - *p_title
+      - *p_short
+      - name: subcategory
+        label: Sub-bidang
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: Android, value: android }
+          - { label: iOS, value: ios }
+          - { label: Lintas platform, value: cross-platform }
+      - *p_type
+      - *p_status
+      - *p_role
+      - *p_featured
+      - *p_featured_order
+      - *p_start
+      - *p_end
+      - *p_published
+      - *p_cover
+      - *p_technologies
+      - name: links
+        label: Tautan
+        widget: object
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: playStore, label: Google Play, widget: string, required: false, i18n: duplicate }
+          - { name: appStore, label: App Store, widget: string, required: false, i18n: duplicate }
+          - { name: apk, label: File APK, widget: string, required: false, i18n: duplicate, hint: URL unduhan APK (mis. GitHub Releases). }
+          - *l_repo
+          - *l_other
+      - *p_gallery
+      - name: mobile
+        label: Detail aplikasi mobile
+        widget: object
+        i18n: true
+        hint: Ditampilkan sebagai section khusus di halaman detail.
+        fields:
+          - name: platforms
+            label: Platform
+            widget: select
+            multiple: true
+            min: 1
+            i18n: duplicate
+            options:
+              - { label: Android, value: android }
+              - { label: iOS, value: ios }
+          - *d_features
+          - { name: architecture, label: Arsitektur & state management, widget: text, required: false, maxlength: 1500, i18n: true }
+          - name: screenshots
+            label: Screenshot ponsel
+            label_singular: Screenshot
+            widget: list
+            required: false
+            max: 8
+            i18n: true
+            hint: Tampil dalam bingkai ponsel. Pakai screenshot tegak (mis. 1080×2340).
+            summary: '{{fields.alt}}'
+            fields: *img_fields
+          - *d_impact
+      - *p_seo
+      - name: body
+        label: Isi
+        widget: markdown
+        required: false
+        i18n: true
+        hint: Template heading sudah terisi. Hapus heading yang sudah terwakili field di atas.
+        default: |
+          ## Ringkasan
+
+          ## Masalah
+
+          ## Fitur
+
+          ## Arsitektur
+
+          ## Tantangan
+
+          ## Hasil
+
+  - name: projects-data-analysis
+    label: Proyek — Analisis Data
+    label_singular: Proyek Analisis Data
+    description: Eksplorasi data, pelaporan, dan analisis SQL.
+    icon: query_stats
+    folder: content/{{locale}}/projects
+    filter: { field: category, value: data-analysis }
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/projects
+    public_folder: /uploads/projects
+    summary: *p_summary
+    sortable_fields: *p_sortable
+    view_filters: *p_view_filters
+    view_groups: *p_view_groups
+    fields:
+      - { name: category, widget: hidden, default: data-analysis, i18n: duplicate }
+      - *p_title
+      - *p_short
+      - name: subcategory
+        label: Sub-bidang
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: Eksploratif, value: exploratory }
+          - { label: Pelaporan, value: reporting }
+          - { label: Analisis SQL, value: sql-analysis }
+      - *p_type
+      - *p_status
+      - *p_role
+      - *p_featured
+      - *p_featured_order
+      - *p_start
+      - *p_end
+      - *p_published
+      - *p_cover
+      - *p_technologies
+      - name: links
+        label: Tautan
+        widget: object
+        required: false
+        i18n: duplicate
+        fields:
+          - &l_notebook { name: notebook, label: Notebook, widget: string, required: false, i18n: duplicate, hint: 'Colab, Kaggle, atau GitHub.' }
+          - &l_report { name: report, label: Laporan (PDF), widget: string, required: false, i18n: duplicate }
+          - { name: slides, label: Slide, widget: string, required: false, i18n: duplicate }
+          - *l_other
+      - *p_gallery
+      - name: dataAnalysis
+        label: Detail analisis data
+        widget: object
+        i18n: true
+        hint: Ditampilkan sebagai section khusus di halaman detail.
+        fields:
+          - name: questions
+            label: Pertanyaan bisnis / analisis
+            label_singular: Pertanyaan
+            widget: list
+            min: 1
+            max: 10
+            i18n: true
+            field: { name: question, label: Pertanyaan, widget: string, maxlength: 200 }
+          - name: dataset
+            label: Dataset
+            widget: object
+            i18n: true
+            fields:
+              - &ds_name { name: name, label: Nama dataset, widget: string, maxlength: 120, i18n: true }
+              - &ds_source { name: source, label: Sumber, widget: string, required: false, maxlength: 120, i18n: true, hint: 'Mis. Kaggle, BPS, data internal.' }
+              - &ds_url { name: url, label: Link dataset, widget: string, required: false, i18n: duplicate }
+              - &ds_size { name: size, label: Ukuran, widget: string, required: false, maxlength: 60, i18n: true, hint: 'Mis. "12.000 baris, 18 kolom".' }
+              - { name: period, label: Periode data, widget: string, required: false, maxlength: 60, i18n: true, hint: 'Mis. "Jan 2023 – Des 2024".' }
+          - name: cleaningSteps
+            label: Langkah pembersihan data
+            label_singular: Langkah
+            widget: list
+            required: false
+            max: 12
+            i18n: true
+            field: { name: step, label: Langkah, widget: string, maxlength: 200 }
+          - &d_insights
+            name: insights
+            label: Insight utama
+            label_singular: Insight
+            widget: list
+            min: 1
+            max: 8
+            i18n: true
+            hint: Ditampilkan sebagai kartu.
+            summary: '{{fields.title}}'
+            fields:
+              - { name: title, label: Judul insight, widget: string, maxlength: 120, i18n: true }
+              - { name: detail, label: Penjelasan, widget: text, maxlength: 400, i18n: true }
+          - name: recommendations
+            label: Rekomendasi
+            label_singular: Rekomendasi
+            widget: list
+            required: false
+            max: 8
+            i18n: true
+            field: { name: recommendation, label: Rekomendasi, widget: text, maxlength: 300 }
+      - *p_seo
+      - name: body
+        label: Isi
+        widget: markdown
+        required: false
+        i18n: true
+        hint: Template heading sudah terisi. Hapus heading yang sudah terwakili field di atas.
+        default: |
+          ## Latar Belakang
+
+          ## Pertanyaan
+
+          ## Dataset
+
+          ## Data Cleaning
+
+          ## EDA
+
+          ## Insight
+
+          ## Rekomendasi
+
+  - name: projects-business-intelligence
+    label: Proyek — Business Intelligence
+    label_singular: Proyek Business Intelligence
+    description: Dashboard, pemodelan data, dan ETL.
+    icon: dashboard
+    folder: content/{{locale}}/projects
+    filter: { field: category, value: business-intelligence }
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/projects
+    public_folder: /uploads/projects
+    summary: *p_summary
+    sortable_fields: *p_sortable
+    view_filters: *p_view_filters
+    view_groups: *p_view_groups
+    fields:
+      - { name: category, widget: hidden, default: business-intelligence, i18n: duplicate }
+      - *p_title
+      - *p_short
+      - name: subcategory
+        label: Sub-bidang
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: Dashboard, value: dashboard }
+          - { label: Pemodelan data, value: data-modeling }
+          - { label: ETL, value: etl }
+      - *p_type
+      - *p_status
+      - *p_role
+      - *p_featured
+      - *p_featured_order
+      - *p_start
+      - *p_end
+      - *p_published
+      - *p_cover
+      - *p_technologies
+      - name: links
+        label: Tautan
+        widget: object
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: dashboard, label: Dashboard publik, widget: string, required: false, i18n: duplicate, hint: Link untuk dibuka di tab baru. }
+          - *l_report
+          - *l_other
+      - *p_gallery
+      - name: businessIntelligence
+        label: Detail Business Intelligence
+        widget: object
+        i18n: true
+        hint: Ditampilkan sebagai section khusus di halaman detail.
+        fields:
+          - name: embedUrl
+            label: URL embed dashboard
+            widget: string
+            required: false
+            i18n: duplicate
+            hint: 'Opsional. URL embed publik (https) dari app.powerbi.com, public.tableau.com, atau lookerstudio.google.com. Tampil sebagai iframe dengan tombol "Buka di tab baru".'
+          - name: stakeholders
+            label: Pengguna dashboard
+            label_singular: Pengguna
+            widget: list
+            required: false
+            max: 8
+            i18n: true
+            hint: 'Mis. "Manajer penjualan".'
+            field: { name: stakeholder, label: Pengguna, widget: string, maxlength: 80 }
+          - name: kpis
+            label: KPI yang dipantau
+            label_singular: KPI
+            widget: list
+            min: 1
+            max: 12
+            i18n: true
+            summary: '{{fields.name}}'
+            fields:
+              - { name: name, label: Nama KPI, widget: string, maxlength: 80, i18n: true }
+              - { name: description, label: Keterangan, widget: string, required: false, maxlength: 200, i18n: true }
+          - { name: dataSources, label: Sumber data & proses ETL, widget: text, required: false, maxlength: 1500, i18n: true }
+          - { name: dataModel, label: Data model, widget: text, required: false, maxlength: 1500, i18n: true }
+          - name: dataModelDiagram
+            label: Diagram data model
+            widget: object
+            required: false
+            i18n: true
+            hint: Mis. gambar star schema.
+            fields: *img_fields
+          - name: pages
+            label: Halaman dashboard
+            label_singular: Halaman
+            widget: list
+            required: false
+            max: 8
+            i18n: true
+            summary: '{{fields.title}}'
+            fields:
+              - { name: title, label: Judul halaman, widget: string, maxlength: 80, i18n: true }
+              - { name: description, label: Keterangan, widget: text, required: false, maxlength: 300, i18n: true }
+              - name: image
+                label: Screenshot
+                widget: object
+                required: false
+                i18n: true
+                fields: *img_fields
+          - name: insights
+            label: Insight
+            label_singular: Insight
+            widget: list
+            required: false
+            max: 8
+            i18n: true
+            hint: Ditampilkan sebagai kartu.
+            summary: '{{fields.title}}'
+            fields:
+              - { name: title, label: Judul insight, widget: string, maxlength: 120, i18n: true }
+              - { name: detail, label: Penjelasan, widget: text, maxlength: 400, i18n: true }
+      - *p_seo
+      - name: body
+        label: Isi
+        widget: markdown
+        required: false
+        i18n: true
+        hint: Template heading sudah terisi. Hapus heading yang sudah terwakili field di atas.
+        default: |
+          ## Konteks Bisnis
+
+          ## KPI
+
+          ## Sumber Data & ETL
+
+          ## Data Model
+
+          ## Dashboard
+
+          ## Insight
+
+  - name: projects-data-science
+    label: Proyek — Data Science
+    label_singular: Proyek Data Science
+    description: Machine learning, deep learning, NLP, computer vision, time series.
+    icon: psychology
+    folder: content/{{locale}}/projects
+    filter: { field: category, value: data-science }
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/projects
+    public_folder: /uploads/projects
+    summary: *p_summary
+    sortable_fields: *p_sortable
+    view_filters: *p_view_filters
+    view_groups: *p_view_groups
+    fields:
+      - { name: category, widget: hidden, default: data-science, i18n: duplicate }
+      - *p_title
+      - *p_short
+      - name: subcategory
+        label: Sub-bidang
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: Machine Learning, value: machine-learning }
+          - { label: Deep Learning, value: deep-learning }
+          - { label: NLP, value: nlp }
+          - { label: Computer Vision, value: computer-vision }
+          - { label: Time Series, value: time-series }
+      - *p_type
+      - *p_status
+      - *p_role
+      - *p_featured
+      - *p_featured_order
+      - *p_start
+      - *p_end
+      - *p_published
+      - *p_cover
+      - *p_technologies
+      - name: links
+        label: Tautan
+        widget: object
+        required: false
+        i18n: duplicate
+        fields:
+          - *l_notebook
+          - { name: model, label: Model (Hugging Face), widget: string, required: false, i18n: duplicate }
+          - { name: demo, label: Demo (Streamlit / Gradio), widget: string, required: false, i18n: duplicate }
+          - { name: paper, label: Paper / laporan, widget: string, required: false, i18n: duplicate }
+          - *l_other
+      - *p_gallery
+      - name: dataScience
+        label: Detail Data Science
+        widget: object
+        i18n: true
+        hint: Ditampilkan sebagai section khusus di halaman detail.
+        fields:
+          - { name: problemStatement, label: Problem statement, widget: text, maxlength: 600, i18n: true }
+          - name: taskType
+            label: Jenis tugas
+            widget: select
+            i18n: duplicate
+            options:
+              - { label: Klasifikasi, value: classification }
+              - { label: Regresi, value: regression }
+              - { label: Clustering, value: clustering }
+              - { label: Peramalan, value: forecasting }
+              - { label: NLP, value: nlp }
+              - { label: Computer Vision, value: computer-vision }
+              - { label: Sistem rekomendasi, value: recommendation }
+              - { label: Lainnya, value: other }
+          - name: dataset
+            label: Dataset
+            widget: object
+            i18n: true
+            fields:
+              - *ds_name
+              - *ds_source
+              - *ds_url
+              - *ds_size
+          - name: preprocessing
+            label: Preprocessing & feature engineering
+            label_singular: Langkah
+            widget: list
+            required: false
+            max: 12
+            i18n: true
+            field: { name: step, label: Langkah, widget: string, maxlength: 200 }
+          - name: models
+            label: Model yang dicoba
+            label_singular: Model
+            widget: list
+            required: false
+            max: 10
+            i18n: true
+            summary: '{{fields.name}}'
+            fields:
+              - { name: name, label: Nama model, widget: string, maxlength: 80, i18n: duplicate }
+              - { name: notes, label: Catatan, widget: string, required: false, maxlength: 200, i18n: true }
+          - { name: selectedModel, label: Model terpilih, widget: string, required: false, maxlength: 80, i18n: duplicate, hint: Tulis sama persis dengan salah satu nama model di atas agar diberi tanda "Terpilih". }
+          - &d_metrics
+            name: metrics
+            label: Metrik evaluasi
+            label_singular: Metrik
+            widget: list
+            min: 1
+            max: 8
+            i18n: true
+            hint: Ditampilkan sebagai kartu angka besar.
+            summary: '{{fields.name}}: {{fields.value}}'
+            fields:
+              - { name: name, label: Nama metrik, widget: string, maxlength: 40, i18n: true, hint: 'Mis. F1-score.' }
+              - { name: value, label: Nilai, widget: string, maxlength: 20, i18n: true, hint: 'Teks, mis. "0,92" atau "92%".' }
+              - { name: description, label: Keterangan, widget: string, required: false, maxlength: 160, i18n: true }
+          - name: resultImages
+            label: Gambar hasil
+            label_singular: Gambar
+            widget: list
+            required: false
+            max: 8
+            i18n: true
+            hint: Confusion matrix, kurva ROC, dsb.
+            summary: '{{fields.alt}}'
+            fields: *img_fields
+          - { name: deployment, label: Deployment, widget: text, required: false, maxlength: 600, i18n: true }
+      - *p_seo
+      - name: body
+        label: Isi
+        widget: markdown
+        required: false
+        i18n: true
+        hint: Template heading sudah terisi. Hapus heading yang sudah terwakili field di atas.
+        default: |
+          ## Latar Belakang
+
+          ## Problem Statement
+
+          ## Dataset
+
+          ## Preprocessing
+
+          ## Modeling
+
+          ## Evaluasi
+
+          ## Kesimpulan & Pengembangan
+
+  - name: projects-ui-ux
+    label: Proyek — Desain UI/UX
+    label_singular: Proyek UI/UX
+    description: Riset pengguna, desain UI, prototipe, dan design system.
+    icon: palette
+    folder: content/{{locale}}/projects
+    filter: { field: category, value: ui-ux }
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/projects
+    public_folder: /uploads/projects
+    summary: *p_summary
+    sortable_fields: *p_sortable
+    view_filters: *p_view_filters
+    view_groups: *p_view_groups
+    fields:
+      - { name: category, widget: hidden, default: ui-ux, i18n: duplicate }
+      - *p_title
+      - *p_short
+      - name: subcategory
+        label: Sub-bidang
+        widget: select
+        i18n: duplicate
+        options:
+          - { label: Riset, value: research }
+          - { label: Desain UI, value: ui-design }
+          - { label: Prototipe, value: prototype }
+          - { label: Design System, value: design-system }
+      - *p_type
+      - *p_status
+      - *p_role
+      - *p_featured
+      - *p_featured_order
+      - *p_start
+      - *p_end
+      - *p_published
+      - *p_cover
+      - *p_technologies
+      - name: links
+        label: Tautan
+        widget: object
+        required: false
+        i18n: duplicate
+        fields:
+          - { name: figma, label: Figma, widget: string, required: false, i18n: duplicate }
+          - { name: prototype, label: Prototipe, widget: string, required: false, i18n: duplicate }
+          - { name: showcase, label: Behance / Dribbble, widget: string, required: false, i18n: duplicate }
+          - *l_other
+      - *p_gallery
+      - name: uiUx
+        label: Detail desain UI/UX
+        widget: object
+        i18n: true
+        hint: Ditampilkan sebagai section khusus di halaman detail.
+        fields:
+          - *d_problem
+          - name: researchMethods
+            label: Metode riset
+            label_singular: Metode
+            widget: list
+            required: false
+            max: 10
+            i18n: true
+            hint: 'Mis. "Wawancara 6 pengguna".'
+            field: { name: method, label: Metode, widget: string, maxlength: 120 }
+          - name: personas
+            label: Persona
+            label_singular: Persona
+            widget: list
+            required: false
+            max: 6
+            i18n: true
+            summary: '{{fields.alt}}'
+            fields: *img_fields
+          - name: userFlows
+            label: User flow
+            label_singular: User flow
+            widget: list
+            required: false
+            max: 6
+            i18n: true
+            summary: '{{fields.alt}}'
+            fields: *img_fields
+          - name: stages
+            label: Tahapan desain
+            label_singular: Tahap
+            widget: list
+            required: false
+            max: 4
+            i18n: true
+            hint: Urutkan dari wireframe ke desain akhir.
+            summary: '{{fields.stage}}'
+            fields:
+              - name: stage
+                label: Tahap
+                widget: select
+                i18n: duplicate
+                options:
+                  - { label: Wireframe, value: wireframe }
+                  - { label: Low-fidelity, value: low-fidelity }
+                  - { label: High-fidelity, value: high-fidelity }
+                  - { label: Desain akhir, value: final }
+              - { name: description, label: Keterangan, widget: text, required: false, maxlength: 300, i18n: true }
+              - name: images
+                label: Gambar
+                label_singular: Gambar
+                widget: list
+                min: 1
+                max: 8
+                i18n: true
+                summary: '{{fields.alt}}'
+                fields: *img_fields
+          - name: usability
+            label: Hasil usability testing
+            label_singular: Metrik
+            widget: list
+            required: false
+            max: 8
+            i18n: true
+            hint: 'Opsional, mis. SUS 82/100 atau success rate 95%.'
+            summary: '{{fields.name}}: {{fields.value}}'
+            fields:
+              - { name: name, label: Nama metrik, widget: string, maxlength: 40, i18n: true }
+              - { name: value, label: Nilai, widget: string, maxlength: 20, i18n: true }
+              - { name: description, label: Keterangan, widget: string, required: false, maxlength: 160, i18n: true }
+          - name: iterations
+            label: Iterasi
+            label_singular: Iterasi
+            widget: list
+            required: false
+            max: 10
+            i18n: true
+            hint: Apa yang diubah setelah testing.
+            field: { name: iteration, label: Iterasi, widget: text, maxlength: 300 }
+      - *p_seo
+      - name: body
+        label: Isi
+        widget: markdown
+        required: false
+        i18n: true
+        hint: Template heading sudah terisi. Hapus heading yang sudah terwakili field di atas.
+        default: |
+          ## Ringkasan
+
+          ## Problem
+
+          ## Riset
+
+          ## Persona
+
+          ## User Flow
+
+          ## Wireframe
+
+          ## Desain Akhir
+
+          ## Usability Testing
+
+          ## Iterasi
+
+  - name: projects-other
+    label: Proyek — Lainnya
+    label_singular: Proyek Lainnya
+    description: Proyek di luar enam bidang di atas. Hanya field umum.
+    icon: category
+    folder: content/{{locale}}/projects
+    filter: { field: category, value: other }
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/projects
+    public_folder: /uploads/projects
+    summary: *p_summary
+    sortable_fields: *p_sortable
+    view_filters: *p_view_filters
+    view_groups: *p_view_groups
+    fields:
+      - { name: category, widget: hidden, default: other, i18n: duplicate }
+      - *p_title
+      - *p_short
+      - { name: subcategory, label: Sub-bidang, widget: string, maxlength: 40, i18n: true, hint: 'Teks bebas, mis. "IoT" atau "Game". Dipakai untuk filter tingkat kedua.' }
+      - *p_type
+      - *p_status
+      - *p_role
+      - *p_featured
+      - *p_featured_order
+      - *p_start
+      - *p_end
+      - *p_published
+      - *p_cover
+      - *p_technologies
+      - name: links
+        label: Tautan
+        widget: object
+        required: false
+        i18n: duplicate
+        fields:
+          - *l_demo
+          - *l_repo
+          - *l_other
+      - *p_gallery
+      - *p_seo
+      - name: body
+        label: Isi
+        widget: markdown
+        required: false
+        i18n: true
+        hint: Template heading sudah terisi.
+        default: |
+          ## Ringkasan
+
+          ## Latar Belakang
+
+          ## Proses
+
+          ## Hasil
+
+  # ------------------------------------------------------------------ Pengalaman
+  - name: experience
+    label: Pengalaman
+    label_singular: Pengalaman
+    icon: work
+    folder: content/{{locale}}/experience
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    identifier_field: position
+    slug: '{{position}}-{{organization}}'
+    media_folder: /public/uploads/experience
+    public_folder: /uploads/experience
+    summary: '{{position}} · {{organization}} ({{start | date("MMM YYYY")}})'
+    sortable_fields:
+      fields: [start, end, position]
+      default: { field: start, direction: descending }
+    view_groups:
+      - { label: Kelompok, field: group }
+    fields:
+      - { name: position, label: Posisi, widget: string, maxlength: 120, i18n: true }
+      - { name: organization, label: Instansi / organisasi, widget: string, maxlength: 120, i18n: true }
+      - { name: logo, label: Logo, widget: image, required: false, i18n: duplicate }
+      - { name: location, label: Lokasi, widget: string, required: false, maxlength: 80, i18n: true }
+      - name: group
+        label: Kelompok
+        widget: select
+        i18n: duplicate
+        default: work
+        hint: Menentukan tab tempat entri ini tampil.
+        options:
+          - { label: Kerja / Magang, value: work }
+          - { label: Organisasi / Kepanitiaan, value: organization }
+      - name: type
+        label: Tipe
+        widget: select
+        i18n: duplicate
+        default: internship
+        options:
+          - { label: Penuh waktu, value: full_time }
+          - { label: Paruh waktu, value: part_time }
+          - { label: Magang, value: internship }
+          - { label: Lepas, value: freelance }
+          - { label: Kontrak, value: contract }
+          - { label: Organisasi, value: organization }
+          - { label: Kepanitiaan, value: committee }
+          - { label: Relawan, value: volunteer }
+      - name: mode
+        label: Mode kerja
+        widget: select
+        required: false
+        i18n: duplicate
+        options:
+          - { label: Remote, value: remote }
+          - { label: On-site, value: onsite }
+          - { label: Hybrid, value: hybrid }
+      - { name: start, label: Mulai, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, i18n: duplicate }
+      - { name: end, label: Selesai, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, required: false, i18n: duplicate, hint: Kosongkan bila masih berjalan (tampil "Sekarang"). }
+      - name: technologies
+        label: Teknologi
+        widget: relation
+        collection: technologies
+        value_field: slug
+        search_fields: [name, slug]
+        display_fields: [name]
+        multiple: true
+        required: false
+        i18n: duplicate
+      - { name: published, label: Tampilkan di situs, widget: boolean, default: true, i18n: duplicate }
+      - { name: body, label: Deskripsi, widget: markdown, required: false, i18n: true, hint: Tugas dan pencapaian. Muncul saat "Tampilkan detail" dibuka. }
+
+  # ------------------------------------------------------------------ Pendidikan
+  - name: education
+    label: Pendidikan
+    label_singular: Pendidikan
+    icon: school
+    folder: content/{{locale}}/education
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    identifier_field: institution
+    slug: '{{institution}}'
+    media_folder: /public/uploads/education
+    public_folder: /uploads/education
+    summary: '{{institution}} · {{degree}} ({{start | date("YYYY")}})'
+    sortable_fields:
+      fields: [start, institution]
+      default: { field: start, direction: descending }
+    fields:
+      - { name: institution, label: Institusi, widget: string, maxlength: 120, i18n: true }
+      - { name: logo, label: Logo, widget: image, required: false, i18n: duplicate }
+      - { name: degree, label: Jenjang / gelar, widget: string, maxlength: 60, i18n: true, hint: 'Mis. "S1" atau "SMA".' }
+      - { name: major, label: Jurusan, widget: string, required: false, maxlength: 120, i18n: true }
+      - { name: gpa, label: IPK / nilai, widget: string, required: false, maxlength: 20, i18n: duplicate, hint: 'Teks bebas, mis. "3,85 / 4,00".' }
+      - { name: start, label: Mulai, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, i18n: duplicate }
+      - { name: end, label: Selesai, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, required: false, i18n: duplicate, hint: Kosongkan bila masih berjalan. }
+      - { name: location, label: Lokasi, widget: string, required: false, maxlength: 80, i18n: true }
+      - { name: published, label: Tampilkan di situs, widget: boolean, default: true, i18n: duplicate }
+      - { name: body, label: Deskripsi, widget: markdown, required: false, i18n: true }
+
+  # ------------------------------------------------------------------ Pencapaian
+  - name: achievements
+    label: Pencapaian
+    label_singular: Pencapaian
+    icon: workspace_premium
+    folder: content/{{locale}}/achievements
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/achievements
+    public_folder: /uploads/achievements
+    summary: '{{title}} · {{issuer}} ({{issuedAt | date("MMM YYYY")}})'
+    sortable_fields:
+      fields: [issuedAt, title]
+      default: { field: issuedAt, direction: descending }
+    view_groups:
+      - { label: Jenis, field: type }
+    editor:
+      preview: false
+    fields:
+      - { name: title, label: Judul, widget: string, maxlength: 120, i18n: true }
+      - name: type
+        label: Jenis
+        widget: select
+        i18n: duplicate
+        default: certificate
+        options:
+          - { label: Sertifikat, value: certificate }
+          - { label: Penghargaan, value: award }
+          - { label: Lencana, value: badge }
+      - { name: issuer, label: Penerbit, widget: string, maxlength: 120, i18n: true }
+      - name: category
+        label: Kategori
+        widget: select
+        i18n: duplicate
+        default: web
+        options:
+          - { label: Web, value: web }
+          - { label: Mobile, value: mobile }
+          - { label: Data & AI, value: data_ai }
+          - { label: Desain, value: design }
+          - { label: Cloud, value: cloud }
+          - { label: Pemrograman, value: programming }
+          - { label: Soft skill, value: soft_skill }
+          - { label: Lainnya, value: other }
+      - { name: issuedAt, label: Tanggal terbit, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, i18n: duplicate }
+      - { name: credentialId, label: ID kredensial, widget: string, required: false, maxlength: 100, i18n: duplicate }
+      - { name: credentialUrl, label: URL verifikasi, widget: string, required: false, i18n: duplicate, hint: 'Bila diisi, muncul tombol "Verifikasi".' }
+      - name: image
+        label: Gambar sertifikat
+        widget: object
+        i18n: true
+        fields:
+          - { name: src, label: Gambar, widget: image, i18n: duplicate }
+          - { name: alt, label: Teks alternatif (alt), widget: string, maxlength: 160, i18n: true }
+      - name: tags
+        label: Tag
+        widget: list
+        required: false
+        max: 10
+        i18n: duplicate
+        hint: Pisahkan dengan koma, mis. HTML, CSS.
+        field: { name: tag, label: Tag, widget: string, maxlength: 30 }
+      - { name: published, label: Tampilkan di situs, widget: boolean, default: true, i18n: duplicate }
+
+  # ------------------------------------------------------------------ Blog
+  - name: blog
+    label: Blog
+    label_singular: Artikel
+    description: Aktifkan menu Blog di Pengaturan Situs agar artikel tampil.
+    icon: edit_note
+    folder: content/{{locale}}/blog
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    slug: '{{title}}'
+    media_folder: /public/uploads/blog
+    public_folder: /uploads/blog
+    summary: '{{title}} · {{date | date("D MMM YYYY")}}{{published | ternary("", " · DRAF")}}'
+    sortable_fields:
+      fields: [date, title]
+      default: { field: date, direction: descending }
+    fields:
+      - { name: title, label: Judul, widget: string, maxlength: 120, i18n: true }
+      - { name: date, label: Tanggal, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, i18n: duplicate }
+      - name: cover
+        label: Gambar sampul
+        widget: object
+        required: false
+        i18n: true
+        fields:
+          - { name: src, label: Gambar, widget: image, i18n: duplicate }
+          - { name: alt, label: Teks alternatif (alt), widget: string, maxlength: 160, i18n: true }
+      - { name: summary, label: Ringkasan, widget: text, maxlength: 300, i18n: true }
+      - name: tags
+        label: Tag
+        widget: list
+        required: false
+        max: 10
+        i18n: true
+        field: { name: tag, label: Tag, widget: string, maxlength: 30, i18n: true }
+      - { name: published, label: Terbitkan, widget: boolean, default: false, i18n: duplicate }
+      - { name: body, label: Isi, widget: markdown, i18n: true }

@@ -1,0 +1,10 @@
+{
+  "slug": "vercel",
+  "name": "Vercel",
+  "category": "Tools",
+  "logo": "/images/tech/vercel.svg",
+  "url": "https://vercel.com",
+  "main": false,
+  "order": 70,
+  "visible": true
+}

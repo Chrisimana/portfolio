@@ -1,15 +1,20 @@
 {
   "a11y": {
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "opensInNewTab": "(opens in a new tab)"
   },
   "nav": {
     "home": "Home",
     "about": "About",
-    "techStack": "Tech Stack",
     "projects": "Projects",
-    "openCv": "CV",
     "menu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "label": "Main navigation",
+    "experience": "Experience",
+    "achievements": "Achievements",
+    "contact": "Contact",
+    "blog": "Blog",
+    "downloadCv": "Download CV"
   },
   "actions": {
     "viewProjects": "View Projects",
@@ -22,35 +27,99 @@
     "backToTop": "Back to top",
     "viewAllProjects": "View all projects"
   },
-  "hero": {
-    "greeting": "Hi everyone, I'm"
-  },
   "about": {
-    "heading": "About Me",
-    "focusedOn": "Currently focused on:"
-  },
-  "area": {
-    "WEB": "Web Development",
-    "MOBILE": "Mobile Development",
-    "ML_AI": "Machine Learning / AI",
-    "DATA": "Data",
-    "DESIGN": "UI/UX Design",
-    "OTHER": "Other"
-  },
-  "techStack": {
-    "heading": "Tech Stack"
-  },
-  "featured": {
-    "heading": "Selected Projects"
+    "title": "About Me",
+    "subtitle": "Background, education, and the languages I speak.",
+    "bioTitle": "Biography",
+    "educationTitle": "Education",
+    "languagesTitle": "Languages",
+    "educationEmpty": "No education entries yet.",
+    "bioEmpty": "No biography yet.",
+    "gpa": "GPA"
   },
   "project": {
     "viewProject": "View project",
     "source": "Source",
     "demo": "Demo",
-    "docs": "Documentation",
     "gallery": "Gallery",
     "links": "Links",
-    "related": "Related Projects"
+    "linkType": {
+      "demo": "Demo",
+      "repo": "Source code",
+      "apiDocs": "API docs",
+      "playStore": "Google Play",
+      "appStore": "App Store",
+      "apk": "Download APK",
+      "notebook": "Notebook",
+      "report": "Report",
+      "slides": "Slides",
+      "dashboard": "Dashboard",
+      "model": "Model",
+      "paper": "Paper",
+      "figma": "Figma",
+      "prototype": "Prototype",
+      "showcase": "Design showcase"
+    },
+    "related": "Related Projects",
+    "featured": "Featured",
+    "role": "My role",
+    "technologies": "Technologies",
+    "backToList": "All projects",
+    "galleryLabel": "{title} gallery",
+    "period": "Period",
+    "projectType": "Project type"
+  },
+  "projectDetails": {
+    "problem": "Problem",
+    "features": "Key features",
+    "uiHighlights": "UI & state management highlights",
+    "architecture": "Architecture",
+    "architectureMobile": "Architecture & state management",
+    "endpoints": "Main API endpoints",
+    "endpointsCaption": "List of main API endpoints",
+    "method": "Method",
+    "path": "Path",
+    "description": "Description",
+    "database": "Database",
+    "impact": "Results & impact",
+    "platforms": "Platforms",
+    "screenshots": "Screenshots",
+    "questions": "Analysis questions",
+    "dataset": "Dataset",
+    "datasetName": "Name",
+    "datasetSource": "Source",
+    "datasetSize": "Size",
+    "datasetPeriod": "Period",
+    "datasetLink": "View dataset",
+    "cleaning": "Data cleaning",
+    "insights": "Key insights",
+    "recommendations": "Recommendations",
+    "stakeholders": "Dashboard users",
+    "kpis": "Tracked KPIs",
+    "dataSources": "Data sources & ETL",
+    "dataModel": "Data model",
+    "pages": "Dashboard pages",
+    "embed": "Interactive dashboard",
+    "embedTitle": "{title} dashboard",
+    "openInNewTab": "Open in new tab",
+    "embedNote": "The dashboard loads from an external service. If it does not appear, open it in a new tab.",
+    "problemStatement": "Problem statement",
+    "taskType": "Task type",
+    "preprocessing": "Preprocessing & feature engineering",
+    "models": "Models tried",
+    "selectedModel": "Selected model",
+    "selected": "Selected",
+    "metrics": "Evaluation metrics",
+    "results": "Visual results",
+    "deployment": "Deployment",
+    "research": "Research methods",
+    "personas": "Personas",
+    "userFlows": "User flows",
+    "stages": "Design stages",
+    "stageStep": "Stage {n}",
+    "usability": "Usability testing results",
+    "iterations": "Iterations",
+    "tableScroll": "The table scrolls horizontally"
   },
   "status": {
     "COMPLETED": "Completed",
@@ -58,12 +127,53 @@
     "ARCHIVED": "Archived"
   },
   "category": {
-    "WEB": "Web",
-    "MOBILE": "Mobile",
-    "ML_AI": "ML / AI",
-    "DATA": "Data",
-    "DESIGN": "Design",
-    "OTHER": "Other"
+    "web": "Web",
+    "mobile": "Mobile App",
+    "data-analysis": "Data Analysis",
+    "business-intelligence": "Business Intelligence",
+    "data-science": "Data Science",
+    "ui-ux": "UI/UX",
+    "other": "Other"
+  },
+  "categoryFull": {
+    "web": "Web Development",
+    "mobile": "Mobile App",
+    "data-analysis": "Data Analysis",
+    "business-intelligence": "Business Intelligence",
+    "data-science": "Data Science",
+    "ui-ux": "UI/UX Design",
+    "other": "Other"
+  },
+  "subcategory": {
+    "frontend": "Frontend",
+    "backend": "Backend",
+    "fullstack": "Fullstack",
+    "android": "Android",
+    "ios": "iOS",
+    "cross-platform": "Cross-platform",
+    "exploratory": "Exploratory",
+    "reporting": "Reporting",
+    "sql-analysis": "SQL analysis",
+    "dashboard": "Dashboard",
+    "data-modeling": "Data modeling",
+    "etl": "ETL",
+    "machine-learning": "Machine Learning",
+    "deep-learning": "Deep Learning",
+    "nlp": "NLP",
+    "computer-vision": "Computer Vision",
+    "time-series": "Time Series",
+    "research": "Research",
+    "ui-design": "UI design",
+    "prototype": "Prototype",
+    "design-system": "Design System"
+  },
+  "projectType": {
+    "personal": "Personal",
+    "team": "Team",
+    "academic": "Academic",
+    "competition": "Competition",
+    "internship": "Internship",
+    "freelance": "Freelance"
   },
   "langSwitcher": {
     "label": "Choose language",
@@ -83,7 +193,7 @@
   },
   "projects": {
     "listTitle": "All Projects",
-    "metaDescription": "Web development projects — case studies, the technologies used, and links to source code and live demos.",
+    "metaDescription": "A list of projects with the technologies used and links to source code and demos.",
     "empty": "No projects published yet.",
     "filterLabel": "Filter by category",
     "filterAll": "All",
@@ -96,7 +206,10 @@
     "searchLabel": "Search projects",
     "searchPlaceholder": "Type a name or technology…",
     "searchNoMatch": "No projects match \"{query}\". Try a different keyword.",
-    "searchUnavailable": "Search is temporarily unavailable. The list below is still browsable."
+    "searchUnavailable": "Search is temporarily unavailable. The list below is still browsable.",
+    "subtitle": "A collection of projects I've worked on and the technologies behind them.",
+    "subFilterLabel": "Filter by subfield",
+    "subFilterAll": "All {category}"
   },
   "pagination": {
     "label": "Pagination",
@@ -114,5 +227,164 @@
     "description": "The page you are looking for doesn’t exist or has moved.",
     "toHome": "Go to home",
     "toProjects": "View all projects"
+  },
+  "home": {
+    "greeting": "Hi, I'm {name}",
+    "rolesLabel": "Roles",
+    "skillsTitle": "Skills",
+    "skillsSubtitle": "Technologies and tools I work with.",
+    "skillsFilterLabel": "Filter skills by category",
+    "filterAll": "All",
+    "featuredTitle": "Featured Projects",
+    "featuredSubtitle": "A few selected projects I've worked on.",
+    "skillsEmpty": "No skills added yet.",
+    "featuredEmpty": "No featured projects yet.",
+    "locationLabel": "Location",
+    "workModesLabel": "Work mode"
+  },
+  "experiencePage": {
+    "title": "Experience",
+    "subtitle": "Work, internships, organizations, and committees.",
+    "empty": "No experience added yet.",
+    "emptyHint": "Experience entries will appear here once added.",
+    "showDetail": "Show details",
+    "hideDetail": "Hide details",
+    "technologies": "Technologies",
+    "emptyGroup": "No entries in this category yet."
+  },
+  "achievementsPage": {
+    "title": "Achievements",
+    "subtitle": "Certificates, awards, and badges.",
+    "empty": "No achievements added yet.",
+    "emptyHint": "Certificates and awards will appear here once added.",
+    "searchLabel": "Search achievements",
+    "searchPlaceholder": "Search title, issuer, or tag…",
+    "typeLabel": "Type",
+    "categoryLabel": "Category",
+    "total": "Total: {n}",
+    "issuedOn": "Issued {date}",
+    "credentialId": "Credential ID",
+    "verify": "Verify",
+    "verifyLabel": "Verify {title} (opens in a new tab)",
+    "openImage": "Enlarge {title} image"
+  },
+  "contactPage": {
+    "title": "Contact",
+    "subtitle": "Let's connect. Send an email or find me on social media.",
+    "emailTitle": "Email",
+    "emailHint": "The fastest way to reach me.",
+    "sendEmail": "Send email",
+    "socialsTitle": "Social Media",
+    "empty": "No contact information yet."
+  },
+  "blogPage": {
+    "title": "Blog",
+    "subtitle": "Writing and notes.",
+    "empty": "No posts yet.",
+    "emptyHint": "Posts will appear here once published.",
+    "searchLabel": "Search posts",
+    "searchPlaceholder": "Search title or tag…",
+    "backToList": "All posts"
+  },
+  "common": {
+    "present": "Present",
+    "all": "All",
+    "noMatch": "Nothing matches",
+    "noMatchHint": "Try another keyword or clear the filters."
+  },
+  "enums": {
+    "workMode": {
+      "remote": "Remote",
+      "onsite": "On-site",
+      "hybrid": "Hybrid"
+    },
+    "social": {
+      "github": "GitHub",
+      "linkedin": "LinkedIn",
+      "instagram": "Instagram",
+      "x": "X",
+      "youtube": "YouTube",
+      "tiktok": "TikTok",
+      "facebook": "Facebook",
+      "behance": "Behance",
+      "dribbble": "Dribbble",
+      "medium": "Medium",
+      "website": "Website",
+      "other": "Link"
+    },
+    "techCategory": {
+      "Frontend": "Frontend",
+      "Backend": "Backend",
+      "Mobile": "Mobile",
+      "Database": "Database",
+      "Design": "Design",
+      "Data/AI": "Data/AI",
+      "Tools": "Tools"
+    },
+    "experienceGroup": {
+      "work": "Work / Internship",
+      "organization": "Organization / Committee"
+    },
+    "experienceType": {
+      "full_time": "Full-time",
+      "part_time": "Part-time",
+      "internship": "Internship",
+      "freelance": "Freelance",
+      "contract": "Contract",
+      "organization": "Organization",
+      "committee": "Committee",
+      "volunteer": "Volunteer"
+    },
+    "achievementType": {
+      "certificate": "Certificate",
+      "award": "Award",
+      "badge": "Badge"
+    },
+    "achievementCategory": {
+      "web": "Web",
+      "mobile": "Mobile",
+      "data_ai": "Data & AI",
+      "design": "Design",
+      "cloud": "Cloud",
+      "programming": "Programming",
+      "soft_skill": "Soft skills",
+      "other": "Other"
+    },
+    "mobilePlatform": {
+      "android": "Android",
+      "ios": "iOS"
+    },
+    "dsTaskType": {
+      "classification": "Classification",
+      "regression": "Regression",
+      "clustering": "Clustering",
+      "forecasting": "Forecasting",
+      "nlp": "NLP",
+      "computer-vision": "Computer Vision",
+      "recommendation": "Recommendation system",
+      "other": "Other"
+    },
+    "designStage": {
+      "wireframe": "Wireframe",
+      "low-fidelity": "Low-fidelity",
+      "high-fidelity": "High-fidelity",
+      "final": "Final design"
+    }
+  },
+  "duration": {
+    "years": "{n} year | {n} years",
+    "months": "{n} month | {n} months"
+  },
+  "gallery": {
+    "counter": "{current} / {total}",
+    "previous": "Previous image",
+    "next": "Next image",
+    "goTo": "Show image {n}",
+    "thumbnails": "Image list",
+    "openImage": "Enlarge image: {alt}",
+    "close": "Close",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "lightboxLabel": "Image preview"
   }
 }

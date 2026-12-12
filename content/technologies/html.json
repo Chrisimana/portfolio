@@ -1,0 +1,10 @@
+{
+  "slug": "html",
+  "name": "HTML",
+  "category": "Frontend",
+  "logo": "/images/tech/html.svg",
+  "url": "https://developer.mozilla.org/docs/Web/HTML",
+  "main": false,
+  "order": 10,
+  "visible": true
+}

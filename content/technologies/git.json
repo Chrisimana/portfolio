@@ -1,0 +1,10 @@
+{
+  "slug": "git",
+  "name": "Git",
+  "category": "Tools",
+  "logo": "/images/tech/git.svg",
+  "url": "https://git-scm.com",
+  "main": false,
+  "order": 30,
+  "visible": true
+}

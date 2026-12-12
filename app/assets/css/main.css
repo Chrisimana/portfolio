@@ -27,43 +27,46 @@
   size-adjust: 107.12%;
 }
 
+/* ---- Palet "biru laut malam + putih" ----
+   Kontras teks diperiksa terhadap background, surface, dan surface-2 (WCAG AA ≥ 4.5:1).
+   Hindari #fff sebagai latar halaman dan #000 di mana pun. */
 :root,
 [data-theme="light"] {
-  --background: #f8fafc;
+  color-scheme: light;
+  --background: #f4f7fb;
   --surface: #ffffff;
-  --surface-2: #f1f5f9;
-  --fg: #0f172a;
-  --fg-muted: #475569;
-  --fg-subtle: #586372;
-  --border: #e2e8f0;
-  --accent: #2563eb;
-  --accent-hover: #1d4ed8;
-  --accent-soft: #eff6ff;
+  --surface-2: #e6edf6;
+  --fg: #0f1e33;
+  --fg-muted: #5b6b82;
+  --fg-subtle: #5a6a80;
+  --border: #dce4ee;
+  --accent: #1e4e8c;
+  --accent-hover: #173e70;
+  --accent-soft: #e3ecf8;
   --accent-contrast: #ffffff;
   --success: #166534;
   --warning: #92400e;
   --error: #b91c1c;
-  --ring: #2563eb;
+  --ring: #1e4e8c;
 }
 
-/* ---- Dark theme — token yang tidak tercantum di light diturunkan,
-        bukan sekadar dibalik, dan diperiksa kontrasnya di /styleguide ---- */
 [data-theme="dark"] {
-  --background: #0b1120;
-  --surface: #111827;
-  --surface-2: #1e293b;
-  --fg: #f8fafc;
-  --fg-muted: #cbd5e1;
-  --fg-subtle: #94a3b8;
-  --border: #1e293b;
-  --accent: #60a5fa;
-  --accent-hover: #93c5fd;
-  --accent-soft: #172554;
-  --accent-contrast: #0b1120;
+  color-scheme: dark;
+  --background: #0b1626;
+  --surface: #11213a;
+  --surface-2: #18304f;
+  --fg: #e6edf7;
+  --fg-muted: #8fa3bf;
+  --fg-subtle: #8a9eba;
+  --border: #1f3756;
+  --accent: #6cb4f7;
+  --accent-hover: #8ec6fa;
+  --accent-soft: #14365c;
+  --accent-contrast: #0b1626;
   --success: #4ade80;
   --warning: #fbbf24;
   --error: #f87171;
-  --ring: #60a5fa;
+  --ring: #6cb4f7;
 }
 
 @theme inline {
@@ -106,8 +109,12 @@
   --radius-lg: 16px;
 
   /* Shadow — sangat ringan; sering cukup border saja */
-  --shadow-soft: 0 4px 20px rgba(15, 23, 42, 0.06);
-  --shadow-lift: 0 8px 30px rgba(15, 23, 42, 0.08);
+  --shadow-soft: 0 4px 20px rgba(15, 30, 51, 0.06);
+  --shadow-lift: 0 8px 30px rgba(15, 30, 51, 0.1);
+
+  /* Layout */
+  --sidebar-width: 280px;
+  --content-max: 960px;
 }
 
 @layer base {
@@ -160,6 +167,39 @@
 }
 
 @layer components {
+  /* Transisi halaman (app.pageTransition). Dimatikan oleh aturan reduced-motion global. */
+  .page-enter-active,
+  .page-leave-active {
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+
+  .page-enter-from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .page-leave-to {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  /* Kursor animasi ketik peran di sidebar. */
+  .typewriter-caret {
+    display: inline-block;
+    width: 1px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.125em;
+    background: currentColor;
+    animation: caret-blink 1s step-end infinite;
+  }
+
+  @keyframes caret-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
   .content-body {
     color: var(--color-fg-muted);
     line-height: 1.75;

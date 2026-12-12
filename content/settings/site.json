@@ -1,0 +1,35 @@
+{
+  "name": "Christian Imanuel Admojo",
+  "photo": {
+    "src": "/uploads/profile/profil.webp",
+    "alt": "Foto profil Christian Imanuel Admojo"
+  },
+  "email": "christianimanueladmojo@gmail.com",
+  "cvUrl": "",
+  "socials": [
+    {
+      "platform": "github",
+      "url": "https://github.com/Chrisimana"
+    },
+    {
+      "platform": "linkedin",
+      "url": "https://www.linkedin.com/in/christian-imanuel-admojo-a78102324/"
+    },
+    {
+      "platform": "instagram",
+      "url": "https://www.instagram.com/chrisimana/"
+    }
+  ],
+  "workModes": [],
+  "navigation": {
+    "about": true,
+    "experience": true,
+    "projects": true,
+    "achievements": true,
+    "contact": true,
+    "blog": false
+  },
+  "seo": {
+    "ogImage": "/og-default.png"
+  }
+}

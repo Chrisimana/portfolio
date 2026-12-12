@@ -1,9 +1,26 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join } from 'node:path'
 import process from 'node:process'
 import matter from 'gray-matter'
-import { z } from 'zod'
-import { LIMITS, projectSchema, siteSchema, technologySchema } from '../shared/content-schema.ts'
+import type { z } from 'zod'
+import {
+  achievementSchema,
+  blogSchema,
+  educationSchema,
+  experienceSchema,
+  LIMITS,
+  profileSchema,
+  projectSchema,
+  siteSchema,
+  technologySchema,
+} from '../shared/content-schema.ts'
+import { projectImagePaths } from '../shared/project.ts'
+import { idErrorMap } from '../shared/zod-id.ts'
+
+/*
+ * Gerbang konten sebelum build (`prebuild` / `pregenerate`). Konten yang tidak
+ * valid MENGGAGALKAN build dengan pesan yang menunjuk file dan field-nya.
+ */
 
 const ROOT = process.cwd()
 const CONTENT = join(ROOT, 'content')
@@ -19,213 +36,262 @@ const warn = (msg: string): void => void warnings.push(msg)
 function zodIssues(err: z.ZodError): string {
   return err.issues
     .map((i) => {
-      const path = i.path.join('.') || '(root)'
+      const path = i.path.join('.') || '(seluruh file)'
       return `      - ${path}: ${i.message}`
     })
     .join('\n')
 }
 
-/* data files */
-
-function listProjectFiles(locale: Locale): string[] {
-  const dir = join(CONTENT, locale, 'projects')
-  if (!existsSync(dir)) return []
-  return readdirSync(dir).filter(f => f.endsWith('.md')).sort()
-}
-
-/* technologies.json */
-
-const techPath = join(CONTENT, 'data', 'technologies.json')
-const validTechSlugs = new Set<string>()
-
-if (!existsSync(techPath)) {
-  fail('content/data/technologies.json tidak ada.')
-}
-else {
-  let raw: unknown
-  try {
-    raw = JSON.parse(readFileSync(techPath, 'utf8'))
-  }
-  catch (e) {
-    fail(`content/data/technologies.json bukan JSON valid: ${(e as Error).message}`)
-    raw = []
-  }
-  const arr = z.array(technologySchema).safeParse(raw)
-  if (!arr.success) {
-    fail(`content/data/technologies.json melanggar skema:\n${zodIssues(arr.error)}`)
-  }
-  else {
-    const seen = new Set<string>()
-    for (const tech of arr.data) {
-      if (seen.has(tech.slug)) fail(`technologies.json: slug "${tech.slug}" duplikat (harus unik).`)
-      seen.add(tech.slug)
-      validTechSlugs.add(tech.slug)
-
-      if (tech.icon) {
-        if (!/^\/images\/tech\/[\w-]+\.(?:svg|webp)$/.test(tech.icon)) {
-          fail(`technologies.json: "${tech.slug}" icon "${tech.icon}" harus path /images/tech/<slug>.(svg|webp).`)
-        }
-        else if (!existsSync(join(PUBLIC, tech.icon.replace(/^\//, '')))) {
-          fail(`technologies.json: "${tech.slug}" icon "${tech.icon}" tidak ditemukan di public/. Jalankan scripts/generate-tech-icons.ts.`)
-        }
-      }
-      else if (tech.visible) {
-        warn(`technologies.json: "${tech.slug}" visible tanpa icon — TechCard memakai ubin monogram.`)
-      }
-    }
-    const visibleCount = arr.data.filter(t => t.visible).length
-    if (visibleCount > LIMITS.techVisibleMax) {
-      warn(`technologies.json: ${visibleCount} teknologi visible, di atas batas tampil (${LIMITS.techVisibleMax}).`)
-    }
-  }
-}
-
-/* site.json */
-
-const sitePath = join(CONTENT, 'data', 'site.json')
-if (!existsSync(sitePath)) {
-  fail('content/data/site.json tidak ada.')
-}
-else {
-  let raw: unknown
-  try {
-    raw = JSON.parse(readFileSync(sitePath, 'utf8'))
-  }
-  catch (e) {
-    fail(`content/data/site.json bukan JSON valid: ${(e as Error).message}`)
-    raw = {}
-  }
-  const parsed = siteSchema.safeParse(raw)
+function parseWith<T extends z.ZodTypeAny>(schema: T, raw: unknown, rel: string): z.infer<T> | undefined {
+  const parsed = schema.safeParse(raw, { errorMap: idErrorMap })
   if (!parsed.success) {
-    fail(`content/data/site.json melanggar skema:\n${zodIssues(parsed.error)}`)
+    fail(`${rel}: isi tidak sesuai aturan:\n${zodIssues(parsed.error)}`)
+    return undefined
   }
-  else {
-    const s = parsed.data
-    const emptyFields: string[] = []
-    if (!s.name) emptyFields.push('name')
-    if (!s.roles.id.length || !s.roles.en.length) emptyFields.push('roles')
-    if (!s.email) emptyFields.push('email')
-    if (!s.headline.id || !s.headline.en) emptyFields.push('headline')
-    if (!s.bio.id || !s.bio.en) emptyFields.push('bio')
-    if (emptyFields.length) {
-      warn(`site.json: field masih kosong — isi sebelum rilis: ${emptyFields.join(', ')}.`)
-    }
+  return parsed.data
+}
+
+function readJson(rel: string): unknown {
+  try {
+    return JSON.parse(readFileSync(join(CONTENT, rel), 'utf8'))
+  }
+  catch (e) {
+    fail(`content/${rel}: bukan JSON yang valid (${(e as Error).message}).`)
+    return undefined
   }
 }
 
-/* projects */
-
-interface ProjectRecord {
-  slug: string
-  locale: Locale
-  data: z.infer<typeof projectSchema>
+function readFrontmatter(abs: string, rel: string): { data: Record<string, unknown>, body: string } | undefined {
+  try {
+    const file = matter(readFileSync(abs, 'utf8'))
+    return { data: file.data, body: file.content }
+  }
+  catch (e) {
+    fail(`${rel}: frontmatter (bagian di antara ---) gagal dibaca: ${(e as Error).message}`)
+    return undefined
+  }
 }
 
-const projects: ProjectRecord[] = []
-const idSlugs = new Set<string>()
-const enSlugs = new Set<string>()
+/** Path di /public harus menunjuk ke file yang benar-benar ada. */
+function assertPublicFile(src: string | undefined, rel: string, field: string): void {
+  if (!src || /^https?:\/\//i.test(src)) return
+  if (!existsSync(join(PUBLIC, src.replace(/^\//, '')))) {
+    fail(`${rel}: ${field} "${src}" tidak ditemukan di folder public/.`)
+  }
+}
+
+const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+/* ---------- Pengaturan situs ---------- */
+
+const siteRel = 'settings/site.json'
+let siteName = ''
+if (!existsSync(join(CONTENT, siteRel))) {
+  fail(`content/${siteRel} tidak ada. File ini wajib (nama, foto, kontak, menu).`)
+}
+else {
+  const site = parseWith(siteSchema, readJson(siteRel), `content/${siteRel}`)
+  if (site) {
+    siteName = site.name
+    assertPublicFile(site.photo?.src, `content/${siteRel}`, 'photo.src')
+    assertPublicFile(site.cvUrl, `content/${siteRel}`, 'cvUrl')
+    assertPublicFile(site.seo.ogImage, `content/${siteRel}`, 'seo.ogImage')
+    if (!site.email) warn(`content/${siteRel}: email masih kosong.`)
+    const platforms = site.socials.map(s => s.platform)
+    const dupes = platforms.filter((p, i) => p !== 'other' && platforms.indexOf(p) !== i)
+    if (dupes.length) warn(`content/${siteRel}: platform sosial ganda: ${[...new Set(dupes)].join(', ')}.`)
+  }
+}
+
+/* ---------- Profil ---------- */
 
 for (const locale of LOCALES) {
-  for (const file of listProjectFiles(locale)) {
-    const slug = file.replace(/\.md$/, '')
-    const rel = relative(ROOT, join(CONTENT, locale, 'projects', file))
-    ;(locale === 'id' ? idSlugs : enSlugs).add(slug)
+  const rel = `content/${locale}/settings/profile.md`
+  const abs = join(ROOT, rel)
+  if (!existsSync(abs)) {
+    if (locale === 'id') fail(`${rel} tidak ada. Profil Bahasa Indonesia wajib.`)
+    else warn(`${rel} belum ada: halaman EN memakai profil Bahasa Indonesia.`)
+    continue
+  }
+  const file = readFrontmatter(abs, rel)
+  if (!file) continue
+  parseWith(profileSchema, file.data, rel)
+  if (!file.body.trim()) warn(`${rel}: bio lengkap (isi markdown) masih kosong.`)
+}
 
-    if (slug.length > LIMITS.slugMax) {
-      fail(`${rel}: slug ${slug.length} karakter, melebihi batas (${LIMITS.slugMax}).`)
-    }
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      fail(`${rel}: slug "${slug}" harus huruf kecil dengan tanda hubung (kebab-case).`)
-    }
+/* ---------- Teknologi ---------- */
 
-    let fm: Record<string, unknown>
-    try {
-      fm = matter(readFileSync(join(CONTENT, locale, 'projects', file), 'utf8')).data
-    }
-    catch (e) {
-      fail(`${rel}: frontmatter gagal diparse: ${(e as Error).message}`)
-      continue
-    }
+const validTechSlugs = new Set<string>()
+const techDir = join(CONTENT, 'technologies')
+const techFiles = existsSync(techDir) ? readdirSync(techDir).filter(f => f.endsWith('.json')).sort() : []
+if (!techFiles.length) warn('content/technologies/ kosong: bagian Keahlian tidak akan tampil.')
 
-    const parsed = projectSchema.safeParse(fm)
-    if (!parsed.success) {
-      fail(`${rel}: frontmatter melanggar skema:\n${zodIssues(parsed.error)}`)
-      continue
-    }
+for (const file of techFiles) {
+  const rel = `content/technologies/${file}`
+  const stem = file.replace(/\.json$/, '')
+  const tech = parseWith(technologySchema, readJson(`technologies/${file}`), rel)
+  if (!tech) continue
+  if (tech.slug !== stem) {
+    fail(`${rel}: slug "${tech.slug}" harus sama dengan nama file ("${stem}").`)
+  }
+  validTechSlugs.add(tech.slug)
+  assertPublicFile(tech.logo, rel, 'logo')
+}
 
-    const data = parsed.data
-    projects.push({ slug, locale, data })
+/* ---------- Koleksi berterjemahan ---------- */
 
-    for (const t of data.technologies) {
-      if (!validTechSlugs.has(t)) {
-        fail(`${rel}: technologies "${t}" tidak ada di content/data/technologies.json.`)
+/** Gabungan longgar field yang dibaca lintas koleksi (setelah lolos schema). */
+interface Entry {
+  published?: boolean
+  cover?: { src: string }
+  gallery?: { src: string }[]
+  images?: { src: string }[]
+  image?: { src: string }
+  logo?: string
+  technologies?: string[]
+  featured?: boolean
+  featuredOrder?: number
+  placeholder?: boolean
+}
+
+interface CollectionSpec {
+  name: string
+  label: string
+  schema: z.ZodTypeAny
+  /** Path gambar yang harus ada di public/ (dicek untuk entri published). */
+  images: (d: Entry) => (string | undefined)[]
+  /** Slug teknologi yang direferensikan. */
+  techs?: (d: Entry) => string[]
+}
+
+const COLLECTIONS: CollectionSpec[] = [
+  {
+    name: 'projects',
+    label: 'proyek',
+    schema: projectSchema,
+    // Cover, galeri, dan gambar di field khusus bidang (diagram, screenshot, persona, …).
+    images: d => projectImagePaths(d as Record<string, unknown>),
+    techs: d => d.technologies ?? [],
+  },
+  {
+    name: 'experience',
+    label: 'pengalaman',
+    schema: experienceSchema,
+    images: d => [d.logo],
+    techs: d => d.technologies ?? [],
+  },
+  { name: 'education', label: 'pendidikan', schema: educationSchema, images: d => [d.logo] },
+  { name: 'achievements', label: 'pencapaian', schema: achievementSchema, images: d => [d.image?.src] },
+  { name: 'blog', label: 'blog', schema: blogSchema, images: d => [d.cover?.src] },
+]
+
+interface EntryRecord {
+  slug: string
+  locale: Locale
+  data: Entry
+}
+
+const records = new Map<string, EntryRecord[]>()
+const completeness: string[] = []
+
+for (const spec of COLLECTIONS) {
+  const list: EntryRecord[] = []
+  const slugs: Record<Locale, Set<string>> = { id: new Set(), en: new Set() }
+
+  for (const locale of LOCALES) {
+    const dir = join(CONTENT, locale, spec.name)
+    if (!existsSync(dir)) continue
+    for (const file of readdirSync(dir).filter(f => f.endsWith('.md')).sort()) {
+      const slug = file.replace(/\.md$/, '')
+      const rel = `content/${locale}/${spec.name}/${file}`
+      slugs[locale].add(slug)
+
+      if (slug.length > LIMITS.slugMax) {
+        fail(`${rel}: nama file (slug) ${slug.length} karakter, maksimal ${LIMITS.slugMax}.`)
       }
-    }
+      if (!KEBAB.test(slug)) {
+        fail(`${rel}: nama file "${slug}" harus huruf kecil, angka, dan tanda hubung (mis. proyek-saya).`)
+      }
 
-    if (data.published) {
-      const images = [data.cover, ...(data.gallery ?? [])]
-      for (const img of images) {
-        const abs = join(PUBLIC, img.src.replace(/^\//, ''))
-        if (!existsSync(abs)) {
-          fail(`${rel}: gambar "${img.src}" tidak ditemukan di public/.`)
+      const file_ = readFrontmatter(join(dir, file), rel)
+      if (!file_) continue
+      const data = parseWith(spec.schema, file_.data, rel) as Entry | undefined
+      if (!data) continue
+      list.push({ slug, locale, data })
+
+      for (const t of spec.techs?.(data) ?? []) {
+        if (!validTechSlugs.has(t)) {
+          fail(`${rel}: teknologi "${t}" tidak ada di content/technologies/ (buat ${t}.json atau perbaiki slug-nya).`)
         }
       }
-    }
-
-    if (data.placeholder) {
-      warn(`${rel}: berkas contoh (placeholder: true) — ganti dengan project asli sebelum published: true.`)
+      if (data.published) {
+        for (const src of spec.images(data)) assertPublicFile(src, rel, 'gambar')
+      }
     }
   }
-}
 
-/* lintas-file */
-
-for (const slug of enSlugs) {
-  if (!idSlugs.has(slug)) {
-    fail(`content/en/projects/${slug}.md ada tetapi content/id/projects/${slug}.md tidak — ID wajib jadi dasar.`)
+  for (const slug of slugs.en) {
+    if (!slugs.id.has(slug)) {
+      fail(`content/en/${spec.name}/${slug}.md ada, tetapi versi Indonesia (content/id/${spec.name}/${slug}.md) tidak. Versi ID wajib jadi dasar.`)
+    }
   }
+
+  records.set(spec.name, list)
+  const missingEn = [...slugs.id].filter(s => !slugs.en.has(s)).sort()
+  const line = `  ${spec.label.padEnd(12)} ${String(slugs.id.size).padStart(3)} ID  ${String(slugs.en.size).padStart(3)} EN`
+  completeness.push(missingEn.length ? `${line}   belum diterjemahkan: ${missingEn.join(', ')}` : line)
 }
 
+/* ---------- Aturan khusus proyek ---------- */
+
+const projects = records.get('projects') ?? []
 const featuredOrders = new Map<number, string[]>()
 for (const p of projects) {
-  if (p.locale !== 'id' || !p.data.featured || p.data.featuredOrder === undefined) continue
+  if (p.locale !== 'id') continue
+  if (p.data.placeholder) {
+    warn(`content/id/projects/${p.slug}.md: berkas contoh (placeholder: true), ganti dengan proyek asli.`)
+  }
+  if (!p.data.featured || p.data.featuredOrder === undefined) continue
   const list = featuredOrders.get(p.data.featuredOrder) ?? []
   list.push(p.slug)
   featuredOrders.set(p.data.featuredOrder, list)
 }
 for (const [order, slugs] of featuredOrders) {
   if (slugs.length > 1) {
-    fail(`featuredOrder ${order} dipakai lebih dari satu project featured: ${slugs.join(', ')}.`)
+    fail(`Urutan unggulan ${order} dipakai lebih dari satu proyek: ${slugs.join(', ')}. Beri nomor berbeda.`)
   }
 }
 const featuredCount = projects.filter(p => p.locale === 'id' && p.data.featured).length
-if (featuredCount > LIMITS.featuredMax) {
-  warn(`${featuredCount} project featured, di atas batas tampil homepage (${LIMITS.featuredMax}).`)
+if (featuredCount > LIMITS.homeFeaturedMax) {
+  warn(`${featuredCount} proyek unggulan; Beranda hanya menampilkan ${LIMITS.homeFeaturedMax} teratas.`)
 }
 
-/* laporan kelengkapan */
+/* ---------- Entri contoh ---------- */
 
-const report = [...idSlugs].sort().map((slug) => {
-  const en = enSlugs.has(slug) ? 'EN ✓' : 'EN —'
-  return `  ${slug.padEnd(28)} ID ✓  ${en}`
-})
+const samples = [...records.entries()]
+  .flatMap(([name, list]) => list.filter(r => r.locale === 'id' && r.slug.startsWith('contoh-')).map(r => `${name}/${r.slug}`))
+if (samples.length) {
+  warn(`${samples.length} entri contoh ("Contoh —") masih ada: ganti atau hapus lewat admin sebelum rilis.`)
+}
 
-/* output */
+/* ---------- Output ---------- */
 
-console.log('\nKelengkapan terjemahan')
-console.log('─'.repeat(50))
-console.log(report.length ? report.join('\n') : '  (belum ada project)')
+console.log('\nKonten per koleksi')
+console.log('─'.repeat(60))
+console.log(completeness.join('\n'))
+console.log(`  ${'teknologi'.padEnd(12)} ${String(validTechSlugs.size).padStart(3)}`)
 
 if (warnings.length) {
-  console.log(`\nPeringatan (${warnings.length}) — tidak menggagalkan build:`)
+  console.log(`\nPeringatan (${warnings.length}), tidak menggagalkan build:`)
   for (const w of warnings) console.log(`  ! ${w}`)
 }
 
 if (errors.length) {
-  console.log(`\n✖ VALIDASI GAGAL — ${errors.length} pelanggaran:\n`)
+  console.log(`\n✖ VALIDASI GAGAL: ${errors.length} masalah:\n`)
   for (const e of errors) console.log(`  ✖ ${e}`)
-  console.log('\nPerbaiki di atas. Build tidak boleh jalan dengan konten tidak valid.\n')
+  console.log('\nPerbaiki di atas (lewat panel admin atau langsung di file). Build tidak dijalankan dengan konten tidak valid.\n')
   process.exit(1)
 }
 
-console.log(`\n✔ Validasi lolos — ${projects.length} berkas project, ${validTechSlugs.size} teknologi.\n`)
+const total = [...records.values()].reduce((n, list) => n + list.length, 0)
+console.log(`\n✔ Validasi lolos: ${total} berkas konten, ${validTechSlugs.size} teknologi${siteName ? `, profil "${siteName}"` : ''}.\n`)

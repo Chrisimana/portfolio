@@ -1,5 +1,6 @@
 import type { ProjectCategory } from '~~/types'
 import { PROJECT_CATEGORIES } from '~~/shared/constants'
+import { projectSortDate } from '~~/shared/project'
 
 export function filledCategories(present: Iterable<string>): ProjectCategory[] {
   const set = new Set(present)
@@ -15,7 +16,7 @@ export const SORT_MODES = ['newest', 'oldest', 'title'] as const
 export type SortMode = (typeof SORT_MODES)[number]
 
 interface SortableEntry {
-  project: { publishedAt: string, title: string }
+  project: { start: string, end?: string, title: string }
 }
 
 /** Tidak pernah acak. Mengembalikan array baru; input tidak dimutasi. */
@@ -26,12 +27,12 @@ export function sortProjectEntries<T extends SortableEntry>(
   const list = [...entries]
   switch (mode) {
     case 'oldest':
-      return list.sort((a, b) => a.project.publishedAt.localeCompare(b.project.publishedAt))
+      return list.sort((a, b) => projectSortDate(a.project).localeCompare(projectSortDate(b.project)))
     case 'title':
       return list.sort((a, b) => a.project.title.localeCompare(b.project.title))
     case 'newest':
     default:
-      return list.sort((a, b) => b.project.publishedAt.localeCompare(a.project.publishedAt))
+      return list.sort((a, b) => projectSortDate(b.project).localeCompare(projectSortDate(a.project)))
   }
 }
 

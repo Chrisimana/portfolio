@@ -1,12 +1,13 @@
 import type { SearchableProject } from '~/utils/projectSearch'
 import { LIMITS } from '~~/shared/constants'
+import type { ProjectCategoryValue } from '~~/shared/constants'
 
 type SearchEntry = SearchableProject
 
 type SearchStatus = 'idle' | 'loading' | 'ready' | 'error'
 
 export function useProjectSearch() {
-  const { locale } = useI18n()
+  const { locale, t } = useI18n()
   const route = useRoute()
   const router = useRouter()
 
@@ -37,7 +38,18 @@ export function useProjectSearch() {
   async function load(): Promise<void> {
     status.value = 'loading'
     try {
-      index.value = await $fetch<SearchEntry[]>(`/search-index/${locale.value}.json`)
+      const rows = await $fetch<SearchEntry[]>(`/search-index/${locale.value}.json`)
+      // Label bidang/sub-bidang ikut dicari, mis. "business intelligence" atau "fullstack".
+      index.value = rows.map(row => ({
+        ...row,
+        labels: [
+          t(`category.${row.category}`),
+          t(`categoryFull.${row.category}`),
+          ...(row.subcategory
+            ? [subcategoryLabel({ category: row.category as ProjectCategoryValue, subcategory: row.subcategory }, t)]
+            : []),
+        ],
+      }))
       status.value = 'ready'
     }
     catch {

@@ -1,0 +1,9 @@
+{
+  "slug": "power-bi",
+  "name": "Power BI",
+  "category": "Data/AI",
+  "url": "https://www.microsoft.com/power-platform/products/power-bi",
+  "main": false,
+  "order": 540,
+  "visible": false
+}

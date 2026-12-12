@@ -1,0 +1,10 @@
+{
+  "slug": "github",
+  "name": "GitHub",
+  "category": "Tools",
+  "logo": "/images/tech/github.svg",
+  "url": "https://github.com",
+  "main": false,
+  "order": 40,
+  "visible": true
+}

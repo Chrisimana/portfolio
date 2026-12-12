@@ -1,0 +1,10 @@
+{
+  "slug": "figma",
+  "name": "Figma",
+  "category": "Design",
+  "logo": "/images/tech/figma.svg",
+  "url": "https://www.figma.com",
+  "main": true,
+  "order": 55,
+  "visible": true
+}

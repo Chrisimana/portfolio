@@ -1,13 +1,20 @@
 import { queryCollection } from '@nuxt/content/server'
 import type { H3Event } from 'h3'
+import { DEFAULT_NAVIGATION, NAV_ITEMS } from '~~/shared/constants'
+import type { NavKey } from '~~/shared/constants'
 import { slugFromPath } from '~~/shared/slug'
-
 
 interface SitemapUrl {
   loc: string
   lastmod?: string
   alternates: Record<string, string>
 }
+
+/** Koleksi yang punya halaman detail `/<locale><path>/<slug>`. */
+const DETAIL_PAGES = [
+  { nav: 'projects', collection: 'projects', path: '/projects', dateFields: ['end', 'start'] },
+  { nav: 'blog', collection: 'blog', path: '/blog', dateFields: ['date'] },
+] as const
 
 function xmlEscape(value: string): string {
   return value.replace(/[<>&'"]/g, c => (
@@ -18,40 +25,44 @@ function xmlEscape(value: string): string {
 export async function buildSitemap(event: H3Event, siteUrl: string): Promise<string> {
   const base = siteUrl.replace(/\/$/, '')
 
-  const [idRows, enRows] = await Promise.all([
-    queryCollection(event, 'projectsId')
-      .where('published', '=', true)
-      .select('path', 'publishedAt')
-      .all(),
-    queryCollection(event, 'projectsEn')
-      .where('published', '=', true)
-      .select('path')
-      .all(),
-  ])
-  const enSlugs = new Set(enRows.map(row => slugFromPath(row.path)))
+  const site = await queryCollection(event, 'site').first()
+  const flags: Record<NavKey, boolean> = { ...DEFAULT_NAVIGATION, ...site?.navigation, home: true }
 
   const urls: SitemapUrl[] = []
 
-  for (const path of ['', '/projects']) {
-    urls.push({
-      loc: `${base}/id${path}`,
-      alternates: { id: `${base}/id${path}`, en: `${base}/en${path}` },
-    })
-    urls.push({
-      loc: `${base}/en${path}`,
-      alternates: { id: `${base}/id${path}`, en: `${base}/en${path}` },
-    })
+  // Halaman statis = menu yang aktif di `site.navigation`.
+  const staticPaths = NAV_ITEMS
+    .filter(item => flags[item.key])
+    .map(item => (item.path === '/' ? '' : item.path))
+
+  for (const path of staticPaths) {
+    const alternates = { id: `${base}/id${path}`, en: `${base}/en${path}` }
+    urls.push({ loc: alternates.id, alternates })
+    urls.push({ loc: alternates.en, alternates })
   }
 
-  for (const row of idRows) {
-    const slug = slugFromPath(row.path)
-    const hasEn = enSlugs.has(slug)
-    const alternates: Record<string, string> = { id: `${base}/id/projects/${slug}` }
-    if (hasEn) alternates.en = `${base}/en/projects/${slug}`
+  // Halaman detail, hanya bila menu induknya aktif.
+  for (const detail of DETAIL_PAGES) {
+    if (!flags[detail.nav]) continue
+    const rows = await queryCollection(event, detail.collection)
+      .where('published', '=', true)
+      .select('path', ...(detail.dateFields as readonly string[] as 'path'[]))
+      .all() as unknown as { path: string, [key: string]: unknown }[]
 
-    urls.push({ loc: `${base}/id/projects/${slug}`, lastmod: row.publishedAt, alternates })
-    if (hasEn) {
-      urls.push({ loc: `${base}/en/projects/${slug}`, lastmod: row.publishedAt, alternates })
+    const enSlugs = new Set(rows.filter(row => row.path.startsWith('/en/')).map(row => slugFromPath(row.path)))
+    for (const row of rows) {
+      if (!row.path.startsWith('/id/')) continue
+      const slug = slugFromPath(row.path)
+      // Proyek: tanggal selesai, atau tanggal mulai bila masih berjalan.
+      const lastmod = detail.dateFields
+        .map(field => row[field])
+        .find((value): value is string => typeof value === 'string' && value !== '')
+      const hasEn = enSlugs.has(slug)
+      const alternates: Record<string, string> = { id: `${base}/id${detail.path}/${slug}` }
+      if (hasEn) alternates.en = `${base}/en${detail.path}/${slug}`
+
+      urls.push({ loc: alternates.id!, lastmod, alternates })
+      if (hasEn) urls.push({ loc: alternates.en!, lastmod, alternates })
     }
   }
 

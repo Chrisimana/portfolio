@@ -1,0 +1,10 @@
+{
+  "slug": "nodejs",
+  "name": "Node.js",
+  "category": "Backend",
+  "logo": "/images/tech/nodejs.svg",
+  "url": "https://nodejs.org",
+  "main": false,
+  "order": 20,
+  "visible": true
+}

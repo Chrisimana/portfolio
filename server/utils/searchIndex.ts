@@ -7,6 +7,7 @@ export interface SearchIndexEntry {
   title: string
   shortDescription: string
   category: string
+  subcategory: string
   technologies: string[]
 }
 
@@ -14,21 +15,20 @@ export async function buildSearchIndex(
   event: H3Event,
   locale: 'id' | 'en',
 ): Promise<SearchIndexEntry[]> {
-  const idRows = await queryCollection(event, 'projectsId')
+  const rows = await queryCollection(event, 'projects')
     .where('published', '=', true)
-    .select('path', 'title', 'shortDescription', 'category', 'technologies', 'status')
+    .select('path', 'title', 'shortDescription', 'category', 'subcategory', 'technologies', 'status')
     .all()
 
-  const enBySlug = new Map<string, { title: string, shortDescription: string }>()
+  const idRows = rows.filter(row => row.path.startsWith('/id/'))
+  const enBySlug = new Map<string, { title: string, shortDescription: string, subcategory: string }>()
   if (locale === 'en') {
-    const enRows = await queryCollection(event, 'projectsEn')
-      .where('published', '=', true)
-      .select('path', 'title', 'shortDescription')
-      .all()
-    for (const row of enRows) {
+    for (const row of rows) {
+      if (!row.path.startsWith('/en/')) continue
       enBySlug.set(slugFromPath(row.path), {
         title: row.title,
         shortDescription: row.shortDescription,
+        subcategory: row.subcategory,
       })
     }
   }
@@ -43,6 +43,8 @@ export async function buildSearchIndex(
         title: en?.title ?? row.title,
         shortDescription: en?.shortDescription ?? row.shortDescription,
         category: row.category,
+        // Sub-bidang `other` berupa teks bebas yang bisa diterjemahkan.
+        subcategory: en?.subcategory ?? row.subcategory,
         technologies: row.technologies,
       }
     })

@@ -1,0 +1,10 @@
+{
+  "slug": "vue",
+  "name": "Vue",
+  "category": "Frontend",
+  "logo": "/images/tech/vue.svg",
+  "url": "https://vuejs.org",
+  "main": true,
+  "order": 50,
+  "visible": true
+}

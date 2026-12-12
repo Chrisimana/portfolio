@@ -16,8 +16,7 @@ describe('validasi konten', () => {
   beforeAll(async () => {
     sandbox = await mkdtemp(join(tmpdir(), 'portofolio-content-'))
     await cp(join(root, 'content'), join(sandbox, 'content'), { recursive: true })
-    await cp(join(root, 'public/images/projects'), join(sandbox, 'public/images/projects'), { recursive: true })
-    await cp(join(root, 'public/images/tech'), join(sandbox, 'public/images/tech'), { recursive: true })
+    await cp(join(root, 'public'), join(sandbox, 'public'), { recursive: true })
   })
   afterAll(async () => {
     await rm(sandbox, { recursive: true, force: true })
@@ -33,12 +32,60 @@ describe('validasi konten', () => {
     expect(stdout).toMatch(/memenuhi batas|tidak ada gambar untuk diperiksa/)
   })
 
-  it('validate MENGGAGALKAN (exit 1) saat sebuah field frontmatter dirusak', async () => {
+  it('validate MENGGAGALKAN (exit 1) dengan pesan Bahasa Indonesia saat field dirusak', async () => {
     const target = join(sandbox, 'content/id/projects/saferoute.md')
-    const md = await readFile(target, 'utf8')
-    await writeFile(target, md.replace(/^category:.*$/m, 'category: WEBSITE'))
+    const original = await readFile(target, 'utf8')
+    await writeFile(target, original.replace(/^category:.*$/m, 'category: WEBSITE'))
+    try {
+      const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
+      expect(err).toMatchObject({ code: 1 })
+      expect(err.stdout).toContain('content/id/projects/saferoute.md')
+      expect(err.stdout).toContain('category: nilai "WEBSITE" tidak dikenal')
+    }
+    finally {
+      await writeFile(target, original)
+    }
+  })
 
-    await expect(run('node', [validateScript], { cwd: sandbox }))
-      .rejects.toMatchObject({ code: 1 })
+  it('field wajib yang hilang dilaporkan sebagai "wajib diisi"', async () => {
+    const target = join(sandbox, 'content/id/experience/contoh-magang-front-end.md')
+    const original = await readFile(target, 'utf8')
+    await writeFile(target, original.replace(/^organization:.*\n/m, ''))
+    try {
+      const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
+      expect(err).toMatchObject({ code: 1 })
+      expect(err.stdout).toContain('organization: wajib diisi')
+    }
+    finally {
+      await writeFile(target, original)
+    }
+  })
+
+  it('referensi teknologi yang tidak ada menggagalkan validasi', async () => {
+    const target = join(sandbox, 'content/id/projects/saferoute.md')
+    const original = await readFile(target, 'utf8')
+    await writeFile(target, original.replace(/^technologies: \[/m, 'technologies: [teknologi-fiktif, '))
+    try {
+      const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
+      expect(err).toMatchObject({ code: 1 })
+      expect(err.stdout).toContain('teknologi "teknologi-fiktif" tidak ada')
+    }
+    finally {
+      await writeFile(target, original)
+    }
+  })
+
+  it('tanggal selesai sebelum tanggal mulai ditolak', async () => {
+    const target = join(sandbox, 'content/id/education/contoh-sma.md')
+    const original = await readFile(target, 'utf8')
+    await writeFile(target, original.replace(/^end:.*$/m, 'end: 2019-01-01'))
+    try {
+      const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
+      expect(err).toMatchObject({ code: 1 })
+      expect(err.stdout).toContain('tanggal selesai tidak boleh sebelum tanggal mulai')
+    }
+    finally {
+      await writeFile(target, original)
+    }
   })
 })

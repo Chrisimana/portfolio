@@ -20,6 +20,7 @@ export function usePageSeo(input: PageSeoInput = {}): void {
   const switchLocalePath = useSwitchLocalePath()
   const runtimeConfig = useRuntimeConfig()
   const site = useSiteConfig()
+  const profile = useProfile()
 
   const baseUrl = (): string => runtimeConfig.public.siteUrl || ''
   const absolute = (path: string | undefined): string | undefined => {
@@ -39,8 +40,7 @@ export function usePageSeo(input: PageSeoInput = {}): void {
   const image = () => absolute(toValue(input.image))
 
   const titleSuffix = (): string | undefined => {
-    const loc = locale.value as 'id' | 'en'
-    return site.value?.seo.title[loc]?.trim() || site.value?.name?.trim()
+    return profile.value?.seo?.title?.trim() || site.value?.name?.trim()
   }
   const fullTitle = (): string | undefined => {
     const suffix = titleSuffix()

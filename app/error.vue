@@ -14,7 +14,7 @@ useHead({ title: () => (isNotFound.value ? t('notFound.title') : String(error.st
 
 <template>
   <NuxtLayout>
-    <div class="mx-auto flex max-w-xl flex-col items-center px-6 py-28 text-center md:py-36">
+    <div class="mx-auto flex max-w-xl flex-col items-center py-16 text-center md:py-24">
       <p class="text-h1 font-semibold text-fg-subtle">
         {{ error.statusCode }}
       </p>

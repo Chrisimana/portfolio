@@ -1,6 +1,6 @@
 import type { Collections } from '@nuxt/content'
 import type { z } from 'zod'
-import type { projectSchema, technologySchema } from '../shared/content-schema'
+import type { projectSchema, socialLinkSchema } from '../shared/content-schema'
 
 /** Locale i18n. Sumbernya `i18n.locales` di `nuxt.config.ts`. */
 export type Locale = 'id' | 'en'
@@ -10,10 +10,21 @@ export type ProjectFrontmatter = z.infer<typeof projectSchema>
 
 export type ProjectCategory = ProjectFrontmatter['category']
 export type ProjectStatus = ProjectFrontmatter['status']
-export type ProjectItem = Collections['projectsId']
 
-/** Isi `content/data/site.json`. */
+/** `content/settings/site.json`. */
 export type SiteConfig = Collections['site']
+/** `content/<locale>/settings/profile.md`. */
+export type Profile = Collections['profile']
+/** `content/technologies/<slug>.json`. */
+export type Technology = Collections['technologies']
 
-/** Satu entri `content/data/technologies.json`. */
-export type Technology = z.infer<typeof technologySchema>
+export type ProjectItem = Collections['projects']
+export type ExperienceItem = Collections['experience']
+export type EducationItem = Collections['education']
+export type AchievementItem = Collections['achievements']
+export type BlogItem = Collections['blog']
+
+export type SocialLink = z.infer<typeof socialLinkSchema>
+
+/** Koleksi berterjemahan (`content/<locale>/<koleksi>/<slug>.md`). */
+export type LocalizedCollection = 'projects' | 'experience' | 'education' | 'achievements' | 'blog'

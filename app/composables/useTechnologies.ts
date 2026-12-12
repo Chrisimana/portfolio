@@ -1,22 +1,28 @@
-import technologiesData from '~~/content/data/technologies.json'
 import type { Technology } from '~~/types'
 import { TECH_CATEGORIES } from '~~/shared/constants'
 
+/** Koleksi `technologies` (`content/technologies/<slug>.json`). */
 export function useTechnologies() {
-  const all = technologiesData as Technology[]
+  const { data } = useAsyncData(
+    'technologies',
+    () => queryCollection('technologies').order('order', 'ASC').all(),
+  )
 
-  const technologies = all
-    .filter(tech => tech.visible)
-    .sort((a, b) => a.sortOrder - b.sortOrder)
+  const all = computed<Technology[]>(() => data.value ?? [])
+  const visible = computed(() => all.value.filter(tech => tech.visible))
+  /** "Keahlian utama" untuk Beranda. */
+  const main = computed(() => visible.value.filter(tech => tech.main))
 
-  const groups = TECH_CATEGORIES
-    .map(category => ({
-      category,
-      items: technologies.filter(tech => tech.category === category),
-    }))
-    .filter(group => group.items.length > 0)
+  const groups = computed(() =>
+    TECH_CATEGORIES
+      .map(category => ({
+        category,
+        items: main.value.filter(tech => tech.category === category),
+      }))
+      .filter(group => group.items.length > 0),
+  )
 
-  const bySlug = new Map(all.map(tech => [tech.slug, tech]))
+  const bySlug = computed(() => new Map(all.value.map(tech => [tech.slug, tech])))
 
-  return { technologies, groups, bySlug }
+  return { all, visible, main, groups, bySlug }
 }

@@ -9,20 +9,20 @@ import {
 /** logika penyusunan daftar kategori dari konten. */
 describe('filledCategories', () => {
   it('mengembalikan kategori dalam urutan kanonik, bukan urutan kemunculan', () => {
-    // konten menyebut DATA lebih dulu, lalu WEB
-    expect(filledCategories(['DATA', 'WEB', 'WEB'])).toEqual(['WEB', 'DATA'])
+    // konten menyebut data-science lebih dulu, lalu web
+    expect(filledCategories(['data-science', 'web', 'web'])).toEqual(['web', 'data-science'])
   })
 
   it('membuang duplikat', () => {
-    expect(filledCategories(['WEB', 'WEB', 'WEB'])).toEqual(['WEB'])
+    expect(filledCategories(['web', 'web', 'web'])).toEqual(['web'])
   })
 
-  it('mengabaikan nilai yang bukan kategori sah', () => {
-    expect(filledCategories(['WEB', 'WEBSITE', 'nonsense'])).toEqual(['WEB'])
+  it('mengabaikan nilai yang bukan kategori sah (termasuk kategori lama)', () => {
+    expect(filledCategories(['web', 'WEB', 'website', 'nonsense'])).toEqual(['web'])
   })
 
-  it('memunculkan kategori dormant (Mobile/ML-AI/Data) begitu ada project-nya', () => {
-    expect(filledCategories(['MOBILE', 'WEB'])).toEqual(['WEB', 'MOBILE'])
+  it('memunculkan bidang begitu ada proyeknya', () => {
+    expect(filledCategories(['business-intelligence', 'web'])).toEqual(['web', 'business-intelligence'])
   })
 
   it('daftar kosong → tanpa kategori', () => {
@@ -36,25 +36,32 @@ describe('shouldRenderCategoryFilter ( 0 / 1 / ≥2 kategori)', () => {
   })
 
   it('1 kategori → tidak dirender (menyaring satu-satunya kategori tak berguna)', () => {
-    expect(shouldRenderCategoryFilter(['WEB'])).toBe(false)
+    expect(shouldRenderCategoryFilter(['web'])).toBe(false)
   })
 
   it('2 kategori → dirender', () => {
-    expect(shouldRenderCategoryFilter(['WEB', 'MOBILE'])).toBe(true)
+    expect(shouldRenderCategoryFilter(['web', 'mobile'])).toBe(true)
   })
 
   it('lebih dari 2 kategori → dirender', () => {
-    expect(shouldRenderCategoryFilter(['WEB', 'MOBILE', 'DATA'])).toBe(true)
+    expect(shouldRenderCategoryFilter(['web', 'mobile', 'data-analysis'])).toBe(true)
   })
 })
 
 /** sorting deterministik. */
 describe('sortProjectEntries', () => {
   const entries = [
-    { project: { publishedAt: '2024-05-01', title: 'Beta' } },
-    { project: { publishedAt: '2026-01-15', title: 'Alfa' } },
-    { project: { publishedAt: '2025-03-20', title: 'Gamma' } },
+    { project: { start: '2024-01-10', end: '2024-05-01', title: 'Beta' } },
+    // Masih berjalan: diurutkan menurut tanggal mulai.
+    { project: { start: '2026-01-15', title: 'Alfa' } },
+    { project: { start: '2025-01-01', end: '2025-03-20', title: 'Gamma' } },
   ]
+
+  it('memakai tanggal selesai, atau tanggal mulai bila belum selesai', () => {
+    const late = [...entries, { project: { start: '2023-01-01', end: '2026-06-01', title: 'Delta' } }]
+    expect(sortProjectEntries(late, 'newest').map(e => e.project.title))
+      .toEqual(['Delta', 'Alfa', 'Gamma', 'Beta'])
+  })
 
   it('newest → tanggal terbaru dulu', () => {
     expect(sortProjectEntries(entries, 'newest').map(e => e.project.title))

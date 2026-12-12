@@ -1,17 +1,22 @@
 ---
-title: "EcoTopia Sphere (UI/UX Design)"
-shortDescription: "Interface and user-flow design for EcoTopia Sphere, an eco-friendly lifestyle education platform, done in Figma."
-category: DESIGN
+title: EcoTopia Sphere (UI/UX Design)
+shortDescription: Interface and user-flow design for EcoTopia Sphere, an eco-friendly lifestyle education platform, done in Figma.
+category: ui-ux
+subcategory: ui-design
+projectType: academic
 status: COMPLETED
 featured: false
-publishedAt: 2025-04-18
+start: 2025-04-18
+end: 2025-04-18
 published: true
 cover:
-  src: /images/projects/ecotopia-sphere/cover.webp
-  alt: "EcoTopia Sphere homepage, the final result of the interface design"
+  src: /uploads/projects/ecotopia-sphere/cover.webp
+  alt: EcoTopia Sphere homepage, the final result of the interface design
 technologies: [figma]
 links:
-  demo: https://www.figma.com/design/lhdJK3EnwUYlHKJQvdhUNK/Website-%7C-EcoTopia-Sphere?node-id=3-11
+  figma: https://www.figma.com/design/lhdJK3EnwUYlHKJQvdhUNK/Website-%7C-EcoTopia-Sphere?node-id=3-11
+uiUx:
+  problem: There is a lot of educational content, articles, an innovation showcase, and a community action space, so the main challenge was arranging it all so it stays easy to browse without feeling dense. The eco-friendly tone also had to come through without leaning on an overdone "green" cliche.
 ---
 
 ## Overview
@@ -35,13 +40,6 @@ I worked as the UI/UX Designer and also built it. The design work covered the
 information architecture for a fairly large body of educational content,
 wireframes for each page, a component system, and an interactive Figma
 prototype used as the implementation reference.
-
-## Design Challenges
-
-There is a lot of educational content, articles, an innovation showcase, and a
-community action space, so the main challenge was arranging it all so it stays
-easy to browse without feeling dense. The eco-friendly tone also had to come
-through without leaning on an overdone "green" cliche.
 
 ## Design Process
 

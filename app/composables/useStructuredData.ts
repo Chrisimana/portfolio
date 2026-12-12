@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type { ProjectItem, SiteConfig } from '~~/types'
+import { projectSortDate } from '~~/shared/project'
 import { withBase } from 'ufo'
 
 type JsonLdNode = Record<string, unknown>
@@ -10,18 +11,17 @@ function abs(path: string, siteUrl: string): string {
   return siteUrl ? withBase(path, siteUrl) : path
 }
 
-export function personNode(site: SiteConfig, homeUrl: string, locale: 'id' | 'en'): JsonLdNode {
-  const sameAs = Object.values(site.social ?? {})
-    .map(v => (typeof v === 'string' ? v.trim() : ''))
+export function personNode(site: SiteConfig, homeUrl: string, roles: readonly string[] = []): JsonLdNode {
+  const sameAs = (site.socials ?? [])
+    .map(social => social.url?.trim())
     .filter(Boolean)
-  const roles = site.roles?.[locale] ?? []
 
   const node: JsonLdNode = {
     '@type': 'Person',
     'name': site.name,
     'url': homeUrl,
   }
-  if (roles.length) node.jobTitle = roles
+  if (roles.length) node.jobTitle = [...roles]
   if (sameAs.length) node.sameAs = sameAs
   if (site.email) node.email = `mailto:${site.email}`
   return node
@@ -50,7 +50,8 @@ export function creativeWorkNode(
     'description': project.shortDescription,
     'url': canonicalUrl,
     'inLanguage': language,
-    'datePublished': project.publishedAt,
+    'dateCreated': project.start,
+    'datePublished': projectSortDate(project),
     'author': { '@type': 'Person', 'name': site.name, 'url': authorUrl },
   }
   const image = abs(project.cover?.src ?? '', siteUrl)

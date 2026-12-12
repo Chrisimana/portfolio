@@ -1,19 +1,30 @@
 ---
-title: "NearBy Balikpapan"
-shortDescription: "Direktori UMKM berbasis lokasi untuk menemukan usaha kecil menengah terdekat di Balikpapan."
-category: WEB
+title: NearBy Balikpapan
+shortDescription: Direktori UMKM berbasis lokasi untuk menemukan usaha kecil menengah terdekat di Balikpapan.
+category: web
+subcategory: fullstack
+projectType: academic
 status: IN_PROGRESS
 featured: true
 featuredOrder: 5
-publishedAt: 2026-07-15
+start: 2026-07-15
 published: true
 cover:
-  src: /images/projects/nearby-balikpapan/cover.webp
-  alt: "Halaman utama NearBy Balikpapan dengan pencarian UMKM dan kartu usaha unggulan"
+  src: /uploads/projects/nearby-balikpapan/cover.webp
+  alt: Halaman utama NearBy Balikpapan dengan pencarian UMKM dan kartu usaha unggulan
 technologies: [vue, vue-router, typescript, vite, tailwind, pinia, three-js]
 links:
-  github: https://github.com/Yoga141/NearBy-Bringing-Busines
   demo: https://nearbybalikpapan.com/
+  repo: https://github.com/Yoga141/NearBy-Bringing-Busines
+web:
+  problem: Banyak UMKM di Balikpapan belum punya kehadiran digital yang mudah ditemukan, sementara warga kesulitan mencari usaha lokal terdekat, karena informasinya tersebar dan tidak terpusat.
+  features:
+    - Katalog UMKM dengan pencarian dan filter kategori
+    - Penemuan usaha terdekat berbasis lokasi
+    - Halaman profil usaha yang rinci
+    - Sistem rekomendasi usaha
+    - Antarmuka responsif untuk perangkat mobile
+  impact: NearBy Balikpapan sudah berjalan di nearbybalikpapan.com dengan UMKM, kategori, dan cakupan kecamatan yang terus bertambah, dan masih dalam pengembangan aktif.
 ---
 
 ## Ringkasan
@@ -31,12 +42,6 @@ dan UI/UX Designer: menyusun desain antarmuka dan alur pengguna,
 menerjemahkannya menjadi komponen Vue yang responsif, serta mengerjakan
 halaman katalog, pencarian, filter, dan profil usaha di sisi klien.
 
-## Masalah
-
-Banyak UMKM di Balikpapan belum punya kehadiran digital yang mudah
-ditemukan, sementara warga kesulitan mencari usaha lokal terdekat,
-karena informasinya tersebar dan tidak terpusat.
-
 ## Solusi
 
 NearBy Balikpapan menyatukan katalog UMKM dalam satu direktori yang bisa
@@ -44,14 +49,6 @@ dicari dan difilter, dengan penemuan berbasis lokasi untuk menampilkan usaha
 terdekat, profil usaha yang rinci, dan sistem rekomendasi. Fokus desain saya
 adalah membuat pencarian terasa cepat dan tampilan tetap jelas di layar
 kecil.
-
-## Fitur
-
-- Katalog UMKM dengan pencarian dan filter kategori
-- Penemuan usaha terdekat berbasis lokasi
-- Halaman profil usaha yang rinci
-- Sistem rekomendasi usaha
-- Antarmuka responsif untuk perangkat mobile
 
 ## Teknologi yang Digunakan
 
@@ -71,9 +68,3 @@ terdaftar bertambah.
 Proyek ini melatih kerja lintas peran dalam satu tim, menyerahkan desain
 yang bisa langsung diimplementasikan, menyepakati kontrak API dengan tim
 backend, dan menjaga konsistensi komponen UI selama fitur terus bertambah.
-
-## Hasil
-
-NearBy Balikpapan sudah berjalan di `nearbybalikpapan.com` dengan UMKM,
-kategori, dan cakupan kecamatan yang terus bertambah, dan masih dalam
-pengembangan aktif.

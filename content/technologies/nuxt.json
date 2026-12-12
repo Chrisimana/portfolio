@@ -1,0 +1,10 @@
+{
+  "slug": "nuxt",
+  "name": "Nuxt",
+  "category": "Frontend",
+  "logo": "/images/tech/nuxt.svg",
+  "url": "https://nuxt.com",
+  "main": false,
+  "order": 60,
+  "visible": true
+}

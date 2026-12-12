@@ -1,0 +1,10 @@
+{
+  "slug": "vite",
+  "name": "Vite",
+  "category": "Tools",
+  "logo": "/images/tech/vite.svg",
+  "url": "https://vite.dev",
+  "main": true,
+  "order": 10,
+  "visible": true
+}

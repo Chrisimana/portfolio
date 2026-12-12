@@ -1,30 +1,42 @@
 ---
-title: "Ecotopia Sphere"
-shortDescription: "An eco-friendly lifestyle education platform with a green-technology showcase and a community action space."
-category: WEB
+title: Ecotopia Sphere
+shortDescription: An eco-friendly lifestyle education platform with a green-technology showcase and a community action space.
+category: web
+subcategory: frontend
+projectType: academic
 status: COMPLETED
 featured: true
 featuredOrder: 4
-publishedAt: 2025-05-12
+start: 2025-05-12
+end: 2025-05-12
 published: true
 cover:
-  src: /images/projects/ecotopia-sphere/cover.webp
-  alt: "Ecotopia Sphere homepage with a sustainable green-city illustration"
+  src: /uploads/projects/ecotopia-sphere/cover.webp
+  alt: Ecotopia Sphere homepage with a sustainable green-city illustration
 technologies: [vue, vue-router, vite, tailwind]
 links:
-  github: https://github.com/Chrisimana/ecotopia-sphere
   demo: https://ecotopia-sphere.vercel.app/
+  repo: https://github.com/Chrisimana/ecotopia-sphere
 gallery:
-  - src: /images/projects/ecotopia-sphere/tentang.webp
-    alt: "EcoTopia Sphere About page with the platform's vision and mission"
-  - src: /images/projects/ecotopia-sphere/tips.webp
-    alt: "Green Living Tips page with category filters and tip cards"
-  - src: /images/projects/ecotopia-sphere/artikel.webp
-    alt: "An educational article page about saving electrical energy"
-  - src: /images/projects/ecotopia-sphere/inovasicerdas.webp
-    alt: "Smart Innovations page showcasing urban green technologies"
-  - src: /images/projects/ecotopia-sphere/smartaction.webp
-    alt: "Smart Action Hub page with a form for sharing environmental actions"
+  - src: /uploads/projects/ecotopia-sphere/tentang.webp
+    alt: EcoTopia Sphere About page with the platform's vision and mission
+  - src: /uploads/projects/ecotopia-sphere/tips.webp
+    alt: Green Living Tips page with category filters and tip cards
+  - src: /uploads/projects/ecotopia-sphere/artikel.webp
+    alt: An educational article page about saving electrical energy
+  - src: /uploads/projects/ecotopia-sphere/inovasicerdas.webp
+    alt: Smart Innovations page showcasing urban green technologies
+  - src: /uploads/projects/ecotopia-sphere/smartaction.webp
+    alt: Smart Action Hub page with a form for sharing environmental actions
+web:
+  problem: Education about eco-friendly living is often scattered across disconnected sources, and people lack a platform that combines learning with a space to actually participate in real environmental action.
+  features:
+    - 12 structured educational articles on energy, water, waste, and transport
+    - A showcase of 10 green technology innovations for urban environments
+    - A community action space for sharing and inspiring environmental action
+    - Animated collective impact statistics
+    - An about page covering the platform's vision, mission, philosophy, and logo
+  impact: Ecotopia Sphere provides a single centralized platform for learning about sustainable living while giving users a space to share their real actions, all accessible directly from the browser.
 ---
 
 ## Overview
@@ -44,26 +56,12 @@ design was made in
 then built into the live website at
 [ecotopia-sphere.vercel.app](https://ecotopia-sphere.vercel.app/).
 
-## Problem
-
-Education about eco-friendly living is often scattered across disconnected
-sources, and people lack a platform that combines learning with a space to
-actually participate in real environmental action.
-
 ## Solution
 
 Ecotopia Sphere brings together structured educational articles, a showcase
 of green technology innovations for urban environments, and a community
 space where users can share their own environmental actions to inspire
 others, backed by animated collective-impact statistics.
-
-## Features
-
-- 12 structured educational articles on energy, water, waste, and transport
-- A showcase of 10 green technology innovations for urban environments
-- A community action space for sharing and inspiring environmental action
-- Animated collective impact statistics
-- An about page covering the platform's vision, mission, philosophy, and logo
 
 ## Tech Stack
 
@@ -84,9 +82,3 @@ confusing.
 This project sharpened my ability to design information architecture for a
 large volume of educational content, and to use `localStorage` as a simple
 backend substitute for user-contribution-based community features.
-
-## Result
-
-Ecotopia Sphere provides a single centralized platform for learning about
-sustainable living while giving users a space to share their real actions,
-all accessible directly from the browser.

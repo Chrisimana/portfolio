@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { LIMITS } from '~~/shared/constants'
+import { LIMITS, PROJECT_SUBCATEGORIES } from '~~/shared/constants'
+import type { ProjectCategoryValue } from '~~/shared/constants'
+import { mapLegacyCategory } from '~~/shared/project'
 
 const { t } = useI18n()
 const route = useRoute()
@@ -19,8 +21,27 @@ function updateQuery(patch: Record<string, string | undefined>): void {
 }
 
 const activeCategory = computed({
-  get: () => (typeof route.query.category === 'string' ? route.query.category : 'all'),
-  set: value => updateQuery({ category: value === 'all' ? undefined : value, page: undefined }),
+  // Menerima juga kategori lama (`?category=WEB`) dari tautan yang sudah tersebar.
+  get: () => mapLegacyCategory(route.query.category) ?? 'all',
+  // Ganti bidang = sub-bidang lama tidak berlaku lagi.
+  set: value => updateQuery({ category: value === 'all' ? undefined : value, sub: undefined, page: undefined }),
+})
+
+/** Sub-bidang yang terisi di bidang aktif (urutan PROJECT_SUBCATEGORIES; `other` = abjad). */
+const subcategories = computed(() => {
+  const category = activeCategory.value
+  if (category === 'all') return []
+  const present = new Set(entries.value.filter(e => e.project.category === category).map(e => e.project.subcategory))
+  if (category === 'other') return [...present].sort((a, b) => a.localeCompare(b))
+  return PROJECT_SUBCATEGORIES[category as Exclude<ProjectCategoryValue, 'other'>].filter(sub => present.has(sub))
+})
+
+const activeSub = computed({
+  get: () => {
+    const raw = route.query.sub
+    return typeof raw === 'string' && subcategories.value.includes(raw) ? raw : 'all'
+  },
+  set: value => updateQuery({ sub: value === 'all' ? undefined : value, page: undefined }),
 })
 
 const sortMode = computed({
@@ -40,11 +61,39 @@ const searchScoped = computed(() =>
     : entries.value.filter(entry => matchedSlugs.value!.has(entry.slug)),
 )
 
-const filtered = computed(() =>
+const categoryScoped = computed(() =>
   activeCategory.value === 'all'
     ? searchScoped.value
     : searchScoped.value.filter(entry => entry.project.category === activeCategory.value),
 )
+
+const filtered = computed(() =>
+  activeSub.value === 'all'
+    ? categoryScoped.value
+    : categoryScoped.value.filter(entry => entry.project.subcategory === activeSub.value),
+)
+
+// Jumlah per kategori mengikuti hasil pencarian, agar angka di pill selalu jujur.
+const categoryOptions = computed(() =>
+  buildFilterOptions(
+    searchScoped.value,
+    categories.value,
+    entry => entry.project.category,
+    category => t(`category.${category}`),
+    t('projects.filterAll'),
+  ),
+)
+
+const subOptions = computed(() => {
+  const category = activeCategory.value as ProjectCategoryValue
+  return buildFilterOptions(
+    categoryScoped.value,
+    subcategories.value,
+    entry => entry.project.subcategory,
+    sub => subcategoryLabel({ category, subcategory: sub }, t),
+    t('projects.subFilterAll', { category: t(`category.${category}`) }),
+  )
+})
 
 const sorted = computed(() => sortProjectEntries(filtered.value, sortMode.value))
 
@@ -68,7 +117,7 @@ function pageTo(page: number) {
 usePageSeo({
   title: () => t('projects.listTitle'),
   description: () => t('projects.metaDescription'),
-  image: () => site.value?.seo.ogImage,
+  image: () => site.value?.seo?.ogImage,
 })
 
 const paginationLinks = computed(() => {
@@ -86,30 +135,42 @@ useHead({ link: paginationLinks })
 </script>
 
 <template>
-  <div class="mx-auto max-w-7xl px-6 py-16 md:py-24">
-    <h1 class="text-h2 font-semibold text-fg">
-      {{ t('projects.listTitle') }}
-    </h1>
+  <div>
+    <PageHeader
+      :title="t('projects.listTitle')"
+      :subtitle="t('projects.subtitle')"
+    />
 
-    <p
+    <EmptyState
       v-if="!entries.length"
-      class="mt-8 text-fg-muted"
-    >
-      {{ t('projects.empty') }}
-    </p>
+      icon="folder-kanban"
+      :title="t('projects.empty')"
+    />
 
     <template v-else>
-      <div class="mt-8 space-y-4">
+      <div class="space-y-4">
         <ProjectSearch
           v-model="searchQuery"
           :status="searchStatus"
         />
 
         <div class="flex flex-wrap items-center justify-between gap-4">
-          <ProjectFilter
-            v-model="activeCategory"
-            :categories="categories"
-          />
+          <div class="space-y-3">
+            <FilterPills
+              v-if="shouldRenderCategoryFilter(categories)"
+              v-model="activeCategory"
+              :options="categoryOptions"
+              :label="t('projects.filterLabel')"
+            />
+            <!-- Tingkat kedua: hanya bila bidang dipilih dan punya ≥ 2 sub-bidang terisi. -->
+            <FilterPills
+              v-if="shouldRenderCategoryFilter(subcategories)"
+              v-model="activeSub"
+              :options="subOptions"
+              :label="t('projects.subFilterLabel')"
+              size="sm"
+            />
+          </div>
 
           <label class="flex items-center gap-2 text-sm text-fg-muted">
             <span>{{ t('projects.sortLabel') }}</span>
@@ -127,7 +188,7 @@ useHead({ link: paginationLinks })
 
       <ul
         v-if="showSkeleton"
-        class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
+        class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
       >
         <li
           v-for="n in 6"
@@ -147,18 +208,18 @@ useHead({ link: paginationLinks })
       </ul>
 
       <template v-else>
-        <p
+        <EmptyState
           v-if="!paged.length && isSearching"
-          class="mt-10 text-fg-muted"
-        >
-          {{ t('projects.searchNoMatch', { query: searchTerm }) }}
-        </p>
-        <p
+          class="mt-10"
+          icon="search"
+          :title="t('projects.searchNoMatch', { query: searchTerm })"
+        />
+        <EmptyState
           v-else-if="!paged.length"
-          class="mt-10 text-fg-muted"
-        >
-          {{ t('projects.noMatch') }}
-        </p>
+          class="mt-10"
+          icon="folder-kanban"
+          :title="t('projects.noMatch')"
+        />
 
         <template v-else>
           <div class="mt-10">

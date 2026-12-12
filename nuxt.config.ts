@@ -29,20 +29,60 @@ function isPublishedFile(file: string): boolean {
   }
 }
 
-function publishedProjectRoutes(): string[] {
-  const idDir = join(process.cwd(), 'content', 'id', 'projects')
-  const enDir = join(process.cwd(), 'content', 'en', 'projects')
+/** Kunci menu yang bisa dimatikan (lihat NAV_ITEMS di shared/constants.ts). */
+const TOGGLEABLE_MENUS = ['about', 'experience', 'projects', 'achievements', 'contact', 'blog'] as const
+
+/**
+ * Status menu dari `content/settings/site.json` (`navigation`), dibaca saat build.
+ * Tidak diatur = aktif, kecuali blog. Dipakai middleware 404 dan filter prerender.
+ */
+function readNavigation(): Record<string, boolean> {
+  let fromData: Record<string, unknown> = {}
+  try {
+    fromData = JSON.parse(readFileSync(join(process.cwd(), 'content', 'settings', 'site.json'), 'utf8'))?.navigation ?? {}
+  }
+  catch {
+    // site.json rusak/tidak ada: validate.ts yang melaporkan.
+  }
+  return Object.fromEntries(
+    TOGGLEABLE_MENUS.map(key => [key, typeof fromData[key] === 'boolean' ? fromData[key] as boolean : key !== 'blog']),
+  )
+}
+
+const NAVIGATION = readNavigation()
+
+/**
+ * Route detail `/<locale>/<urlPath>/<slug>` untuk setiap entri `published: true`
+ * di `content/<locale>/<collection>/`. Versi EN hanya bila file EN-nya ada & published.
+ */
+function publishedRoutes(collection: string, urlPath = collection): string[] {
+  const idDir = join(process.cwd(), 'content', 'id', collection)
+  const enDir = join(process.cwd(), 'content', 'en', collection)
   if (!existsSync(idDir)) return []
 
   const routes: string[] = []
   for (const entry of readdirSync(idDir)) {
     if (!entry.endsWith('.md') || !isPublishedFile(join(idDir, entry))) continue
     const slug = entry.replace(/\.md$/, '')
-    routes.push(`/id/projects/${slug}`)
+    routes.push(`/id/${urlPath}/${slug}`)
     const enFile = join(enDir, entry)
-    if (existsSync(enFile) && isPublishedFile(enFile)) routes.push(`/en/projects/${slug}`)
+    if (existsSync(enFile) && isPublishedFile(enFile)) routes.push(`/en/${urlPath}/${slug}`)
   }
   return routes
+}
+
+/** Semua halaman detail yang diprerender (hanya untuk menu yang aktif). */
+function detailRoutes(): string[] {
+  return (['projects', 'blog'] as const)
+    .filter(key => NAVIGATION[key])
+    .flatMap(key => publishedRoutes(key))
+}
+
+/** Halaman (dan sub-halaman) menu yang dimatikan: tidak diprerender sama sekali. */
+function disabledPrefixes(): string[] {
+  return TOGGLEABLE_MENUS
+    .filter(key => !NAVIGATION[key])
+    .flatMap(key => [`/id/${key}`, `/en/${key}`])
 }
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
@@ -78,13 +118,17 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
 
   app: {
+    // Fade + geser halus antarhalaman; CSS di main.css, dimatikan saat reduced-motion.
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       // `lang` HTML dikelola @nuxtjs/i18n per route (useLocaleHead di app.vue).
+      // Skrip inline di <head> menyetel data-theme SEBELUM halaman dirender
+      // (anti-FOUC): pilihan manual di localStorage, kalau kosong ikut sistem.
       script: [
         {
           innerHTML:
-            'try{var m=document.cookie.match(/(?:^|;\\s*)theme=(dark|light)\\b/),'
-            + 't=m?m[1]:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";'
+            'try{var s=localStorage.getItem("theme"),'
+            + 't=s==="dark"||s==="light"?s:matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";'
             + 'document.documentElement.setAttribute("data-theme",t)}'
             + 'catch(e){document.documentElement.setAttribute("data-theme","light")}',
           tagPosition: 'head',
@@ -106,6 +150,8 @@ export default defineNuxtConfig({
     public: {
       siteUrl: SITE_URL,
       analyticsToken: '',
+      // Status menu saat build, untuk middleware `navigation.global.ts`.
+      navigation: NAVIGATION,
     },
   },
 
@@ -129,6 +175,7 @@ export default defineNuxtConfig({
       routes: [
         '/search-index/id.json',
         '/search-index/en.json',
+        '/global-data.json',
         '/robots.txt',
         '/sitemap.xml',
       ],
@@ -154,7 +201,12 @@ export default defineNuxtConfig({
       nitroConfig.prerender ||= {}
       nitroConfig.prerender.routes = [
         ...(nitroConfig.prerender.routes ?? []),
-        ...publishedProjectRoutes(),
+        ...detailRoutes(),
+      ]
+      // `nuxt generate` otomatis memprerender semua halaman statis; buang menu yang mati.
+      nitroConfig.prerender.ignore = [
+        ...(nitroConfig.prerender.ignore ?? []),
+        ...disabledPrefixes().map(prefix => new RegExp(`^${prefix}(?:/|$)`)),
       ]
     },
   },

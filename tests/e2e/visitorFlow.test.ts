@@ -1,6 +1,6 @@
 import type { Browser, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { baseURL, gotoHydrated, launchBrowser, openPage } from './browser'
+import { baseURL, gotoHydrated, launchBrowser, navigate, openPage } from './browser'
 
 describe('alur pengunjung', () => {
   let browser: Browser
@@ -20,16 +20,16 @@ describe('alur pengunjung', () => {
     expect(await page.title()).toMatch(/\S/)
     await h1().waitFor()
 
-    await page.locator('header').getByRole('link', { name: 'Proyek', exact: true }).click()
-    await page.waitForURL(/\/id\/projects$/)
+    const link = page.locator('aside').getByRole('link', { name: 'Proyek', exact: true })
+    expect(await navigate(page, () => link.click(), /\/id\/projects$/)).toBe('Semua Proyek')
   })
 
-  it('daftar menampilkan filter kategori (2 kategori fikstur aktif)', async () => {
-    const group = page.getByRole('group')
+  it('daftar menampilkan filter kategori (7 bidang fikstur aktif)', async () => {
+    const group = page.getByRole('group', { name: 'Saring per kategori', exact: true })
     await group.waitFor()
-    // "Semua" + Web + Mobile
-    expect(await group.getByRole('button').count()).toBe(3)
-    expect(await page.getByRole('article').count()).toBe(4)
+    // "Semua" + ketujuh bidang
+    expect(await group.getByRole('button').count()).toBe(8)
+    expect(await page.getByRole('article').count()).toBe(9)
   })
 
   it('pencarian menyaring daftar dan menyimpan kata kunci di URL', async () => {
@@ -40,23 +40,21 @@ describe('alur pengunjung', () => {
   })
 
   it('membuka halaman detail project', async () => {
-    await page.getByRole('article').getByRole('link', { name: /lihat proyek/i }).click()
-    await page.waitForURL(/\/id\/projects\/panel-cuaca$/)
-    await h1().waitFor()
-    expect(await h1().textContent()).toContain('Panel Cuaca Kota')
+    const link = page.getByRole('article').getByRole('link', { name: /lihat proyek/i })
+    expect(await navigate(page, () => link.click(), /\/id\/projects\/panel-cuaca$/)).toContain('Panel Cuaca Kota')
     expect(await page.locator('main img').first().isVisible()).toBe(true)
   })
 
   it('ganti bahasa mempertahankan halaman (slug sama, konten EN)', async () => {
-    await page.locator('header').getByRole('link', { name: 'EN', exact: true }).click()
+    await page.locator('aside').getByRole('link', { name: 'EN', exact: true }).click()
     await page.waitForURL(/\/en\/projects\/panel-cuaca$/)
-    await h1().waitFor()
-    expect(await h1().textContent()).toContain('City Weather Panel')
+    await expect.poll(() => page.locator('h1').allTextContents(), { timeout: 8000 })
+      .toEqual([expect.stringContaining('City Weather Panel')])
   })
 
   it('ganti tema membalik <html data-theme> dan bertahan setelah reload', async () => {
     const before = await page.locator('html').getAttribute('data-theme')
-    await page.locator('header').getByRole('button').first().click()
+    await page.locator('aside').getByRole('button', { name: /theme|tema/i }).click()
     await expect
       .poll(() => page.locator('html').getAttribute('data-theme'), { timeout: 8000 })
       .not.toBe(before)

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 const route = useRoute()
 const { locale } = useI18n()
 const localePath = useLocalePath()
@@ -7,17 +6,7 @@ const runtimeConfig = useRuntimeConfig()
 const site = useSiteConfig()
 const slug = computed(() => String(route.params.slug))
 
-const { data } = await useAsyncData(
-  () => `project:${slug.value}`,
-  async () => {
-    const [id, en] = await Promise.all([
-      queryCollection('projectsId').path(`/id/projects/${slug.value}`).first(),
-      queryCollection('projectsEn').path(`/en/projects/${slug.value}`).first(),
-    ])
-    return { id, en }
-  },
-  { watch: [slug] },
-)
+const { data } = await useProjectDetail(slug)
 
 const idProject = computed(() => (data.value?.id?.published ? data.value.id : null))
 const enProject = computed(() => (data.value?.en?.published ? data.value.en : null))
@@ -71,7 +60,7 @@ useJsonLd(() => {
       :project="displayProject"
       :fallback="isFallback"
     />
-    <div class="mx-auto max-w-3xl px-6 pb-20">
+    <div class="mx-auto mt-16 max-w-3xl">
       <RelatedProjects
         :category="displayProject.category"
         :current-slug="slug"

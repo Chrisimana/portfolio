@@ -1,73 +1,250 @@
 import { execFile } from 'node:child_process'
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readFile, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { createServer, type Server } from 'node:http'
-import { extname, join } from 'node:path'
+import { tmpdir } from 'node:os'
+import { basename, extname, join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import type { TestProject } from 'vitest/node'
 import { BASE_URL, E2E_PORT, SITE_URL } from './config'
 
+/*
+ * E2E membangun situs dari SALINAN SEMENTARA repo (di folder temp OS), bukan
+ * dari repo asli. Proyek di salinan diganti fikstur yang isinya pasti, lalu
+ * `nuxt generate` dijalankan di sana dan hasilnya disajikan di localhost.
+ * Folder content/, public/, dist/, dan .nuxt/ milikmu tidak pernah disentuh,
+ * meskipun test dihentikan di tengah jalan.
+ */
+
 const run = promisify(execFile)
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const PORT = E2E_PORT
 
-const paths = {
-  idProjects: join(root, 'content/id/projects'),
-  enProjects: join(root, 'content/en/projects'),
-  imagesProjects: join(root, 'public/images/projects'),
+/** Tidak ikut disalin: berat, hasil build, atau tidak dibutuhkan build. */
+const SKIP = new Set(['node_modules', '.nuxt', '.output', 'dist', '.git', '.data', '.cache', 'coverage', 'test-results'])
+
+/** Gambar tambahan fikstur (diagram, screenshot, dsb.) di /uploads/projects/<slug>/. */
+interface ExtraImage {
+  name: string
+  portrait?: boolean
 }
 
 interface Fixture {
   slug: string
-  category: 'WEB' | 'MOBILE'
+  category: 'web' | 'mobile' | 'data-analysis' | 'business-intelligence' | 'data-science' | 'ui-ux' | 'other'
+  subcategory: string
   status: 'COMPLETED' | 'IN_PROGRESS'
   featuredOrder?: number
-  publishedAt: string
+  /** Tanggal mulai; proyek COMPLETED memakai tanggal yang sama sebagai tanggal selesai. */
+  start: string
   tech: string[]
+  /** Jumlah gambar galeri (slider = sampul + galeri). */
+  gallery?: number
   id: { title: string, short: string }
   en: { title: string, short: string } | null
+  /** Baris YAML objek field khusus bidang (tanpa indentasi awal), per bahasa. */
+  details?: (loc: 'id' | 'en') => string[]
+  images?: ExtraImage[]
 }
+
+/** Teks fikstur dua bahasa. */
+const tx = (loc: 'id' | 'en', id: string, en: string) => JSON.stringify(loc === 'en' ? en : id)
 
 const FIXTURES: Fixture[] = [
   {
     slug: 'toko-hijau',
-    category: 'WEB',
+    category: 'web',
+    subcategory: 'fullstack',
     status: 'COMPLETED',
     featuredOrder: 1,
-    publishedAt: '2026-01-15',
+    start: '2026-01-15',
     tech: ['nuxt', 'typescript', 'tailwind'],
+    gallery: 3,
     id: { title: 'Toko Hijau', short: 'Etalase produk ramah lingkungan dengan checkout cepat.' },
     en: { title: 'Green Store', short: 'An eco-friendly product storefront with fast checkout.' },
+    images: [{ name: 'arsitektur.webp' }],
+    details: loc => [
+      'web:',
+      `  problem: ${tx(loc, 'Penjual kecil sulit membuka toko daring sendiri.', 'Small sellers struggle to run their own online store.')}`,
+      '  features:',
+      `    - ${tx(loc, 'Checkout satu halaman', 'One-page checkout')}`,
+      `    - ${tx(loc, 'Katalog dengan filter', 'Filterable catalog')}`,
+      `  architecture: ${tx(loc, 'Nuxt di depan, API REST di belakang.', 'Nuxt in front, a REST API behind it.')}`,
+      '  architectureDiagram:',
+      '    src: /uploads/projects/toko-hijau/arsitektur.webp',
+      `    alt: ${tx(loc, 'Diagram arsitektur Toko Hijau', 'Green Store architecture diagram')}`,
+      '  endpoints:',
+      '    - method: GET',
+      '      path: /api/products',
+      `      description: ${tx(loc, 'Daftar produk', 'List products')}`,
+      '    - method: POST',
+      '      path: /api/orders',
+      `      description: ${tx(loc, 'Buat pesanan', 'Create an order')}`,
+      '  database: PostgreSQL',
+      `  impact: ${tx(loc, 'Waktu checkout turun 40%.', 'Checkout time dropped by 40%.')}`,
+    ],
   },
   {
     slug: 'panel-cuaca',
-    category: 'WEB',
+    category: 'web',
+    subcategory: 'frontend',
     status: 'IN_PROGRESS',
     featuredOrder: 2,
-    publishedAt: '2025-06-01',
+    start: '2025-06-01',
     tech: ['vue', 'typescript'],
     id: { title: 'Panel Cuaca Kota', short: 'Dasbor prakiraan cuaca kota secara real-time.' },
     en: { title: 'City Weather Panel', short: 'A real-time city weather forecast dashboard.' },
   },
   {
     slug: 'arsip-foto',
-    category: 'WEB',
+    category: 'web',
+    subcategory: 'frontend',
     status: 'COMPLETED',
-    publishedAt: '2024-11-20',
+    start: '2024-11-20',
     tech: ['nuxt-content', 'typescript'],
     id: { title: 'Arsip Foto', short: 'Galeri foto statis dengan pencarian metadata di browser.' },
     en: null,
   },
   {
     slug: 'aplikasi-lapangan',
-    category: 'MOBILE',
+    category: 'mobile',
+    subcategory: 'android',
     status: 'COMPLETED',
-    publishedAt: '2025-02-10',
+    start: '2025-02-10',
     tech: ['typescript'],
     id: { title: 'Aplikasi Survei Lapangan', short: 'Pencatatan data survei lapangan yang bekerja luring.' },
     en: { title: 'Field Survey App', short: 'Offline-first field survey data capture.' },
+    images: [{ name: 'layar-1.webp', portrait: true }, { name: 'layar-2.webp', portrait: true }],
+    details: loc => [
+      'mobile:',
+      '  platforms: [android, ios]',
+      '  features:',
+      `    - ${tx(loc, 'Bekerja tanpa sinyal', 'Works offline')}`,
+      '  screenshots:',
+      '    - src: /uploads/projects/aplikasi-lapangan/layar-1.webp',
+      `      alt: ${tx(loc, 'Layar formulir survei', 'Survey form screen')}`,
+      '    - src: /uploads/projects/aplikasi-lapangan/layar-2.webp',
+      `      alt: ${tx(loc, 'Layar sinkronisasi', 'Sync screen')}`,
+    ],
+  },
+  {
+    slug: 'analisis-penjualan',
+    category: 'data-analysis',
+    subcategory: 'exploratory',
+    status: 'COMPLETED',
+    start: '2025-09-01',
+    tech: ['typescript'],
+    id: { title: 'Analisis Penjualan Ritel', short: 'Menggali pola penjualan musiman dari data transaksi.' },
+    en: { title: 'Retail Sales Analysis', short: 'Finding seasonal sales patterns in transaction data.' },
+    details: loc => [
+      'dataAnalysis:',
+      '  questions:',
+      `    - ${tx(loc, 'Bulan apa penjualan tertinggi?', 'Which month sells the most?')}`,
+      '  dataset:',
+      `    name: ${tx(loc, 'Transaksi toko 2024', 'Store transactions 2024')}`,
+      '    source: Kaggle',
+      '    url: https://www.kaggle.com/datasets',
+      `    size: ${tx(loc, '12.000 baris', '12,000 rows')}`,
+      '  insights:',
+      `    - title: ${tx(loc, 'Puncak di bulan Desember', 'December peak')}`,
+      `      detail: ${tx(loc, 'Penjualan Desember dua kali rata-rata.', 'December sales are twice the average.')}`,
+      '  recommendations:',
+      `    - ${tx(loc, 'Tambah stok sejak November.', 'Stock up from November.')}`,
+    ],
+  },
+  {
+    slug: 'dasbor-penjualan',
+    category: 'business-intelligence',
+    subcategory: 'dashboard',
+    status: 'COMPLETED',
+    start: '2025-08-01',
+    tech: ['typescript'],
+    id: { title: 'Dasbor Kinerja Penjualan', short: 'Dasbor KPI penjualan untuk manajer cabang.' },
+    en: { title: 'Sales Performance Dashboard', short: 'A sales KPI dashboard for branch managers.' },
+    details: loc => [
+      'businessIntelligence:',
+      '  embedUrl: https://lookerstudio.google.com/embed/reporting/e2e-fixture',
+      '  stakeholders:',
+      `    - ${tx(loc, 'Manajer cabang', 'Branch manager')}`,
+      '  kpis:',
+      `    - name: ${tx(loc, 'Pendapatan bulanan', 'Monthly revenue')}`,
+      `      description: ${tx(loc, 'Total penjualan per bulan', 'Total sales per month')}`,
+      '  insights:',
+      `    - title: ${tx(loc, 'Cabang timur tertinggal', 'East branch lags behind')}`,
+      `      detail: ${tx(loc, 'Pendapatannya 20% di bawah target.', 'Revenue is 20% below target.')}`,
+    ],
+  },
+  {
+    slug: 'prediksi-churn',
+    category: 'data-science',
+    subcategory: 'machine-learning',
+    status: 'COMPLETED',
+    start: '2025-07-01',
+    tech: ['typescript'],
+    images: [{ name: 'confusion-matrix.webp' }],
+    id: { title: 'Prediksi Churn Pelanggan', short: 'Model klasifikasi untuk memprediksi pelanggan yang berhenti.' },
+    en: { title: 'Customer Churn Prediction', short: 'A classification model that predicts which customers leave.' },
+    details: loc => [
+      'dataScience:',
+      `  problemStatement: ${tx(loc, 'Memprediksi pelanggan yang akan berhenti berlangganan.', 'Predict which customers will cancel.')}`,
+      '  taskType: classification',
+      '  dataset:',
+      '    name: Telco Churn',
+      '  models:',
+      '    - name: Logistic Regression',
+      '    - name: Random Forest',
+      `      notes: ${tx(loc, 'Paling stabil', 'Most stable')}`,
+      '  selectedModel: Random Forest',
+      '  metrics:',
+      '    - name: F1-score',
+      `      value: ${tx(loc, '0,87', '0.87')}`,
+      '    - name: ROC AUC',
+      `      value: ${tx(loc, '0,91', '0.91')}`,
+      '  resultImages:',
+      '    - src: /uploads/projects/prediksi-churn/confusion-matrix.webp',
+      `      alt: ${tx(loc, 'Confusion matrix model terpilih', 'Confusion matrix of the selected model')}`,
+    ],
+  },
+  {
+    slug: 'desain-klinik',
+    category: 'ui-ux',
+    subcategory: 'ui-design',
+    status: 'COMPLETED',
+    start: '2025-05-01',
+    tech: ['typescript'],
+    images: [{ name: 'wireframe.webp' }, { name: 'final.webp' }],
+    id: { title: 'Desain Aplikasi Klinik', short: 'Desain alur reservasi klinik yang ringkas.' },
+    en: { title: 'Clinic App Design', short: 'A streamlined clinic booking flow design.' },
+    details: loc => [
+      'uiUx:',
+      `  problem: ${tx(loc, 'Pasien bingung memesan jadwal dokter.', 'Patients get lost booking a doctor.')}`,
+      '  researchMethods:',
+      `    - ${tx(loc, 'Wawancara 5 pasien', 'Interviews with 5 patients')}`,
+      '  stages:',
+      '    - stage: wireframe',
+      '      images:',
+      '        - src: /uploads/projects/desain-klinik/wireframe.webp',
+      `          alt: ${tx(loc, 'Wireframe halaman reservasi', 'Booking page wireframe')}`,
+      '    - stage: final',
+      '      images:',
+      '        - src: /uploads/projects/desain-klinik/final.webp',
+      `          alt: ${tx(loc, 'Desain akhir halaman reservasi', 'Final booking page design')}`,
+      '  usability:',
+      '    - name: SUS',
+      '      value: 82/100',
+    ],
+  },
+  {
+    slug: 'sensor-kebun',
+    category: 'other',
+    subcategory: 'IoT',
+    status: 'COMPLETED',
+    start: '2024-10-01',
+    tech: ['typescript'],
+    id: { title: 'Sensor Kebun', short: 'Pemantau kelembapan tanah berbasis mikrokontroler.' },
+    en: { title: 'Garden Sensor', short: 'A microcontroller soil moisture monitor.' },
   },
 ]
 
@@ -78,18 +255,34 @@ function frontmatter(f: Fixture, loc: 'id' | 'en'): string {
     `title: "${t.title}"`,
     `shortDescription: "${t.short}"`,
     `category: ${f.category}`,
+    `subcategory: ${f.subcategory}`,
+    'projectType: personal',
     `status: ${f.status}`,
   ]
   if (f.featuredOrder !== undefined) {
     lines.push('featured: true', `featuredOrder: ${f.featuredOrder}`)
   }
   lines.push(
-    `publishedAt: ${f.publishedAt}`,
+    `start: ${f.start}`,
+    ...(f.status === 'COMPLETED' ? [`end: ${f.start}`] : []),
     'published: true',
     'cover:',
-    `  src: /images/projects/${f.slug}/cover.webp`,
+    `  src: /uploads/projects/${f.slug}/cover.webp`,
     `  alt: "Tangkapan layar ${t.title}"`,
     `technologies: [${f.tech.join(', ')}]`,
+  )
+  if (f.gallery) {
+    lines.push('gallery:')
+    for (let i = 1; i <= f.gallery; i++) {
+      lines.push(`  - src: /uploads/projects/${f.slug}/galeri-${i}.webp`, `    alt: "Galeri ${t.title} ${i}"`)
+    }
+  }
+  // Field khusus bidang: lengkap bila fikstur menyediakannya, selain itu minimal yang wajib.
+  if (f.details) lines.push(...f.details(loc))
+  else if (f.category === 'web') {
+    lines.push('web:', `  problem: "Masalah ${t.title}"`, '  features:', '    - "Fitur utama"')
+  }
+  lines.push(
     '---',
     '',
     '## Overview',
@@ -104,55 +297,67 @@ function frontmatter(f: Fixture, loc: 'id' | 'en'): string {
   return lines.join('\n')
 }
 
-async function makeCover(dir: string): Promise<void> {
+async function makeImage(dir: string, name: string, hue: number, portrait = false): Promise<void> {
   await mkdir(dir, { recursive: true })
   // sharp tersedia lewat @nuxt/image (ipx).
   const sharp = (await import('sharp')).default
-  const w = 1200
-  const h = 675
+  const w = portrait ? 540 : 1200
+  const h = portrait ? 1170 : 675
   const buf = Buffer.alloc(w * h * 3)
   for (let i = 0; i < buf.length; i += 3) {
     buf[i] = (i / h) % 255
-    buf[i + 1] = 120
+    buf[i + 1] = hue
     buf[i + 2] = 170
   }
   await sharp(buf, { raw: { width: w, height: h, channels: 3 } })
     .webp({ quality: 70 })
-    .toFile(join(dir, 'cover.webp'))
+    .toFile(join(dir, name))
 }
 
 let server: Server | undefined
-let stashed = false
+let workdir: string | undefined
 
-async function stashOriginal(): Promise<void> {
-  for (const p of [paths.idProjects, paths.enProjects]) {
-    if (existsSync(p)) await rename(p, `${p}.e2ebak`)
+/** Salin repo ke folder temp; node_modules ditautkan (junction), tidak disalin. */
+async function makeWorkdir(): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), 'portfolio-e2e-'))
+  await cp(root, dir, {
+    recursive: true,
+    filter: src => src === root || !SKIP.has(basename(src)),
+  })
+  await symlink(join(root, 'node_modules'), join(dir, 'node_modules'), 'junction')
+  return dir
+}
+
+async function removeWorkdir(): Promise<void> {
+  if (!workdir) return
+  if (process.env.E2E_KEEP_WORKDIR === '1') {
+    console.log(`[e2e] salinan sementara disimpan di ${workdir} (hapus manual bila sudah selesai)`)
+    return
+  }
+  // Lepas tautan node_modules dulu supaya penghapusan tidak menyentuh aslinya.
+  await unlink(join(workdir, 'node_modules')).catch(() => {})
+  await rm(workdir, { recursive: true, force: true, maxRetries: 3, retryDelay: 200 })
+  workdir = undefined
+}
+
+async function writeFixtures(dir: string): Promise<void> {
+  const idProjects = join(dir, 'content/id/projects')
+  const enProjects = join(dir, 'content/en/projects')
+  const images = join(dir, 'public/uploads/projects')
+  for (const p of [idProjects, enProjects, images]) {
+    await rm(p, { recursive: true, force: true })
     await mkdir(p, { recursive: true })
   }
-  if (existsSync(paths.imagesProjects)) {
-    await rename(paths.imagesProjects, `${paths.imagesProjects}.e2ebak`)
-  }
-  stashed = true
-}
-
-async function restoreOriginal(): Promise<void> {
-  if (!stashed) return
-  for (const p of [paths.idProjects, paths.enProjects]) {
-    await rm(p, { recursive: true, force: true })
-    if (existsSync(`${p}.e2ebak`)) await rename(`${p}.e2ebak`, p)
-  }
-  await rm(paths.imagesProjects, { recursive: true, force: true })
-  if (existsSync(`${paths.imagesProjects}.e2ebak`)) {
-    await rename(`${paths.imagesProjects}.e2ebak`, paths.imagesProjects)
-  }
-}
-
-async function writeFixtures(): Promise<void> {
-  await mkdir(paths.imagesProjects, { recursive: true })
   for (const f of FIXTURES) {
-    await writeFile(join(paths.idProjects, `${f.slug}.md`), frontmatter(f, 'id'))
-    if (f.en) await writeFile(join(paths.enProjects, `${f.slug}.md`), frontmatter(f, 'en'))
-    await makeCover(join(paths.imagesProjects, f.slug))
+    await writeFile(join(idProjects, `${f.slug}.md`), frontmatter(f, 'id'))
+    if (f.en) await writeFile(join(enProjects, `${f.slug}.md`), frontmatter(f, 'en'))
+    await makeImage(join(images, f.slug), 'cover.webp', 120)
+    for (let i = 1; i <= (f.gallery ?? 0); i++) {
+      await makeImage(join(images, f.slug), `galeri-${i}.webp`, 40 * i)
+    }
+    for (const [i, image] of (f.images ?? []).entries()) {
+      await makeImage(join(images, f.slug), image.name, 30 + 50 * i, image.portrait)
+    }
   }
 }
 
@@ -179,8 +384,7 @@ async function resolveFile(dir: string, urlPath: string): Promise<{ file: string
   }
   catch {
     if (existsSync(`${file}.html`)) return { file: `${file}.html`, status: 200 }
-    // SPA fallback Nuxt untuk rute yang tak diprerender.
-    if (!extname(file)) return { file: join(dir, '200.html'), status: 200 }
+    // Seperti Cloudflare Pages: ada 404.html → rute tak dikenal dijawab 404.
     return { file: join(dir, '404.html'), status: 404 }
   }
 }
@@ -205,31 +409,30 @@ function startServer(dir: string): Promise<void> {
 }
 
 export default async function setup({ provide }: TestProject): Promise<() => Promise<void>> {
-  await stashOriginal()
   try {
-    await writeFixtures()
-    await rm(join(root, 'dist'), { recursive: true, force: true })
+    workdir = await makeWorkdir()
+    await writeFixtures(workdir)
     await run(
       process.execPath,
       ['--run', 'generate'],
       {
-        cwd: root,
+        cwd: workdir,
         env: { ...process.env, NUXT_PUBLIC_SITE_URL: SITE_URL },
         maxBuffer: 1024 * 1024 * 64,
       },
     )
 
-    await startServer(join(root, 'dist'))
+    await startServer(join(workdir, 'dist'))
     provide('baseURL', BASE_URL)
   }
   catch (err) {
-    await restoreOriginal()
+    await removeWorkdir()
     throw err
   }
 
   return async () => {
     await new Promise<void>(resolve => (server ? server.close(() => resolve()) : resolve()))
-    await restoreOriginal()
+    await removeWorkdir()
   }
 }
 

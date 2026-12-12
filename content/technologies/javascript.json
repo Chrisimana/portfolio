@@ -1,0 +1,10 @@
+{
+  "slug": "javascript",
+  "name": "JavaScript",
+  "category": "Frontend",
+  "logo": "/images/tech/javascript.svg",
+  "url": "https://developer.mozilla.org/docs/Web/JavaScript",
+  "main": false,
+  "order": 30,
+  "visible": true
+}

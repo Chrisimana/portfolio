@@ -11,7 +11,7 @@ const label = computed(() =>
 <template>
   <button
     type="button"
-    class="inline-flex size-10 items-center justify-center border border-border bg-surface text-fg-muted rounded-[var(--radius-md)] transition-colors duration-150 hover:bg-surface-2 hover:text-fg"
+    class="inline-flex size-9 items-center justify-center border border-border bg-surface text-fg-muted rounded-full transition-colors duration-150 hover:bg-surface-2 hover:text-fg"
     :aria-label="label"
     :title="label"
     @click="toggle"
@@ -19,10 +19,10 @@ const label = computed(() =>
     <ClientOnly>
       <Icon
         :name="resolved === 'dark' ? 'sun' : 'moon'"
-        :size="18"
+        :size="16"
       />
       <template #fallback>
-        <span class="size-[18px]" />
+        <span class="size-4" />
       </template>
     </ClientOnly>
   </button>

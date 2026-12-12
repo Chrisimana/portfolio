@@ -12,28 +12,25 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "nuxt typecheck",
-
-    "validate": "node scripts/validate.ts && node scripts/images-check.ts",
+    "validate": "node scripts/validate.ts && node scripts/images-check.ts && node scripts/check-hardcoded.ts && node scripts/check-cms-config.ts",
+    "check:hardcoded": "node scripts/check-hardcoded.ts",
+    "check:cms": "node scripts/check-cms-config.ts",
     "images:check": "node scripts/images-check.ts",
     "tech:icons": "node scripts/generate-tech-icons.ts",
-
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run --project unit --project nuxt",
-    "pretest:e2e": "node scripts/clean-content-cache.ts",
     "test:e2e": "vitest run --project e2e",
-    "posttest:e2e": "node scripts/clean-content-cache.ts",
     "test:watch": "vitest --project unit --project nuxt",
-
     "prebuild": "npm run validate",
     "pregenerate": "npm run validate",
     "postgenerate": "node scripts/strip-content-dumps.ts && node scripts/apply-preview-headers.ts"
   },
   "dependencies": {
     "@nuxt/content": "^3.16.0",
+    "embla-carousel-vue": "^8.6.0",
     "lucide-vue-next": "^1.0.0",
     "vue": "^3.5.42",
     "vue-router": "^5.3.1",
@@ -59,6 +56,7 @@
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.3",
     "vitest": "^4.1.11",
-    "vue-tsc": "^3.3.11"
+    "vue-tsc": "^3.3.11",
+    "yaml": "^2.9.0"
   }
 }

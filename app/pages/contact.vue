@@ -25,7 +25,7 @@ usePageSeo({
 
     <div
       v-else
-      class="space-y-12"
+      class="space-y-section"
     >
       <section
         v-if="site?.email"
@@ -42,11 +42,11 @@ usePageSeo({
           <div class="min-w-0">
             <h2
               id="email-title"
-              class="text-lg font-semibold text-fg"
+              class="type-h3"
             >
               {{ t('contactPage.emailTitle') }}
             </h2>
-            <p class="text-sm text-fg-muted">
+            <p class="type-small text-fg-muted">
               {{ t('contactPage.emailHint') }}
             </p>
             <p class="mt-1 font-medium break-all text-fg">
@@ -72,11 +72,11 @@ usePageSeo({
       >
         <h2
           id="socials-title"
-          class="text-h3 font-semibold text-fg"
+          class="type-h2"
         >
           {{ t('contactPage.socialsTitle') }}
         </h2>
-        <ul class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul class="mt-heading grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <li
             v-for="social in socials"
             :key="social.key"
@@ -98,7 +98,7 @@ usePageSeo({
               </span>
               <span class="min-w-0 flex-1">
                 <span class="block font-semibold text-fg">{{ social.label }}</span>
-                <span class="block truncate text-sm text-fg-muted">{{ social.display }}</span>
+                <span class="block truncate type-small text-fg-muted">{{ social.display }}</span>
               </span>
               <Icon
                 name="external-link"

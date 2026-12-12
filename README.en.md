@@ -99,13 +99,13 @@ All content lives in `content/`, images in `public/uploads/`:
 ```
 content/
   settings/site.json          name, photo, email, CV, social links, menu, SEO
-  {id,en}/settings/profile.md roles, headline, short bio, full bio (markdown body)
+  {id,en}/settings/profile.md roles, focus areas, headline, short bio, full bio (markdown body)
   technologies/*.json         technologies (referenced by projects & experience via slug)
   {id,en}/projects/*.md       projects
   {id,en}/experience/*.md     work & organization experience
   {id,en}/education/*.md      education
   {id,en}/achievements/*.md   achievements
-  {id,en}/blog/*.md           blog
+  {id,en}/blog/*.md           blog (on-site posts, or links to Medium/other platforms)
 ```
 
 The easiest way is the **admin panel** at `/admin/` (Sveltia CMS): fill in a form, press Save, and Cloudflare Pages rebuilds automatically. Images are compressed to WebP automatically. A step-by-step setup guide (in Indonesian) is in **[docs/ADMIN-SETUP.md](docs/ADMIN-SETUP.md)**.

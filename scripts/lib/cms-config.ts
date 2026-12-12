@@ -383,6 +383,13 @@ export function checkCmsConfig(config: CmsConfig, expected: string[] = Object.ke
       else {
         checkFields({ errors, translated }, key, entry.fields ?? [], shapeOf(schema), translated, SCHEMA_ONLY[key] ?? [])
       }
+      if (key === 'blog') {
+        // Artikel eksternal (Medium dll.) boleh tanpa isi; validate.ts mewajibkan isi untuk artikel biasa.
+        const body = entry.fields?.find(f => f.name === 'body')
+        if (body && body.required !== false) {
+          errors.push('blog.body: isi harus `required: false` agar artikel eksternal bisa disimpan tanpa isi')
+        }
+      }
     }
   }
 

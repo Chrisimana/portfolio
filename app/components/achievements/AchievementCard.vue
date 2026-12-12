@@ -46,10 +46,10 @@ const issued = computed(() => t('achievementsPage.issuedOn', { date: formatMonth
           {{ t(`enums.achievementCategory.${item.category}`) }}
         </Badge>
       </div>
-      <h2 class="mt-3 text-base leading-snug font-semibold text-fg">
+      <h2 class="mt-3 type-h3">
         {{ item.title }}
       </h2>
-      <p class="mt-1 text-sm text-fg">
+      <p class="mt-1 type-small text-fg">
         {{ item.issuer }}
       </p>
       <p

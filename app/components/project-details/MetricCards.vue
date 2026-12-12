@@ -15,7 +15,7 @@ const { items } = defineProps<{
       <dt class="text-sm font-medium text-fg-muted">
         {{ item.name }}
       </dt>
-      <dd class="mt-1 text-3xl font-semibold break-words text-accent tabular-nums">
+      <dd class="mt-1 text-h1 font-semibold break-words text-accent tabular-nums">
         {{ item.value }}
       </dd>
       <dd

@@ -118,14 +118,14 @@ usePageSeo({
 
       <EmptyState
         v-if="!visible.length"
-        class="mt-8"
+        class="mt-block"
         icon="search"
         :title="t('common.noMatch')"
         :description="t('common.noMatchHint')"
       />
       <ul
         v-else
-        class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
+        class="mt-block grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
       >
         <li
           v-for="(entry, i) in visible"

@@ -7,23 +7,23 @@ export type Locale = (typeof LOCALES)[number]
 
 export const NAV_LABEL = { id: 'Navigasi utama', en: 'Main navigation' } as const
 
-/** Menu sidebar yang aktif secara default (Blog mati). */
+/** Menu sidebar yang aktif di build e2e (globalSetup: Blog aktif, Pencapaian mati). */
 export const NAV = {
   id: [
     { label: 'Beranda', path: '' },
     { label: 'Tentang', path: '/about' },
     { label: 'Pengalaman', path: '/experience' },
     { label: 'Proyek', path: '/projects' },
-    { label: 'Pencapaian', path: '/achievements' },
     { label: 'Kontak', path: '/contact' },
+    { label: 'Blog', path: '/blog' },
   ],
   en: [
     { label: 'Home', path: '' },
     { label: 'About', path: '/about' },
     { label: 'Experience', path: '/experience' },
     { label: 'Projects', path: '/projects' },
-    { label: 'Achievements', path: '/achievements' },
     { label: 'Contact', path: '/contact' },
+    { label: 'Blog', path: '/blog' },
   ],
 } as const
 
@@ -41,6 +41,7 @@ export const PAGES = [
   { name: 'detail-proyek-data-science', path: '/projects/prediksi-churn' },
   { name: 'detail-proyek-ui-ux', path: '/projects/desain-klinik' },
   { name: 'detail-proyek-lainnya', path: '/projects/sensor-kebun' },
-  { name: 'pencapaian', path: '/achievements' },
   { name: 'kontak', path: '/contact' },
+  { name: 'blog', path: '/blog' },
+  { name: 'detail-blog', path: '/blog/catatan-nuxt' },
 ] as const

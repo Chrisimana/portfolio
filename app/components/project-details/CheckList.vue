@@ -11,7 +11,7 @@ const { items, numbered = false } = defineProps<{ items: readonly string[], numb
     <li
       v-for="(item, i) in items"
       :key="i"
-      class="flex items-start gap-3 text-fg-muted"
+      class="flex items-start gap-3 type-body"
     >
       <span
         v-if="numbered"
@@ -24,7 +24,7 @@ const { items, numbered = false } = defineProps<{ items: readonly string[], numb
         :size="18"
         class="mt-0.5 shrink-0 text-accent"
       />
-      <span class="leading-relaxed">{{ item }}</span>
+      <span>{{ item }}</span>
     </li>
   </component>
 </template>

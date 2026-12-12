@@ -40,7 +40,7 @@ const links = computed<LinkButton[]>(() => [
 </script>
 
 <template>
-  <article class="mx-auto max-w-3xl">
+  <article>
     <NuxtLink
       :to="localePath('/projects')"
       class="inline-flex items-center gap-1.5 text-sm font-medium text-fg-muted hover:text-fg"
@@ -85,14 +85,14 @@ const links = computed<LinkButton[]>(() => [
       </Badge>
     </div>
 
-    <h1 class="mt-4 text-h1 font-semibold text-fg">
+    <h1 class="mt-4 type-h1">
       {{ project.title }}
     </h1>
-    <p class="mt-3 text-lg text-fg-muted">
+    <p class="mt-3 type-body">
       {{ project.shortDescription }}
     </p>
 
-    <dl class="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+    <dl class="mt-heading flex flex-wrap gap-x-6 gap-y-2 type-small">
       <div
         v-if="project.role"
         class="flex items-center gap-1.5"
@@ -166,7 +166,7 @@ const links = computed<LinkButton[]>(() => [
     </div>
 
     <GallerySlider
-      class="mt-8"
+      class="mt-block"
       :images="slides"
       :label="t('project.galleryLabel', { title: project.title })"
       priority-first
@@ -174,23 +174,23 @@ const links = computed<LinkButton[]>(() => [
 
     <ProjectDetailSections :project="project" />
 
-    <div class="content-body mt-10">
+    <div class="content-body mt-section">
       <ContentRenderer :value="project" />
     </div>
 
     <section
       v-if="project.technologies.length"
-      class="mt-12"
+      class="mt-section"
       aria-labelledby="tech-title"
     >
       <h2
         id="tech-title"
-        class="text-h3 font-semibold text-fg"
+        class="type-h2"
       >
         {{ t('project.technologies') }}
       </h2>
       <TechChips
-        class="mt-4"
+        class="mt-heading"
         :slugs="project.technologies"
         size="md"
       />

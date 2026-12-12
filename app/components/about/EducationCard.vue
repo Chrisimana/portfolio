@@ -33,7 +33,7 @@ const hasBody = computed(() => Boolean(item.body?.value?.length))
     </span>
 
     <div class="min-w-0 flex-1">
-      <h3 class="text-lg leading-snug font-semibold text-fg">
+      <h3 class="type-h3">
         {{ item.institution }}
       </h3>
       <p
@@ -42,7 +42,7 @@ const hasBody = computed(() => Boolean(item.body?.value?.length))
       >
         {{ subtitle }}
       </p>
-      <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-fg-muted">
+      <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1 type-small text-fg-muted">
         <li>{{ period }}</li>
         <li v-if="item.location">
           {{ item.location }}
@@ -53,7 +53,7 @@ const hasBody = computed(() => Boolean(item.body?.value?.length))
       </ul>
       <div
         v-if="hasBody"
-        class="content-body mt-3 text-sm"
+        class="content-body mt-3"
       >
         <ContentRenderer :value="item" />
       </div>

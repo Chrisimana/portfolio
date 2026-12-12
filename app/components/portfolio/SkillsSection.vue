@@ -25,17 +25,17 @@ const visible = computed(() =>
   <section aria-labelledby="skills-title">
     <h2
       id="skills-title"
-      class="text-h3 font-semibold text-fg"
+      class="type-h2"
     >
       {{ t('home.skillsTitle') }}
     </h2>
-    <p class="mt-1 text-fg-muted">
+    <p class="mt-1 type-body">
       {{ t('home.skillsSubtitle') }}
     </p>
 
     <EmptyState
       v-if="!technologies.length"
-      class="mt-6"
+      class="mt-heading"
       :title="t('home.skillsEmpty')"
     />
 
@@ -43,12 +43,12 @@ const visible = computed(() =>
       <FilterPills
         v-if="groups.length > 1"
         v-model="active"
-        class="mt-6"
+        class="mt-heading"
         :options="options"
         :label="t('home.skillsFilterLabel')"
       />
 
-      <ul class="mt-6 flex flex-wrap gap-2.5">
+      <ul class="mt-heading flex flex-wrap gap-2.5">
         <li
           v-for="tech in visible"
           :key="tech.slug"
@@ -67,7 +67,7 @@ const visible = computed(() =>
           <span
             v-else
             aria-hidden="true"
-            class="inline-flex size-5 shrink-0 items-center justify-center bg-surface-2 text-[10px] font-semibold text-fg-muted rounded-full"
+            class="inline-flex size-5 shrink-0 items-center justify-center bg-surface-2 text-micro font-semibold text-fg-muted rounded-full"
           >{{ tech.name.charAt(0).toUpperCase() }}</span>
           {{ tech.name }}
         </li>

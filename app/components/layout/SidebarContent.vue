@@ -32,7 +32,7 @@ const { text: typedRole, animating } = useTypewriter(roles)
         />
       </NuxtLink>
 
-      <p class="mt-4 text-lg leading-snug font-semibold text-fg">
+      <p class="mt-4 type-h3">
         {{ site?.name }}
       </p>
 

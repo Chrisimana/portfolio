@@ -13,12 +13,12 @@ const related = useRelatedProjects(() => category, () => currentSlug)
 <template>
   <section
     v-if="related.length"
-    class="border-t border-border pt-14"
+    class="border-t border-border pt-section"
   >
-    <h2 class="text-h3 font-semibold text-fg">
+    <h2 class="type-h2">
       {{ t('project.related') }}
     </h2>
-    <div class="mt-6">
+    <div class="mt-heading">
       <ProjectGrid
         :entries="related"
         :columns="2"

@@ -18,7 +18,7 @@ const { t } = useI18n()
       <main
         id="main"
         tabindex="-1"
-        class="mx-auto w-full max-w-[var(--content-max)] flex-1 px-5 py-10 focus:outline-none sm:px-8 md:py-14 lg:px-12 lg:py-16"
+        class="page-container flex-1 pt-(--page-top) pb-(--page-bottom) focus:outline-none"
       >
         <slot />
       </main>

@@ -43,7 +43,7 @@ const rest = computed(() => (max && slugs.length > max ? slugs.length - max : 0)
       <span
         v-else
         aria-hidden="true"
-        class="inline-flex shrink-0 items-center justify-center bg-surface text-[9px] font-semibold rounded-full"
+        class="inline-flex shrink-0 items-center justify-center bg-surface text-micro font-semibold rounded-full"
         :class="size === 'md' ? 'size-[18px]' : 'size-3.5'"
       >{{ item.name.charAt(0).toUpperCase() }}</span>
       {{ item.name }}

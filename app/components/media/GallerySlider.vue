@@ -103,7 +103,7 @@ const arrowClass
                 :alt="image.alt"
                 :width="1200"
                 :height="675"
-                sizes="xs:100vw lg:768px"
+                sizes="xs:100vw lg:864px"
                 :loading="priorityFirst && i === 0 ? 'eager' : 'lazy'"
                 :fetchpriority="priorityFirst && i === 0 ? 'high' : undefined"
                 :preload="priorityFirst && i === 0"

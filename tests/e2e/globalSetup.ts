@@ -7,8 +7,9 @@ import { basename, extname, join } from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
+import matter from 'gray-matter'
 import type { TestProject } from 'vitest/node'
-import { BASE_URL, E2E_PORT, SITE_URL } from './config'
+import { BASE_URL, E2E_PORT, FIXTURE_BLOG, FIXTURE_FOCUS_AREAS, SITE_URL } from './config'
 
 /*
  * E2E membangun situs dari SALINAN SEMENTARA repo (di folder temp OS), bukan
@@ -340,7 +341,47 @@ async function removeWorkdir(): Promise<void> {
   workdir = undefined
 }
 
+/**
+ * Pengaturan yang diuji e2e dipatok di salinan, supaya hasil test tidak berubah saat
+ * pemilik mengubahnya lewat admin: Blog aktif (dengan artikel fikstur), Pencapaian mati
+ * (uji menu dimatikan), dan Bidang profil tetap.
+ */
+async function pinSettings(dir: string): Promise<void> {
+  const sitePath = join(dir, 'content/settings/site.json')
+  const site = JSON.parse(await readFile(sitePath, 'utf8'))
+  site.navigation = { ...site.navigation, blog: true, achievements: false }
+  await writeFile(sitePath, JSON.stringify(site, null, 2))
+  for (const locale of ['id', 'en'] as const) {
+    const profilePath = join(dir, `content/${locale}/settings/profile.md`)
+    const profile = matter(await readFile(profilePath, 'utf8'))
+    profile.data.focusAreas = [...FIXTURE_FOCUS_AREAS[locale]]
+    await writeFile(profilePath, matter.stringify(profile.content, profile.data))
+  }
+}
+
+/** Artikel blog fikstur: satu ditulis di situs, satu eksternal (Medium) tanpa isi. */
+async function writeBlogFixtures(dir: string): Promise<void> {
+  for (const locale of ['id', 'en'] as const) {
+    const blogDir = join(dir, `content/${locale}/blog`)
+    await rm(blogDir, { recursive: true, force: true })
+    await mkdir(blogDir, { recursive: true })
+    for (const post of FIXTURE_BLOG) {
+      const data = {
+        title: post.title[locale],
+        date: post.date,
+        summary: post.summary[locale],
+        tags: ['nuxt'],
+        published: true,
+        ...(post.externalUrl ? { externalUrl: post.externalUrl, platform: 'medium' } : {}),
+      }
+      await writeFile(join(blogDir, `${post.slug}.md`), matter.stringify(post.externalUrl ? '' : `\n${post.summary[locale]}\n`, data))
+    }
+  }
+}
+
 async function writeFixtures(dir: string): Promise<void> {
+  await pinSettings(dir)
+  await writeBlogFixtures(dir)
   const idProjects = join(dir, 'content/id/projects')
   const enProjects = join(dir, 'content/en/projects')
   const images = join(dir, 'public/uploads/projects')

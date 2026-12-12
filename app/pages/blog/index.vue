@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const { t } = useI18n()
 const site = useSiteConfig()
-const { entries } = useLocalizedCollection('blog', ['title', 'date', 'cover', 'summary', 'tags'])
+const { entries } = useLocalizedCollection('blog', ['title', 'date', 'cover', 'summary', 'tags', 'externalUrl', 'platform'])
 const query = ref('')
 
 const posts = computed(() =>
@@ -40,14 +40,14 @@ usePageSeo({
       />
       <EmptyState
         v-if="!posts.length"
-        class="mt-8"
+        class="mt-block"
         icon="search"
         :title="t('common.noMatch')"
         :description="t('common.noMatchHint')"
       />
       <ul
         v-else
-        class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2"
+        class="mt-block grid grid-cols-1 gap-6 sm:grid-cols-2"
       >
         <li
           v-for="entry in posts"

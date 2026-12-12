@@ -14,21 +14,21 @@ useHead({ title: () => (isNotFound.value ? t('notFound.title') : String(error.st
 
 <template>
   <NuxtLayout>
-    <div class="mx-auto flex max-w-xl flex-col items-center py-16 text-center md:py-24">
-      <p class="text-h1 font-semibold text-fg-subtle">
+    <div>
+      <p class="type-small font-semibold tracking-wide text-accent">
         {{ error.statusCode }}
       </p>
-      <h1 class="mt-4 text-h3 font-semibold text-fg">
+      <h1 class="mt-2 type-h1">
         {{ isNotFound ? t('notFound.title') : error.statusMessage }}
       </h1>
       <p
         v-if="isNotFound"
-        class="mt-3 text-fg-muted"
+        class="mt-3 type-body"
       >
         {{ t('notFound.description') }}
       </p>
 
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <div class="mt-block flex flex-wrap gap-3">
         <Button
           variant="primary"
           :to="localePath('/')"

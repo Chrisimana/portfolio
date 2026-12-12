@@ -60,7 +60,7 @@ const statusVariant = computed(() => {
 
       <span
         v-if="project.featured"
-        class="absolute top-2 left-2 inline-flex items-center gap-1 bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-contrast shadow-[var(--shadow-sm)] rounded-full"
+        class="absolute top-2 left-2 inline-flex items-center gap-1 bg-accent px-2 py-0.5 text-micro font-semibold text-accent-contrast shadow-[var(--shadow-sm)] rounded-full"
       >
         <Icon
           name="star"
@@ -71,7 +71,7 @@ const statusVariant = computed(() => {
 
       <span
         v-if="fallback"
-        class="absolute top-2 right-2 border border-border bg-surface/90 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-fg-muted rounded-[var(--radius-sm)]"
+        class="absolute top-2 right-2 border border-border bg-surface/90 px-1.5 py-0.5 text-micro font-semibold tracking-wide text-fg-muted rounded-[var(--radius-sm)]"
         :title="t('fallback.cardBadgeLabel')"
       >
         {{ t('fallback.cardBadge') }}
@@ -96,11 +96,11 @@ const statusVariant = computed(() => {
 
       <component
         :is="`h${headingLevel}`"
-        class="mt-3 text-base font-semibold text-fg"
+        class="mt-3 type-h3"
       >
         {{ project.title }}
       </component>
-      <p class="mt-1 line-clamp-2 text-sm text-fg-muted">
+      <p class="mt-1 line-clamp-2 type-small text-fg-muted">
         {{ project.shortDescription }}
       </p>
 

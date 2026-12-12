@@ -90,18 +90,36 @@
   /* Font */
   --font-sans: "Inter", "Inter Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", roboto, sans-serif;
 
-  /* Skala tipografi */
-  --text-hero: clamp(2.75rem, 7vw, 5.5rem);
-  --text-hero--line-height: 1.05;
-  --text-hero--letter-spacing: -0.02em;
-  --text-h1: clamp(2.5rem, 5vw, 4rem);
-  --text-h1--line-height: 1.1;
+  /* Skala tipografi tunggal. Jangan pakai text-lg/text-2xl/text-[..] untuk judul atau
+     paragraf; pakai utility type-* di bawah (ukuran + line-height + bobot + warna sekaligus).
+     - h1:    judul halaman (termasuk sapaan Beranda, detail proyek/blog, 404)
+     - h2:    judul section
+     - h3:    sub-judul / judul kartu
+     - body:  paragraf isi (bio, deskripsi, subjudul halaman, prose markdown)
+     - small: teks kecil / meta (tanggal, keterangan kartu)
+     - micro: label sangat kecil (badge mini, inisial logo) */
+  --text-h1: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  --text-h1--line-height: 1.15;
   --text-h1--letter-spacing: -0.02em;
-  --text-h2: clamp(2rem, 4vw, 3rem);
-  --text-h2--line-height: 1.15;
+  --text-h2: clamp(1.375rem, 1.25rem + 0.5vw, 1.625rem);
+  --text-h2--line-height: 1.3;
   --text-h2--letter-spacing: -0.01em;
-  --text-h3: 1.5rem;
-  --text-h3--line-height: 1.3;
+  --text-h3: 1.125rem;
+  --text-h3--line-height: 1.4;
+  --text-body: 1rem;
+  --text-body--line-height: 1.75;
+  --text-small: 0.875rem;
+  --text-small--line-height: 1.6;
+  --text-micro: 0.6875rem;
+  --text-micro--line-height: 1.4;
+
+  /* Jarak vertikal tunggal (dipakai sebagai mt-section, space-y-block, mt-heading, dst.):
+     - section: antar-section di satu halaman, dan antara header halaman dengan isinya
+     - block:   antar-kelompok di dalam section (filter → daftar, daftar → paginasi)
+     - heading: antara judul section (beserta subjudulnya) dengan isinya */
+  --spacing-section: 3.5rem;
+  --spacing-block: 2rem;
+  --spacing-heading: 1.25rem;
 
   /* Border radius */
   --radius-sm: 8px;
@@ -115,6 +133,82 @@
   /* Layout */
   --sidebar-width: 280px;
   --content-max: 960px;
+}
+
+/* Kontainer halaman (lihat .page-container): satu-satunya sumber lebar, padding kiri-kanan,
+   dan jarak atas konten, sehingga tepi kiri semua halaman sejajar. */
+:root {
+  /* Lebar baris paragraf isi: ±70 karakter. */
+  --measure: 68ch;
+  --page-gutter: 1.25rem;
+  --page-top: 2.5rem;
+  --page-bottom: 3.5rem;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --page-gutter: 2rem;
+  }
+}
+
+@media (width >= 48rem) {
+  :root {
+    --page-top: 3.5rem;
+  }
+}
+
+@media (width >= 64rem) {
+  :root {
+    --page-gutter: 3rem;
+    --page-top: 4rem;
+    --page-bottom: 4rem;
+  }
+}
+
+/* ---- Utility tipografi (skala di @theme) ---- */
+@utility type-h1 {
+  font-size: var(--text-h1);
+  line-height: var(--text-h1--line-height);
+  letter-spacing: var(--text-h1--letter-spacing);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+@utility type-h2 {
+  font-size: var(--text-h2);
+  line-height: var(--text-h2--line-height);
+  letter-spacing: var(--text-h2--letter-spacing);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+@utility type-h3 {
+  font-size: var(--text-h3);
+  line-height: var(--text-h3--line-height);
+  letter-spacing: normal;
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+/* Paragraf isi: ukuran, line-height, warna, dan lebar baris yang sama di semua halaman. */
+@utility type-body {
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  color: var(--color-fg-muted);
+  max-width: var(--measure);
+}
+
+@utility type-small {
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+}
+
+/* Lebar dan padding kiri-kanan kontainer halaman (dipakai <main> dan footer). */
+@utility page-container {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
 }
 
 @layer base {
@@ -200,9 +294,12 @@
     }
   }
 
+  /* Prose markdown (bio lengkap, isi proyek/blog): gaya paragraf sama dengan type-body. */
   .content-body {
+    max-width: var(--measure);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
     color: var(--color-fg-muted);
-    line-height: 1.75;
   }
 
   .content-body > * + * {
@@ -210,17 +307,19 @@
   }
 
   .content-body h2 {
-    margin-top: 2em;
-    font-size: 1.5rem;
+    margin-top: var(--spacing-block);
+    font-size: var(--text-h2);
     font-weight: 600;
-    line-height: 1.3;
+    line-height: var(--text-h2--line-height);
+    letter-spacing: var(--text-h2--letter-spacing);
     color: var(--color-fg);
   }
 
   .content-body h3 {
-    margin-top: 1.6em;
-    font-size: 1.25rem;
+    margin-top: var(--spacing-block);
+    font-size: var(--text-h3);
     font-weight: 600;
+    line-height: var(--text-h3--line-height);
     color: var(--color-fg);
   }
 

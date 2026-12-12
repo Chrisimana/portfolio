@@ -4,6 +4,9 @@ import type { BlogItem } from '~~/types'
 const { item, slug, fallback = false } = defineProps<{ item: BlogItem, slug: string, fallback?: boolean }>()
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
+
+/** Artikel di Medium/platform lain: kartu membuka link luar, bukan halaman detail. */
+const external = computed(() => item.externalUrl || undefined)
 </script>
 
 <template>
@@ -23,23 +26,46 @@ const localePath = useLocalePath()
       />
     </div>
     <div class="flex flex-1 flex-col p-5">
-      <p class="flex items-center gap-2 text-xs text-fg-muted">
+      <p class="flex items-center gap-2 type-small text-fg-muted">
         <time :datetime="item.date">{{ formatFullDate(item.date, locale) }}</time>
         <span
           v-if="fallback"
-          class="border border-border px-1.5 py-0.5 text-[10px] font-semibold rounded-[var(--radius-sm)]"
+          class="border border-border px-1.5 py-0.5 text-micro font-semibold rounded-[var(--radius-sm)]"
           :title="t('fallback.cardBadgeLabel')"
         >{{ t('fallback.cardBadge') }}</span>
+        <Badge
+          v-if="external"
+          :pill="false"
+          variant="accent"
+        >
+          {{ t(`enums.blogPlatform.${item.platform ?? 'medium'}`) }}
+        </Badge>
       </p>
-      <h2 class="mt-2 text-base leading-snug font-semibold text-fg">
+      <h2 class="mt-2 type-h3">
+        <a
+          v-if="external"
+          :href="external"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="after:absolute after:inset-0"
+        >
+          {{ item.title }}
+          <Icon
+            name="external-link"
+            :size="14"
+            class="ml-1 inline-block align-[-0.125em] text-fg-muted"
+          />
+          <span class="sr-only">{{ t('a11y.opensInNewTab') }}</span>
+        </a>
         <NuxtLink
+          v-else
           :to="localePath(`/blog/${slug}`)"
           class="after:absolute after:inset-0"
         >
           {{ item.title }}
         </NuxtLink>
       </h2>
-      <p class="mt-1.5 line-clamp-2 text-sm text-fg-muted">
+      <p class="mt-1 line-clamp-2 type-small text-fg-muted">
         {{ item.summary }}
       </p>
       <ul

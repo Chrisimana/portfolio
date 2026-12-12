@@ -188,7 +188,7 @@ useHead({ link: paginationLinks })
 
       <ul
         v-if="showSkeleton"
-        class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
+        class="mt-block grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3"
       >
         <li
           v-for="n in 6"
@@ -210,19 +210,19 @@ useHead({ link: paginationLinks })
       <template v-else>
         <EmptyState
           v-if="!paged.length && isSearching"
-          class="mt-10"
+          class="mt-block"
           icon="search"
           :title="t('projects.searchNoMatch', { query: searchTerm })"
         />
         <EmptyState
           v-else-if="!paged.length"
-          class="mt-10"
+          class="mt-block"
           icon="folder-kanban"
           :title="t('projects.noMatch')"
         />
 
         <template v-else>
-          <div class="mt-10">
+          <div class="mt-block">
             <!-- h1 daftar ini langsung menaungi kartu, jadi judul kartu = h2. -->
             <ProjectGrid
               :entries="paged"
@@ -233,7 +233,7 @@ useHead({ link: paginationLinks })
 
           <div
             v-if="totalPages > 1"
-            class="mt-12"
+            class="mt-block"
           >
             <Pagination
               :page="currentPage"

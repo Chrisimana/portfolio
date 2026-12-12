@@ -16,7 +16,7 @@ describe('navigasi semua halaman', () => {
   })
 
   for (const locale of LOCALES) {
-    it(`[${locale}] sidebar menautkan semua menu aktif, tanpa Blog`, async () => {
+    it(`[${locale}] sidebar menautkan semua menu aktif, tanpa Pencapaian`, async () => {
       await gotoHydrated(page, `${baseURL()}/${locale}`)
       const links = page.locator('aside').getByRole('navigation', { name: NAV_LABEL[locale] }).getByRole('link')
       expect(await links.allTextContents()).toEqual(NAV[locale].map(n => n.label))
@@ -35,19 +35,21 @@ describe('navigasi semua halaman', () => {
     }
   }
 
-  it('menu yang dimatikan (Blog) membalas 404', async () => {
+  it('menu yang dimatikan (Pencapaian) membalas 404', async () => {
     for (const locale of LOCALES) {
-      const res = await page.goto(`${baseURL()}/${locale}/blog`)
+      const res = await page.goto(`${baseURL()}/${locale}/achievements`)
       expect(res?.status()).toBe(404)
     }
   })
 
-  it('sitemap memuat halaman aktif, bukan Blog atau admin', async () => {
+  it('sitemap memuat halaman aktif, bukan menu mati, artikel eksternal, atau admin', async () => {
     const res = await page.goto(`${baseURL()}/sitemap.xml`)
     const xml = (await res?.text()) ?? ''
     expect(xml).not.toContain('/journey')
     expect(xml).toContain('/en/projects/toko-hijau')
-    expect(xml).not.toMatch(/\/blog|\/admin/)
+    expect(xml).toContain('/id/blog/catatan-nuxt')
+    expect(xml).not.toContain('artikel-medium')
+    expect(xml).not.toMatch(/\/achievements|\/admin/)
   })
 
   it('panel admin tersedia di /admin/ dan ditandai noindex', async () => {

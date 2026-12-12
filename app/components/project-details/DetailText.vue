@@ -5,7 +5,7 @@ const { text, callout = false } = defineProps<{ text: string, callout?: boolean 
 
 <template>
   <p
-    class="whitespace-pre-line leading-relaxed text-fg-muted"
+    class="whitespace-pre-line type-body"
     :class="callout ? 'border-l-4 border-accent bg-surface-2 px-4 py-3 text-fg rounded-r-[var(--radius-md)]' : ''"
   >
     {{ text }}

@@ -1,6 +1,7 @@
 import type { Browser, Page } from 'playwright-core'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { baseURL, gotoHydrated, launchBrowser, navigate, openPage } from './browser'
+import { FIXTURE_FOCUS_AREAS } from './config'
 
 describe('alur pengunjung', () => {
   let browser: Browser
@@ -13,6 +14,16 @@ describe('alur pengunjung', () => {
   })
   afterAll(async () => {
     await browser?.close()
+  })
+
+  it('badge di bawah bio Beranda memakai Bidang, bukan Peran', async () => {
+    for (const [lang, label] of [['id', 'Bidang'], ['en', 'Focus areas']] as const) {
+      await gotoHydrated(page, `${baseURL()}/${lang}`)
+      const badges = page.locator('main').getByRole('list', { name: label }).getByRole('listitem')
+      expect((await badges.allTextContents()).map(s => s.trim())).toEqual(FIXTURE_FOCUS_AREAS[lang])
+      // Peran tetap hanya di animasi ketik sidebar, tidak lagi jadi badge.
+      expect(await page.locator('main').getByText('Data Scientist', { exact: true }).count()).toBe(0)
+    }
   })
 
   it('homepage terbuka dan menautkan ke daftar project', async () => {

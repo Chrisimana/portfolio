@@ -60,7 +60,7 @@ useJsonLd(() => {
       :project="displayProject"
       :fallback="isFallback"
     />
-    <div class="mx-auto mt-16 max-w-3xl">
+    <div class="mt-section">
       <RelatedProjects
         :category="displayProject.category"
         :current-slug="slug"

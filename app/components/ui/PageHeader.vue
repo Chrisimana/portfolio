@@ -4,17 +4,17 @@ const { title, subtitle } = defineProps<{ title: string, subtitle?: string }>()
 </script>
 
 <template>
-  <header class="mb-10">
-    <h1 class="text-h2 font-semibold text-fg">
+  <header class="mb-section">
+    <h1 class="type-h1">
       {{ title }}
     </h1>
     <p
       v-if="subtitle"
-      class="mt-3 max-w-2xl text-fg-muted"
+      class="mt-3 type-body"
     >
       {{ subtitle }}
     </p>
     <slot />
-    <hr class="mt-8 border-border">
+    <hr class="mt-block border-border">
   </header>
 </template>

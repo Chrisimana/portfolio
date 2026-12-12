@@ -75,6 +75,29 @@ describe('validasi konten', () => {
     }
   })
 
+  it('blog: isi kosong hanya boleh untuk artikel eksternal (Link eksternal diisi)', async () => {
+    const target = join(sandbox, 'content/id/blog/uji-isi-kosong.md')
+    const frontmatter = 'title: Uji\ndate: 2025-01-01\nsummary: Ringkasan.\npublished: true\n'
+    try {
+      await writeFile(target, `---\n${frontmatter}---\n`)
+      const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
+      expect(err).toMatchObject({ code: 1 })
+      expect(err.stdout).toContain('content/id/blog/uji-isi-kosong.md: isi artikel kosong')
+
+      await writeFile(target, `---\n${frontmatter}externalUrl: http://medium.com/@x/uji\n---\n`)
+      const insecure = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
+      expect(insecure).toMatchObject({ code: 1 })
+      expect(insecure.stdout).toContain('hanya URL https')
+
+      await writeFile(target, `---\n${frontmatter}externalUrl: https://medium.com/@x/uji\nplatform: medium\n---\n`)
+      const { stdout } = await run('node', [validateScript], { cwd: sandbox })
+      expect(stdout).toContain('Validasi lolos')
+    }
+    finally {
+      await rm(target, { force: true })
+    }
+  })
+
   it('tanggal selesai sebelum tanggal mulai ditolak', async () => {
     const target = join(sandbox, 'content/id/education/contoh-sma.md')
     const original = await readFile(target, 'utf8')

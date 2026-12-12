@@ -230,7 +230,6 @@
   },
   "home": {
     "greeting": "Hi, I'm {name}",
-    "rolesLabel": "Roles",
     "skillsTitle": "Skills",
     "skillsSubtitle": "Technologies and tools I work with.",
     "skillsFilterLabel": "Filter skills by category",
@@ -240,7 +239,8 @@
     "skillsEmpty": "No skills added yet.",
     "featuredEmpty": "No featured projects yet.",
     "locationLabel": "Location",
-    "workModesLabel": "Work mode"
+    "workModesLabel": "Work mode",
+    "focusAreasLabel": "Focus areas"
   },
   "experiencePage": {
     "title": "Experience",
@@ -369,6 +369,12 @@
       "low-fidelity": "Low-fidelity",
       "high-fidelity": "High-fidelity",
       "final": "Final design"
+    },
+    "blogPlatform": {
+      "medium": "Medium",
+      "devto": "Dev.to",
+      "linkedin": "LinkedIn",
+      "other": "Other"
     }
   },
   "duration": {

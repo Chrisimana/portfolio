@@ -3,6 +3,7 @@ import type { ProjectCategoryValue, ProjectDetailKey } from './constants.ts'
 import {
   ACHIEVEMENT_CATEGORIES,
   ACHIEVEMENT_TYPES,
+  BLOG_PLATFORMS,
   DASHBOARD_EMBED_HOSTS,
   DESIGN_STAGES,
   DS_TASK_TYPES,
@@ -52,6 +53,10 @@ const optionalList = <T extends z.ZodTypeAny>(item: T, max?: number) => {
 const httpUrl = trimmed
   .url({ message: 'URL tidak valid' })
   .refine(u => /^https?:\/\//i.test(u), { message: 'hanya URL http/https yang diizinkan' })
+
+const httpsUrl = trimmed
+  .url({ message: 'URL tidak valid' })
+  .refine(u => /^https:\/\//i.test(u), { message: 'hanya URL https yang diizinkan' })
 
 const publicAssetPath = trimmed.regex(
   /^\/[\w\-./]+\.(?:webp|avif|png|jpe?g|svg)$/i,
@@ -148,6 +153,8 @@ export const profileSchema = z.object({
     .array(bounded(60))
     .min(1, { message: 'minimal satu peran' })
     .max(LIMITS.rolesMax, { message: `maksimal ${LIMITS.rolesMax} peran` }),
+  /** Badge di bawah bio Beranda. Kosong = Beranda memakai `roles`. */
+  focusAreas: optionalList(bounded(60), LIMITS.focusAreasMax),
   location: emptyToUndefined(trimmed.max(80)),
   headline: bounded(LIMITS.headlineMax),
   shortBio: bounded(LIMITS.shortBioMax),
@@ -475,4 +482,10 @@ export const blogSchema = z.object({
   summary: bounded(LIMITS.summaryMax),
   tags: optionalList(bounded(30), LIMITS.tagsMax),
   published: z.boolean(),
+  /**
+   * Artikel di platform lain (mis. Medium). Diisi = kartu di /blog membuka link ini di
+   * tab baru, isi markdown boleh kosong, dan halaman /blog/<slug> tidak dibuat.
+   */
+  externalUrl: emptyToUndefined(httpsUrl),
+  platform: z.enum(BLOG_PLATFORMS).default('medium'),
 })

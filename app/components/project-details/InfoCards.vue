@@ -27,7 +27,7 @@ const { items, icon = 'lightbulb' } = defineProps<{
         </h3>
         <p
           v-if="item.detail"
-          class="mt-1 text-sm leading-relaxed text-fg-muted"
+          class="mt-1 type-small text-fg-muted"
         >
           {{ item.detail }}
         </p>

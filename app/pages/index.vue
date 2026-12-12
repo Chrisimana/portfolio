@@ -9,6 +9,7 @@ const profile = useProfile()
 const featuredAll = useFeaturedProjects()
 
 const roles = computed(() => profile.value?.roles ?? [])
+const badges = computed(() => homeBadges(profile.value))
 const workModes = computed(() => site.value?.workModes ?? [])
 const featured = computed(() => featuredAll.value.slice(0, LIMITS.homeFeaturedMax))
 
@@ -35,18 +36,18 @@ useJsonLd(() => {
 </script>
 
 <template>
-  <div class="space-y-16">
+  <div class="space-y-section">
     <section aria-labelledby="intro-title">
       <h1
         id="intro-title"
-        class="text-h2 font-semibold text-fg"
+        class="type-h1"
       >
         {{ t('home.greeting', { name: site?.name ?? '' }) }}
       </h1>
 
       <ul
         v-if="profile?.location || workModes.length"
-        class="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-fg-muted"
+        class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 type-small text-fg-muted"
       >
         <li
           v-if="profile?.location"
@@ -76,22 +77,22 @@ useJsonLd(() => {
 
       <p
         v-if="profile?.shortBio"
-        class="mt-5 max-w-2xl text-lg leading-relaxed text-fg-muted"
+        class="mt-3 type-body"
       >
         {{ profile.shortBio }}
       </p>
 
       <ul
-        v-if="roles.length"
-        class="mt-6 flex flex-wrap gap-2"
-        :aria-label="t('home.rolesLabel')"
+        v-if="badges.length"
+        class="mt-heading flex flex-wrap gap-2"
+        :aria-label="t('home.focusAreasLabel')"
       >
         <li
-          v-for="(role, i) in roles"
-          :key="role"
+          v-for="(badge, i) in badges"
+          :key="badge"
         >
           <Badge :variant="i === 0 ? 'accent' : 'outline'">
-            {{ role }}
+            {{ badge }}
           </Badge>
         </li>
       </ul>
@@ -104,11 +105,11 @@ useJsonLd(() => {
         <div>
           <h2
             id="featured-title"
-            class="text-h3 font-semibold text-fg"
+            class="type-h2"
           >
             {{ t('home.featuredTitle') }}
           </h2>
-          <p class="mt-1 text-fg-muted">
+          <p class="mt-1 type-body">
             {{ t('home.featuredSubtitle') }}
           </p>
         </div>
@@ -128,13 +129,13 @@ useJsonLd(() => {
 
       <EmptyState
         v-if="!featured.length"
-        class="mt-6"
+        class="mt-heading"
         icon="folder-kanban"
         :title="t('home.featuredEmpty')"
       />
       <div
         v-else
-        class="mt-6"
+        class="mt-heading"
       >
         <ProjectGrid
           :entries="featured"

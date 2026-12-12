@@ -86,6 +86,9 @@ export const ACHIEVEMENT_CATEGORIES = [
   'web', 'mobile', 'data_ai', 'design', 'cloud', 'programming', 'soft_skill', 'other',
 ] as const
 
+/** Platform artikel Blog eksternal (field `platform`). */
+export const BLOG_PLATFORMS = ['medium', 'devto', 'linkedin', 'other'] as const
+
 /**
  * Menu situs. Urutan di sini = urutan di sidebar. Path tanpa prefiks locale.
  * `home` selalu aktif; sisanya bisa dimatikan lewat data `navigation`.
@@ -125,6 +128,7 @@ export const LIMITS = {
   shortBioMax: 900,
   summaryMax: 300,
   rolesMax: 10,
+  focusAreasMax: 8,
   socialsMax: 15,
   tagsMax: 10,
   relatedMax: 3,

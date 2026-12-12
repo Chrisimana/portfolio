@@ -230,7 +230,6 @@
   },
   "home": {
     "greeting": "Halo, saya {name}",
-    "rolesLabel": "Peran",
     "skillsTitle": "Keahlian",
     "skillsSubtitle": "Teknologi dan alat yang saya gunakan.",
     "skillsFilterLabel": "Saring keahlian per kategori",
@@ -240,7 +239,8 @@
     "skillsEmpty": "Belum ada keahlian yang ditambahkan.",
     "featuredEmpty": "Belum ada proyek unggulan.",
     "locationLabel": "Lokasi",
-    "workModesLabel": "Mode kerja"
+    "workModesLabel": "Mode kerja",
+    "focusAreasLabel": "Bidang"
   },
   "experiencePage": {
     "title": "Pengalaman",
@@ -369,6 +369,12 @@
       "low-fidelity": "Low-fidelity",
       "high-fidelity": "High-fidelity",
       "final": "Desain akhir"
+    },
+    "blogPlatform": {
+      "medium": "Medium",
+      "devto": "Dev.to",
+      "linkedin": "LinkedIn",
+      "other": "Lainnya"
     }
   },
   "duration": {

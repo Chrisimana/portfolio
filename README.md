@@ -99,13 +99,13 @@ Semua isi ada di `content/`, gambar di `public/uploads/`:
 ```
 content/
   settings/site.json          nama, foto, email, CV, media sosial, menu, SEO
-  {id,en}/settings/profile.md peran, headline, bio singkat, bio lengkap (isi markdown)
+  {id,en}/settings/profile.md peran, bidang, headline, bio singkat, bio lengkap (isi markdown)
   technologies/*.json         teknologi (dirujuk proyek & pengalaman lewat slug)
   {id,en}/projects/*.md       proyek
   {id,en}/experience/*.md     pengalaman kerja & organisasi
   {id,en}/education/*.md      pendidikan
   {id,en}/achievements/*.md   pencapaian
-  {id,en}/blog/*.md           blog
+  {id,en}/blog/*.md           blog (artikel di situs, atau link ke Medium/platform lain)
 ```
 
 Cara termudah adalah lewat **panel admin** di `/admin/` (Sveltia CMS): isi form, tekan Save, dan Cloudflare Pages build ulang otomatis. Gambar dikompres ke WebP secara otomatis. Panduan pemasangan langkah demi langkah ada di **[docs/ADMIN-SETUP.md](docs/ADMIN-SETUP.md)**.

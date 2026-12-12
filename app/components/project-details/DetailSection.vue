@@ -9,11 +9,11 @@ const id = useId()
 <template>
   <section
     :aria-labelledby="id"
-    class="mt-10"
+    class="mt-section"
   >
     <h2
       :id="id"
-      class="flex items-center gap-2 text-h3 font-semibold text-fg"
+      class="flex items-center gap-2 type-h2"
     >
       <Icon
         v-if="icon"
@@ -23,7 +23,7 @@ const id = useId()
       />
       {{ title }}
     </h2>
-    <div class="mt-4">
+    <div class="mt-heading">
       <slot />
     </div>
   </section>

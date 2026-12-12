@@ -40,7 +40,7 @@ const hasDetail = computed(() => hasBody.value || technologies.value.length > 0)
       </span>
 
       <div class="min-w-0 flex-1">
-        <h3 class="text-lg leading-snug font-semibold text-fg">
+        <h3 class="type-h3">
           {{ item.position }}
         </h3>
         <p class="mt-0.5 text-fg">
@@ -49,7 +49,7 @@ const hasDetail = computed(() => hasBody.value || technologies.value.length > 0)
             class="text-fg-muted"
           > · {{ item.location }}</span>
         </p>
-        <p class="mt-2 flex flex-wrap items-center gap-x-2 text-sm text-fg-muted">
+        <p class="mt-2 flex flex-wrap items-center gap-x-2 type-small text-fg-muted">
           <Icon
             name="calendar"
             :size="15"
@@ -95,7 +95,7 @@ const hasDetail = computed(() => hasBody.value || technologies.value.length > 0)
       >
         <div
           v-if="hasBody"
-          class="content-body text-sm"
+          class="content-body"
         >
           <ContentRenderer :value="item" />
         </div>

@@ -10,10 +10,10 @@ interface SitemapUrl {
   alternates: Record<string, string>
 }
 
-/** Koleksi yang punya halaman detail `/<locale><path>/<slug>`. */
+/** Koleksi yang punya halaman detail `/<locale><path>/<slug>`. `selectFields` = kolom yang diambil selain `path`. */
 const DETAIL_PAGES = [
-  { nav: 'projects', collection: 'projects', path: '/projects', dateFields: ['end', 'start'] },
-  { nav: 'blog', collection: 'blog', path: '/blog', dateFields: ['date'] },
+  { nav: 'projects', collection: 'projects', path: '/projects', dateFields: ['end', 'start'], selectFields: ['end', 'start'] },
+  { nav: 'blog', collection: 'blog', path: '/blog', dateFields: ['date'], selectFields: ['date', 'externalUrl'] },
 ] as const
 
 function xmlEscape(value: string): string {
@@ -46,8 +46,11 @@ export async function buildSitemap(event: H3Event, siteUrl: string): Promise<str
     if (!flags[detail.nav]) continue
     const rows = await queryCollection(event, detail.collection)
       .where('published', '=', true)
-      .select('path', ...(detail.dateFields as readonly string[] as 'path'[]))
-      .all() as unknown as { path: string, [key: string]: unknown }[]
+      .select('path', ...(detail.selectFields as readonly string[] as 'path'[]))
+      .all()
+      // Artikel eksternal (Medium dll.) tidak punya halaman detail di situs ini.
+      .then(list => (list as unknown as { path: string, externalUrl?: string, [key: string]: unknown }[])
+        .filter(row => !row.externalUrl))
 
     const enSlugs = new Set(rows.filter(row => row.path.startsWith('/en/')).map(row => slugFromPath(row.path)))
     for (const row of rows) {

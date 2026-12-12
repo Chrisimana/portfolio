@@ -24,23 +24,23 @@ usePageSeo({
       :subtitle="t('about.subtitle')"
     />
 
-    <div class="space-y-14">
+    <div class="space-y-section">
       <section aria-labelledby="bio-title">
         <h2
           id="bio-title"
-          class="text-h3 font-semibold text-fg"
+          class="type-h2"
         >
           {{ t('about.bioTitle') }}
         </h2>
         <div
           v-if="profile && hasBio"
-          class="content-body mt-4"
+          class="content-body mt-heading"
         >
           <ContentRenderer :value="profile" />
         </div>
         <EmptyState
           v-else
-          class="mt-4"
+          class="mt-heading"
           icon="user"
           :title="t('about.bioEmpty')"
         />
@@ -49,7 +49,7 @@ usePageSeo({
       <section aria-labelledby="education-title">
         <h2
           id="education-title"
-          class="flex items-center gap-2 text-h3 font-semibold text-fg"
+          class="flex items-center gap-2 type-h2"
         >
           <Icon
             name="graduation-cap"
@@ -60,7 +60,7 @@ usePageSeo({
         </h2>
         <ul
           v-if="education.length"
-          class="mt-5 space-y-4"
+          class="mt-heading space-y-4"
         >
           <li
             v-for="entry in education"
@@ -71,7 +71,7 @@ usePageSeo({
         </ul>
         <EmptyState
           v-else
-          class="mt-4"
+          class="mt-heading"
           icon="graduation-cap"
           :title="t('about.educationEmpty')"
         />
@@ -83,7 +83,7 @@ usePageSeo({
       >
         <h2
           id="languages-title"
-          class="flex items-center gap-2 text-h3 font-semibold text-fg"
+          class="flex items-center gap-2 type-h2"
         >
           <Icon
             name="languages"
@@ -92,7 +92,7 @@ usePageSeo({
           />
           {{ t('about.languagesTitle') }}
         </h2>
-        <ul class="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <ul class="mt-heading grid grid-cols-1 gap-3 sm:grid-cols-2">
           <li
             v-for="lang in languages"
             :key="lang.name"
@@ -101,7 +101,7 @@ usePageSeo({
             <span class="font-medium text-fg">{{ lang.name }}</span>
             <span
               v-if="lang.level"
-              class="text-sm text-fg-muted"
+              class="type-small text-fg-muted"
             >{{ lang.level }}</span>
           </li>
         </ul>

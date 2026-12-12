@@ -71,6 +71,33 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     expect(errors).toContainEqual(expect.stringContaining('blog.tags: max'))
   })
 
+  it('field artikel eksternal Blog ikut dicek, dan isi Blog harus opsional', () => {
+    const config = load()
+    const blog = collection(config, 'blog')
+    delete field(blog.fields!, 'externalUrl').i18n
+    field(blog.fields!, 'platform').options!.pop()
+    delete field(blog.fields!, 'body').required
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('blog.externalUrl: tambahkan `i18n'))
+    expect(errors).toContainEqual(expect.stringContaining('blog.platform: pilihan'))
+    expect(errors).toContainEqual(expect.stringContaining('blog.body: isi harus `required: false`'))
+  })
+
+  it('field Bidang (focusAreas) di Profil ikut dicek', () => {
+    const config = load()
+    const settings = collection(config, 'settings')
+    const profile = settings.files!.find(f => f.name === 'profile')!
+    const focusAreas = field(profile.fields!, 'focusAreas')
+    focusAreas.max = 20
+    focusAreas.field!.maxlength = 100
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('focusAreas: max'))
+    expect(errors.filter(e => e.includes('focusAreas'))).toHaveLength(2)
+
+    profile.fields = profile.fields!.filter(f => f.name !== 'focusAreas')
+    expect(checkCmsConfig(config)).toContainEqual(expect.stringContaining('focusAreas: field ada di schema zod'))
+  })
+
   it('field bersarang di dalam object dan daftar ikut dicek', () => {
     const config = load()
     const projects = collection(config, 'projects-web')

@@ -20,9 +20,11 @@ function assertSiteUrl(): void {
   }
 }
 
+/** Entri yang punya halaman detail sendiri: `published: true` dan bukan artikel eksternal. */
 function isPublishedFile(file: string): boolean {
   try {
-    return matter(readFileSync(file, 'utf8')).data.published === true
+    const { data } = matter(readFileSync(file, 'utf8'))
+    return data.published === true && !data.externalUrl
   }
   catch {
     return false

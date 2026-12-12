@@ -175,8 +175,17 @@ collections:
             i18n: true
             min: 1
             max: 10
-            hint: Ditampilkan bergantian dengan animasi ketik di Beranda.
+            hint: Ditampilkan bergantian dengan animasi ketik di sidebar.
             field: { name: role, label: Peran, widget: string, maxlength: 60 }
+          - name: focusAreas
+            label: Bidang
+            label_singular: Bidang
+            widget: list
+            i18n: true
+            required: false
+            max: 8
+            hint: Ditampilkan sebagai badge di bawah bio di Beranda. Tidak ikut animasi.
+            field: { name: area, label: Bidang, widget: string, maxlength: 60 }
           - { name: location, label: Lokasi, widget: string, required: false, maxlength: 80, i18n: true }
           - { name: headline, label: Kalimat pembuka, widget: text, maxlength: 300, i18n: true }
           - name: shortBio
@@ -1413,4 +1422,21 @@ collections:
         i18n: true
         field: { name: tag, label: Tag, widget: string, maxlength: 30, i18n: true }
       - { name: published, label: Terbitkan, widget: boolean, default: false, i18n: duplicate }
-      - { name: body, label: Isi, widget: markdown, i18n: true }
+      - name: externalUrl
+        label: Link eksternal
+        widget: string
+        type: url
+        required: false
+        i18n: duplicate
+        hint: Isi bila artikel ada di Medium/platform lain. Isi artikel boleh dikosongkan.
+      - name: platform
+        label: Platform
+        widget: select
+        default: medium
+        i18n: duplicate
+        options:
+          - { label: Medium, value: medium }
+          - { label: Dev.to, value: devto }
+          - { label: LinkedIn, value: linkedin }
+          - { label: Lainnya, value: other }
+      - { name: body, label: Isi, widget: markdown, required: false, i18n: true, hint: Boleh kosong bila Link eksternal diisi. }

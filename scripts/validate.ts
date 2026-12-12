@@ -266,6 +266,22 @@ if (featuredCount > LIMITS.homeFeaturedMax) {
   warn(`${featuredCount} proyek unggulan; Beranda hanya menampilkan ${LIMITS.homeFeaturedMax} teratas.`)
 }
 
+/* ---------- Aturan khusus blog ---------- */
+
+// Isi markdown hanya boleh kosong untuk artikel eksternal (Link eksternal diisi).
+for (const locale of LOCALES) {
+  const dir = join(CONTENT, locale, 'blog')
+  if (!existsSync(dir)) continue
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.md'))) {
+    const rel = `content/${locale}/blog/${file}`
+    const entry = readFrontmatter(join(dir, file), rel)
+    if (!entry || entry.data.externalUrl || entry.data.published !== true) continue
+    if (!entry.body.trim()) {
+      fail(`${rel}: isi artikel kosong. Tulis isinya, atau isi "Link eksternal" bila artikel ada di Medium/platform lain.`)
+    }
+  }
+}
+
 /* ---------- Entri contoh ---------- */
 
 const samples = [...records.entries()]

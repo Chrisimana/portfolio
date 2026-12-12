@@ -6,7 +6,8 @@ const slug = computed(() => String(route.params.slug))
 
 const { data } = await useLocalizedDetail('blog', slug)
 
-const idItem = computed(() => (data.value?.id?.published ? data.value.id : null))
+// Artikel eksternal (Medium dll.) tidak punya halaman di situs ini: kartunya menautkan ke luar.
+const idItem = computed(() => (data.value?.id?.published && !data.value.id.externalUrl ? data.value.id : null))
 const enItem = computed(() => (data.value?.en?.published ? data.value.en : null))
 
 if (!idItem.value) {
@@ -30,7 +31,6 @@ usePageSeo({
 <template>
   <article
     v-if="item"
-    class="mx-auto max-w-3xl"
   >
     <NuxtLink
       :to="localePath('/blog')"
@@ -55,18 +55,18 @@ usePageSeo({
       {{ t('fallback.detailBanner') }}
     </p>
 
-    <p class="mt-6 text-sm text-fg-muted">
+    <p class="mt-6 type-small text-fg-muted">
       <time :datetime="item.date">{{ formatFullDate(item.date, locale) }}</time>
     </p>
-    <h1 class="mt-2 text-h1 font-semibold text-fg">
+    <h1 class="mt-2 type-h1">
       {{ item.title }}
     </h1>
-    <p class="mt-3 text-lg text-fg-muted">
+    <p class="mt-3 type-body">
       {{ item.summary }}
     </p>
     <ul
       v-if="item.tags?.length"
-      class="mt-4 flex flex-wrap gap-1.5"
+      class="mt-heading flex flex-wrap gap-1.5"
     >
       <li
         v-for="tag in item.tags"
@@ -84,14 +84,14 @@ usePageSeo({
       :alt="item.cover.alt"
       :width="1200"
       :height="675"
-      sizes="xs:100vw lg:768px"
+      sizes="xs:100vw lg:864px"
       preload
       loading="eager"
       fetchpriority="high"
-      class="mt-8 aspect-[16/9] w-full border border-border object-cover rounded-[var(--radius-lg)]"
+      class="mt-block aspect-[16/9] w-full border border-border object-cover rounded-[var(--radius-lg)]"
     />
 
-    <div class="content-body mt-10">
+    <div class="content-body mt-section">
       <ContentRenderer :value="item" />
     </div>
   </article>

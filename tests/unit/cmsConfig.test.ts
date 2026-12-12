@@ -112,6 +112,21 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     expect(errors).toContainEqual(expect.stringContaining('contactSocialOrder: pilihan'))
   })
 
+  it('subfield list harus menyatakan i18n sendiri (Sveltia tidak mewariskannya)', () => {
+    const config = load()
+    const profile = collection(config, 'settings').files!.find(f => f.name === 'profile')!
+    // Kondisi sekarang: Peran diterjemahkan, Bidang sama di kedua bahasa, Bahasa diterjemahkan.
+    expect(field(profile.fields!, 'roles')).toMatchObject({ i18n: true, field: { i18n: true } })
+    expect(field(profile.fields!, 'focusAreas')).toMatchObject({ i18n: 'duplicate', field: { i18n: 'duplicate' } })
+    for (const sub of field(profile.fields!, 'languages').fields!) expect(sub.i18n).toBe(true)
+
+    delete field(profile.fields!, 'roles').field!.i18n
+    field(profile.fields!, 'focusAreas').field!.i18n = true
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('settings.profile.roles: subfield `field` harus `i18n: true`'))
+    expect(errors).toContainEqual(expect.stringContaining('settings.profile.focusAreas: subfield `field` harus `i18n: duplicate`'))
+  })
+
   it('field Bidang (focusAreas) di Profil ikut dicek', () => {
     const config = load()
     const settings = collection(config, 'settings')

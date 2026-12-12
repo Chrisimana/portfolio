@@ -212,16 +212,16 @@ collections:
             min: 1
             max: 10
             hint: Ditampilkan bergantian dengan animasi ketik di sidebar.
-            field: { name: role, label: Peran, widget: string, maxlength: 60 }
+            field: { name: role, label: Peran, widget: string, maxlength: 60, i18n: true }
           - name: focusAreas
             label: Bidang
             label_singular: Bidang
             widget: list
-            i18n: true
+            i18n: duplicate
             required: false
             max: 8
-            hint: Ditampilkan sebagai badge di bawah bio di Beranda. Tidak ikut animasi.
-            field: { name: area, label: Bidang, widget: string, maxlength: 60 }
+            hint: Ditampilkan sebagai badge di bawah bio di Beranda. Tidak ikut animasi. Cukup isi di kolom Indonesia; versi English otomatis sama saat Save.
+            field: { name: area, label: Bidang, widget: string, maxlength: 60, i18n: duplicate }
           - { name: location, label: Lokasi, widget: string, required: false, maxlength: 80, i18n: true }
           - { name: headline, label: Kalimat pembuka, widget: text, maxlength: 300, i18n: true }
           - name: shortBio
@@ -444,7 +444,7 @@ collections:
             min: 1
             max: 12
             i18n: true
-            field: { name: feature, label: Fitur, widget: string, maxlength: 200 }
+            field: { name: feature, label: Fitur, widget: string, maxlength: 200, i18n: true }
           - name: uiHighlights
             label: Highlight UI & state management
             label_singular: Highlight
@@ -453,7 +453,7 @@ collections:
             max: 8
             i18n: true
             hint: Untuk frontend/fullstack, mis. "Mode gelap otomatis" atau "State global dengan Pinia".
-            field: { name: highlight, label: Highlight, widget: string, maxlength: 200 }
+            field: { name: highlight, label: Highlight, widget: string, maxlength: 200, i18n: true }
           - { name: architecture, label: Ringkasan arsitektur, widget: text, required: false, maxlength: 1500, i18n: true, hint: Untuk backend/fullstack. }
           - &d_diagram
             name: architectureDiagram
@@ -677,7 +677,7 @@ collections:
             min: 1
             max: 10
             i18n: true
-            field: { name: question, label: Pertanyaan, widget: string, maxlength: 200 }
+            field: { name: question, label: Pertanyaan, widget: string, maxlength: 200, i18n: true }
           - name: dataset
             label: Dataset
             widget: object
@@ -695,7 +695,7 @@ collections:
             required: false
             max: 12
             i18n: true
-            field: { name: step, label: Langkah, widget: string, maxlength: 200 }
+            field: { name: step, label: Langkah, widget: string, maxlength: 200, i18n: true }
           - &d_insights
             name: insights
             label: Insight utama
@@ -716,7 +716,7 @@ collections:
             required: false
             max: 8
             i18n: true
-            field: { name: recommendation, label: Rekomendasi, widget: text, maxlength: 300 }
+            field: { name: recommendation, label: Rekomendasi, widget: text, maxlength: 300, i18n: true }
       - *p_seo
       - name: body
         label: Isi
@@ -809,7 +809,7 @@ collections:
             max: 8
             i18n: true
             hint: 'Mis. "Manajer penjualan".'
-            field: { name: stakeholder, label: Pengguna, widget: string, maxlength: 80 }
+            field: { name: stakeholder, label: Pengguna, widget: string, maxlength: 80, i18n: true }
           - name: kpis
             label: KPI yang dipantau
             label_singular: KPI
@@ -969,7 +969,7 @@ collections:
             required: false
             max: 12
             i18n: true
-            field: { name: step, label: Langkah, widget: string, maxlength: 200 }
+            field: { name: step, label: Langkah, widget: string, maxlength: 200, i18n: true }
           - name: models
             label: Model yang dicoba
             label_singular: Model
@@ -1096,7 +1096,7 @@ collections:
             max: 10
             i18n: true
             hint: 'Mis. "Wawancara 6 pengguna".'
-            field: { name: method, label: Metode, widget: string, maxlength: 120 }
+            field: { name: method, label: Metode, widget: string, maxlength: 120, i18n: true }
           - name: personas
             label: Persona
             label_singular: Persona
@@ -1165,7 +1165,7 @@ collections:
             max: 10
             i18n: true
             hint: Apa yang diubah setelah testing.
-            field: { name: iteration, label: Iterasi, widget: text, maxlength: 300 }
+            field: { name: iteration, label: Iterasi, widget: text, maxlength: 300, i18n: true }
       - *p_seo
       - name: body
         label: Isi
@@ -1417,7 +1417,7 @@ collections:
         max: 10
         i18n: duplicate
         hint: Pisahkan dengan koma, mis. HTML, CSS.
-        field: { name: tag, label: Tag, widget: string, maxlength: 30 }
+        field: { name: tag, label: Tag, widget: string, maxlength: 30, i18n: duplicate }
       - { name: published, label: Tampilkan di situs, widget: boolean, default: true, i18n: duplicate }
 
   # ------------------------------------------------------------------ Blog

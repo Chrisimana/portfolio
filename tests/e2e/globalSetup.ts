@@ -363,7 +363,7 @@ async function pinSettings(dir: string): Promise<void> {
   for (const locale of ['id', 'en'] as const) {
     const profilePath = join(dir, `content/${locale}/settings/profile.md`)
     const profile = matter(await readFile(profilePath, 'utf8'))
-    profile.data.focusAreas = [...FIXTURE_FOCUS_AREAS[locale]]
+    profile.data.focusAreas = [...FIXTURE_FOCUS_AREAS]
     await writeFile(profilePath, matter.stringify(profile.content, profile.data))
   }
 }

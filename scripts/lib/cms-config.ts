@@ -273,7 +273,15 @@ function checkField(ctx: Ctx, where: string, field: CmsField, schema: z.ZodTypeA
         else checkFields(ctx, where, field.fields, element.shape, childI18n, [])
       }
       else if (field.field) {
-        // Daftar nilai tunggal mewarisi i18n dari induknya.
+        // Sveltia TIDAK mewariskan i18n ke subfield `field`: tanpa i18n sendiri, item dan
+        // tombol Add terkunci di kolom bahasa kedua. Subfield harus menyatakan i18n yang sama.
+        if (ctx.translated && (field.i18n === true || field.i18n === 'translate' || field.i18n === 'duplicate')) {
+          const want = field.i18n === 'duplicate' ? 'duplicate' : 'true'
+          const got = field.field.i18n === 'translate' ? 'true' : String(field.field.i18n)
+          if (got !== want) {
+            err(`subfield \`field\` harus \`i18n: ${want}\` seperti induknya; tanpa itu Sveltia mengunci kolom English`)
+          }
+        }
         checkField(ctx, `${where}[]`, field.field, info.element, false)
       }
       else if (field.fields) {

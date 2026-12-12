@@ -20,7 +20,7 @@ describe('alur pengunjung', () => {
     for (const [lang, label] of [['id', 'Bidang'], ['en', 'Focus areas']] as const) {
       await gotoHydrated(page, `${baseURL()}/${lang}`)
       const badges = page.locator('main').getByRole('list', { name: label }).getByRole('listitem')
-      expect((await badges.allTextContents()).map(s => s.trim())).toEqual(FIXTURE_FOCUS_AREAS[lang])
+      expect((await badges.allTextContents()).map(s => s.trim())).toEqual(FIXTURE_FOCUS_AREAS)
       // Peran tetap hanya di animasi ketik sidebar, tidak lagi jadi badge.
       expect(await page.locator('main').getByText('Data Scientist', { exact: true }).count()).toBe(0)
     }

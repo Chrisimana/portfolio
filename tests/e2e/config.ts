@@ -2,11 +2,8 @@ export const E2E_PORT = 4199
 export const BASE_URL = `http://localhost:${E2E_PORT}`
 export const SITE_URL = 'https://portfolio.example'
 
-/** Bidang (focusAreas) profil fikstur, dicek di visitorFlow. */
-export const FIXTURE_FOCUS_AREAS = {
-  id: ['Data Science', 'Analisis Data', 'Desain UI/UX'],
-  en: ['Data Science', 'Data Analysis', 'UI/UX Design'],
-} as const
+/** Bidang (focusAreas) profil fikstur, dicek di visitorFlow. `i18n: duplicate`: sama di ID dan EN. */
+export const FIXTURE_FOCUS_AREAS = ['Data Science', 'Data Analysis', 'UI/UX Design'] as const
 
 /** Artikel blog fikstur. `externalUrl` diisi = artikel Medium tanpa halaman detail. */
 export const FIXTURE_BLOG = [

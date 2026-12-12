@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import matter from 'gray-matter'
 import type { TestProject } from 'vitest/node'
-import { BASE_URL, E2E_PORT, FIXTURE_BLOG, FIXTURE_FOCUS_AREAS, SITE_URL } from './config'
+import { BASE_URL, E2E_PORT, FIXTURE_BLOG, FIXTURE_FOCUS_AREAS, FIXTURE_SOCIALS, SITE_URL } from './config'
 
 /*
  * E2E membangun situs dari SALINAN SEMENTARA repo (di folder temp OS), bukan
@@ -350,6 +350,8 @@ async function pinSettings(dir: string): Promise<void> {
   const sitePath = join(dir, 'content/settings/site.json')
   const site = JSON.parse(await readFile(sitePath, 'utf8'))
   site.navigation = { ...site.navigation, blog: true, achievements: false }
+  // Hanya "Lainnya" yang memakai Teks tampilan; platform lain memakai nama merek.
+  site.socials = FIXTURE_SOCIALS.map(s => ({ platform: s.platform, url: s.url, label: 'custom' in s ? s.label : '' }))
   await writeFile(sitePath, JSON.stringify(site, null, 2))
   for (const locale of ['id', 'en'] as const) {
     const profilePath = join(dir, `content/${locale}/settings/profile.md`)

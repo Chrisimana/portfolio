@@ -274,6 +274,7 @@
     "emailTitle": "Email",
     "emailHint": "The fastest way to reach me.",
     "sendEmail": "Send email",
+    "messageHint": "Send a message",
     "socialsTitle": "Social Media",
     "empty": "No contact information yet."
   },
@@ -299,16 +300,6 @@
       "hybrid": "Hybrid"
     },
     "social": {
-      "github": "GitHub",
-      "linkedin": "LinkedIn",
-      "instagram": "Instagram",
-      "x": "X",
-      "youtube": "YouTube",
-      "tiktok": "TikTok",
-      "facebook": "Facebook",
-      "behance": "Behance",
-      "dribbble": "Dribbble",
-      "medium": "Medium",
       "website": "Website",
       "other": "Link"
     },

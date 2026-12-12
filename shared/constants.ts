@@ -72,10 +72,93 @@ export const LOCALES = ['id', 'en'] as const
 
 /* Nilai pilihan (enum). Labelnya ada di i18n/locales, kunci `enums.<nama>.<nilai>`. */
 export const WORK_MODES = ['remote', 'onsite', 'hybrid'] as const
+
+/* ---------- Media sosial ---------- */
+
+/** Grup platform: menentukan urutan opsi di admin dan awalan labelnya ("Profesional · Kaggle"). */
+export const SOCIAL_GROUPS = {
+  'professional': 'Profesional',
+  'writing': 'Menulis',
+  'design': 'Desain, seni, dan foto',
+  '3d': '3D',
+  'game': 'Game',
+  'video': 'Video',
+  'social': 'Sosial',
+  'messaging': 'Pesan',
+  'other': 'Lainnya',
+} as const
+export type SocialGroup = keyof typeof SOCIAL_GROUPS
+
+export interface SocialPlatformDef {
+  /** Nilai enum yang disimpan di content/settings/site.json (kebab-case). */
+  value: string
+  /** Nama merek. Untuk `website`/`other` ini label admin; tampilan situs memakai i18n `enums.social.*`. */
+  label: string
+  group: SocialGroup
+  /** Nama ikon di app/components/ui/iconRegistry.ts (`brand-*` = Simple Icons). */
+  icon: string
+  /**
+   * Warna merek (hex) untuk kotak ikon di kartu Kontak.
+   * `neutral` = merek hitam/putih: memakai warna teks tema agar terlihat di mode terang dan gelap.
+   * `accent`/`plain` = bukan merek (Situs web / Lainnya).
+   */
+  color: `#${string}` | 'neutral' | 'accent' | 'plain'
+}
+
+/**
+ * Satu-satunya daftar platform media sosial. Dibaca oleh schema zod (enum), check:cms
+ * (opsi admin harus sama persis: nilai, label, urutan), sidebar, dan kartu Kontak.
+ * Urutan di sini = urutan opsi di admin. Warna dari Simple Icons, kecuali yang ditandai.
+ */
 export const SOCIAL_PLATFORMS = [
-  'github', 'linkedin', 'instagram', 'x', 'youtube', 'tiktok', 'facebook',
-  'behance', 'dribbble', 'medium', 'website', 'other',
-] as const
+  { value: 'linkedin', label: 'LinkedIn', group: 'professional', icon: 'linkedin', color: '#0a66c2' },
+  { value: 'github', label: 'GitHub', group: 'professional', icon: 'brand-github', color: 'neutral' },
+  { value: 'gitlab', label: 'GitLab', group: 'professional', icon: 'brand-gitlab', color: '#fc6d26' },
+  { value: 'kaggle', label: 'Kaggle', group: 'professional', icon: 'brand-kaggle', color: '#20beff' },
+  { value: 'hugging-face', label: 'Hugging Face', group: 'professional', icon: 'brand-hugging-face', color: '#ffd21e' },
+  { value: 'medium', label: 'Medium', group: 'writing', icon: 'brand-medium', color: 'neutral' },
+  { value: 'dev-to', label: 'Dev.to', group: 'writing', icon: 'brand-dev-to', color: 'neutral' },
+  { value: 'hashnode', label: 'Hashnode', group: 'writing', icon: 'brand-hashnode', color: '#2962ff' },
+  { value: 'substack', label: 'Substack', group: 'writing', icon: 'brand-substack', color: '#ff6719' },
+  { value: 'wattpad', label: 'Wattpad', group: 'writing', icon: 'brand-wattpad', color: '#ff500a' },
+  { value: 'behance', label: 'Behance', group: 'design', icon: 'brand-behance', color: '#1769ff' },
+  { value: 'dribbble', label: 'Dribbble', group: 'design', icon: 'brand-dribbble', color: '#ea4c89' },
+  { value: 'artstation', label: 'ArtStation', group: 'design', icon: 'brand-artstation', color: '#13aff0' },
+  { value: 'deviantart', label: 'DeviantArt', group: 'design', icon: 'brand-deviantart', color: '#05cc47' },
+  { value: 'pixiv', label: 'Pixiv', group: 'design', icon: 'brand-pixiv', color: '#0096fa' },
+  { value: 'flickr', label: 'Flickr', group: 'design', icon: 'brand-flickr', color: '#0063dc' },
+  { value: 'sketchfab', label: 'Sketchfab', group: '3d', icon: 'brand-sketchfab', color: '#1caad9' },
+  { value: 'itch-io', label: 'itch.io', group: 'game', icon: 'brand-itch-io', color: '#fa5c5c' },
+  { value: 'steam', label: 'Steam', group: 'game', icon: 'brand-steam', color: 'neutral' },
+  { value: 'twitch', label: 'Twitch', group: 'game', icon: 'brand-twitch', color: '#9146ff' },
+  { value: 'youtube', label: 'YouTube', group: 'video', icon: 'brand-youtube', color: '#ff0000' },
+  { value: 'tiktok', label: 'TikTok', group: 'video', icon: 'brand-tiktok', color: 'neutral' },
+  { value: 'instagram', label: 'Instagram', group: 'social', icon: 'brand-instagram', color: '#ff0069' },
+  { value: 'threads', label: 'Threads', group: 'social', icon: 'brand-threads', color: 'neutral' },
+  { value: 'x', label: 'X (Twitter)', group: 'social', icon: 'brand-x', color: 'neutral' },
+  { value: 'facebook', label: 'Facebook', group: 'social', icon: 'brand-facebook', color: '#0866ff' },
+  { value: 'discord', label: 'Discord', group: 'messaging', icon: 'brand-discord', color: '#5865f2' },
+  { value: 'telegram', label: 'Telegram', group: 'messaging', icon: 'brand-telegram', color: '#26a5e4' },
+  { value: 'whatsapp', label: 'WhatsApp', group: 'messaging', icon: 'brand-whatsapp', color: '#25d366' },
+  { value: 'website', label: 'Situs web', group: 'other', icon: 'globe', color: 'accent' },
+  { value: 'other', label: 'Lainnya', group: 'other', icon: 'link', color: 'plain' },
+] as const satisfies readonly SocialPlatformDef[]
+
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number]['value']
+export const SOCIAL_PLATFORM_VALUES = SOCIAL_PLATFORMS.map(p => p.value) as [SocialPlatform, ...SocialPlatform[]]
+
+/** Label opsi di admin, mis. "Profesional · Kaggle". */
+export const socialAdminLabel = (p: SocialPlatformDef) => `${SOCIAL_GROUPS[p.group]} · ${p.label}`
+
+/**
+ * Platform pesan: URL-nya bisa berisi nomor telepon (wa.me/62…), jadi situs tidak menampilkan
+ * URL mentah sebagai teks dan tidak memasukkannya ke JSON-LD `sameAs`.
+ */
+export const isMessagingPlatform = (platform: string) =>
+  SOCIAL_PLATFORMS.some(p => p.value === platform && p.group === 'messaging')
+
+/** Sidebar hanya menampilkan sekian akun teratas; halaman Kontak menampilkan semuanya. */
+export const SIDEBAR_SOCIALS_MAX = 5
 export const EXPERIENCE_GROUPS = ['work', 'organization'] as const
 export const EXPERIENCE_TYPES = [
   'full_time', 'part_time', 'internship', 'freelance', 'contract',

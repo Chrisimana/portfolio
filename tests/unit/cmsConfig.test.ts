@@ -83,6 +83,24 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     expect(errors).toContainEqual(expect.stringContaining('blog.body: isi harus `required: false`'))
   })
 
+  it('opsi Platform media sosial harus sama persis dengan SOCIAL_PLATFORMS', () => {
+    const config = load()
+    const site = collection(config, 'settings').files!.find(f => f.name === 'site')!
+    const socials = field(site.fields!, 'socials')
+    const platform = field(socials.fields!, 'platform')
+    const options = platform.options as Array<{ label: string, value: string }>
+    // Tukar urutan dua opsi, ubah label, dan hapus hint "Lainnya".
+    ;[options[0], options[1]] = [options[1]!, options[0]!]
+    options[3]!.label = 'Kaggle'
+    options.pop()
+    field(socials.fields!, 'label').hint = 'Kosongkan untuk memakai nama platform.'
+    const errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('site.socials.platform: opsi ke-1 "github · Profesional · GitHub", seharusnya "linkedin · Profesional · LinkedIn"'))
+    expect(errors).toContainEqual(expect.stringContaining('opsi ke-4 "kaggle · Kaggle"'))
+    expect(errors).toContainEqual(expect.stringContaining('site.socials.platform: opsi kurang: other'))
+    expect(errors).toContainEqual(expect.stringContaining('site.socials.label: hint harus menyebut'))
+  })
+
   it('field Bidang (focusAreas) di Profil ikut dicek', () => {
     const config = load()
     const settings = collection(config, 'settings')

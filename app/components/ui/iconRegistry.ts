@@ -19,9 +19,7 @@ import {
   Clock,
   Database,
   Download,
-  Dribbble,
   ExternalLink,
-  Facebook,
   Figma,
   FileText,
   FolderKanban,
@@ -33,7 +31,6 @@ import {
   ImageOff,
   Images,
   Inbox,
-  Instagram,
   Languages,
   Laptop,
   Layers,
@@ -66,15 +63,14 @@ import {
   Target,
   TrendingUp,
   TriangleAlert,
-  Twitter,
   User,
   Users,
   X,
-  Youtube,
   ZoomIn,
   ZoomOut,
 } from 'lucide-vue-next'
 import type { Component } from 'vue'
+import { brandIcons } from './brandIcons'
 
 // Bukan `import * as` — hanya ikon yang benar-benar dipakai yang masuk bundle. Tambah entri saat benar-benar diperlukan.
 export const iconRegistry = {
@@ -98,9 +94,7 @@ export const iconRegistry = {
   'clock': Clock,
   'database': Database,
   'download': Download,
-  'dribbble': Dribbble,
   'external-link': ExternalLink,
-  'facebook': Facebook,
   'figma': Figma,
   'file-text': FileText,
   'folder-kanban': FolderKanban,
@@ -112,7 +106,6 @@ export const iconRegistry = {
   'image-off': ImageOff,
   'images': Images,
   'inbox': Inbox,
-  'instagram': Instagram,
   'languages': Languages,
   'laptop': Laptop,
   'layers': Layers,
@@ -145,13 +138,13 @@ export const iconRegistry = {
   'target': Target,
   'trending-up': TrendingUp,
   'triangle-alert': TriangleAlert,
-  'twitter': Twitter,
   'user': User,
   'users': Users,
   'x': X,
-  'youtube': Youtube,
   'zoom-in': ZoomIn,
   'zoom-out': ZoomOut,
+  // Ikon merek media sosial (Simple Icons), kunci `brand-<platform>`.
+  ...brandIcons,
 } satisfies Record<string, Component>
 
 export type IconName = keyof typeof iconRegistry

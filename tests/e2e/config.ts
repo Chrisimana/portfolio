@@ -25,3 +25,26 @@ export const FIXTURE_BLOG = [
     externalUrl: 'https://medium.com/@contoh/analisis-churn',
   },
 ] as const
+
+/**
+ * Media sosial fikstur (maks. 15, sesuai LIMITS.socialsMax), urut seperti di admin.
+ * Sengaja memuat warna sulit: terang (Kaggle, Hugging Face, Telegram, WhatsApp), hitam
+ * (GitHub, Medium, Steam), dan "Lainnya" dengan Teks tampilan sendiri.
+ */
+export const FIXTURE_SOCIALS = [
+  { platform: 'linkedin', url: 'https://www.linkedin.com/in/contoh', label: 'LinkedIn' },
+  { platform: 'github', url: 'https://github.com/contoh', label: 'GitHub' },
+  { platform: 'kaggle', url: 'https://www.kaggle.com/contoh', label: 'Kaggle' },
+  { platform: 'hugging-face', url: 'https://huggingface.co/contoh', label: 'Hugging Face' },
+  { platform: 'medium', url: 'https://medium.com/@contoh', label: 'Medium' },
+  { platform: 'artstation', url: 'https://www.artstation.com/contoh', label: 'ArtStation' },
+  { platform: 'flickr', url: 'https://www.flickr.com/photos/contoh', label: 'Flickr' },
+  { platform: 'sketchfab', url: 'https://sketchfab.com/contoh', label: 'Sketchfab' },
+  { platform: 'itch-io', url: 'https://contoh.itch.io', label: 'itch.io' },
+  { platform: 'steam', url: 'https://steamcommunity.com/id/contoh', label: 'Steam' },
+  { platform: 'youtube', url: 'https://www.youtube.com/@contoh', label: 'YouTube' },
+  { platform: 'x', url: 'https://x.com/contoh', label: 'X (Twitter)' },
+  { platform: 'telegram', url: 'https://t.me/contoh', label: 'Telegram' },
+  { platform: 'whatsapp', url: 'https://wa.me/6281200000000', label: 'WhatsApp' },
+  { platform: 'other', url: 'https://contoh.my.id/arsip', label: 'Arsip Tulisan', custom: true },
+] as const

@@ -1,33 +1,56 @@
 import type { IconName } from '~/components/ui/iconRegistry'
+import { SOCIAL_PLATFORMS } from '~~/shared/constants'
+import type { SocialPlatformDef } from '~~/shared/constants'
 
 export interface SocialMeta {
   icon: IconName
-  /**
-   * Warna latar ikon di kartu Kontak. Platform berwarna hitam/putih memakai
-   * token tema (`var(--fg)`) agar tetap terlihat di mode gelap.
-   */
+  /** Nama merek; kosong untuk Situs web/Lainnya (labelnya dari i18n). */
+  brand?: string
+  /** Warna latar kotak ikon di kartu Kontak. */
   color: string
   /** Warna ikon di atas `color`. */
   onColor: string
 }
 
-const NEUTRAL = { color: 'var(--fg)', onColor: 'var(--background)' }
 const WHITE = '#ffffff'
+const DARK = '#0f1e33'
 
-const META: Record<string, SocialMeta> = {
-  github: { icon: 'github', ...NEUTRAL },
-  linkedin: { icon: 'linkedin', color: '#0a66c2', onColor: WHITE },
-  instagram: { icon: 'instagram', color: '#e1306c', onColor: WHITE },
-  x: { icon: 'twitter', ...NEUTRAL },
-  youtube: { icon: 'youtube', color: '#ff0000', onColor: WHITE },
-  tiktok: { icon: 'at-sign', ...NEUTRAL },
-  facebook: { icon: 'facebook', color: '#0866ff', onColor: WHITE },
-  behance: { icon: 'link', color: '#1769ff', onColor: WHITE },
-  dribbble: { icon: 'dribbble', color: '#ea4c89', onColor: WHITE },
-  medium: { icon: 'at-sign', ...NEUTRAL },
-  website: { icon: 'globe', color: 'var(--accent)', onColor: 'var(--accent-contrast)' },
+function luminance(hex: string): number {
+  const n = Number.parseInt(hex.slice(1), 16)
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => {
+    const s = v / 255
+    return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+  }) as [number, number, number]
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
 }
 
+export function contrastRatio(a: string, b: string): number {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
+  return (hi + 0.05) / (lo + 0.05)
+}
+
+/**
+ * Ikon putih bila kontrasnya cukup (≥ 3:1, batas WCAG untuk elemen non-teks), selain itu ikon gelap.
+ * Mis. Kaggle (biru muda), Hugging Face (kuning), Telegram, dan WhatsApp memakai ikon gelap.
+ */
+export const onBrandColor = (hex: string) => (contrastRatio(hex, WHITE) >= 3 ? WHITE : DARK)
+
+function colors(color: SocialPlatformDef['color']): Pick<SocialMeta, 'color' | 'onColor'> {
+  switch (color) {
+    // Merek hitam: warna teks tema, jadi tetap kontras di mode gelap.
+    case 'neutral': return { color: 'var(--fg)', onColor: 'var(--background)' }
+    case 'accent': return { color: 'var(--accent)', onColor: 'var(--accent-contrast)' }
+    case 'plain': return { color: 'var(--surface-2)', onColor: 'var(--fg)' }
+    default: return { color, onColor: onBrandColor(color) }
+  }
+}
+
+const META = new Map<string, SocialMeta>(SOCIAL_PLATFORMS.map((p: SocialPlatformDef) => [p.value, {
+  icon: p.icon as IconName,
+  brand: p.group === 'other' ? undefined : p.label,
+  ...colors(p.color),
+}]))
+
 export function socialMeta(platform: string): SocialMeta {
-  return META[platform] ?? { icon: 'external-link', color: 'var(--accent)', onColor: 'var(--accent-contrast)' }
+  return META.get(platform) ?? META.get('other')!
 }

@@ -1,3 +1,4 @@
+import { isMessagingPlatform } from '~~/shared/constants'
 import type { Profile, SiteConfig } from '~~/types'
 
 /**
@@ -41,14 +42,22 @@ export function useSocialLinks() {
   const site = useSiteConfig()
   const { t } = useI18n()
   return computed(() =>
-    (site.value?.socials ?? []).map((social, index) => ({
-      key: `${social.platform}-${index}`,
-      platform: social.platform,
-      url: social.url,
-      ...socialMeta(social.platform),
-      label: social.label || t(`enums.social.${social.platform}`),
-      /** Teks kecil di kartu Kontak, mis. "github.com/nama". */
-      display: social.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''),
-    })),
+    (site.value?.socials ?? []).map((social, index) => {
+      const meta = socialMeta(social.platform)
+      return {
+        key: `${social.platform}-${index}`,
+        platform: social.platform,
+        url: social.url,
+        ...meta,
+        label: social.label || meta.brand || t(`enums.social.${social.platform}`),
+        /**
+         * Teks kecil di kartu Kontak, mis. "github.com/nama". Platform pesan (WhatsApp, Telegram,
+         * Discord) tidak menampilkan URL karena bisa berisi nomor telepon.
+         */
+        display: isMessagingPlatform(social.platform)
+          ? t('contactPage.messageHint')
+          : social.url.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''),
+      }
+    }),
   )
 }

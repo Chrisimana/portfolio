@@ -1,5 +1,6 @@
 import type { MaybeRefOrGetter } from 'vue'
 import type { ProjectItem, SiteConfig } from '~~/types'
+import { isMessagingPlatform } from '~~/shared/constants'
 import { projectSortDate } from '~~/shared/project'
 import { withBase } from 'ufo'
 
@@ -12,7 +13,9 @@ function abs(path: string, siteUrl: string): string {
 }
 
 export function personNode(site: SiteConfig, homeUrl: string, roles: readonly string[] = []): JsonLdNode {
+  // Tautan pesan (wa.me/62…) bukan profil, dan bisa berisi nomor telepon.
   const sameAs = (site.socials ?? [])
+    .filter(social => !isMessagingPlatform(social.platform))
     .map(social => social.url?.trim())
     .filter(Boolean)
 

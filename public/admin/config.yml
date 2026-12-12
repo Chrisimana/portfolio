@@ -112,27 +112,50 @@ collections:
               - name: platform
                 label: Platform
                 widget: select
-                default: github
+                default: linkedin
+                hint: Urutan di daftar = urutan ikon di sidebar. Taruh akun profesional paling atas.
                 options:
-                  - { label: GitHub, value: github }
-                  - { label: LinkedIn, value: linkedin }
-                  - { label: Instagram, value: instagram }
-                  - { label: X (Twitter), value: x }
-                  - { label: YouTube, value: youtube }
-                  - { label: TikTok, value: tiktok }
-                  - { label: Facebook, value: facebook }
-                  - { label: Behance, value: behance }
-                  - { label: Dribbble, value: dribbble }
-                  - { label: Medium, value: medium }
-                  - { label: Situs web, value: website }
-                  - { label: Lainnya, value: other }
-              - { name: url, label: URL, widget: string, hint: 'Lengkap dengan https://' }
+                  - { label: 'Profesional · LinkedIn', value: linkedin }
+                  - { label: 'Profesional · GitHub', value: github }
+                  - { label: 'Profesional · GitLab', value: gitlab }
+                  - { label: 'Profesional · Kaggle', value: kaggle }
+                  - { label: 'Profesional · Hugging Face', value: hugging-face }
+                  - { label: 'Menulis · Medium', value: medium }
+                  - { label: 'Menulis · Dev.to', value: dev-to }
+                  - { label: 'Menulis · Hashnode', value: hashnode }
+                  - { label: 'Menulis · Substack', value: substack }
+                  - { label: 'Menulis · Wattpad', value: wattpad }
+                  - { label: 'Desain, seni, dan foto · Behance', value: behance }
+                  - { label: 'Desain, seni, dan foto · Dribbble', value: dribbble }
+                  - { label: 'Desain, seni, dan foto · ArtStation', value: artstation }
+                  - { label: 'Desain, seni, dan foto · DeviantArt', value: deviantart }
+                  - { label: 'Desain, seni, dan foto · Pixiv', value: pixiv }
+                  - { label: 'Desain, seni, dan foto · Flickr', value: flickr }
+                  - { label: '3D · Sketchfab', value: sketchfab }
+                  - { label: 'Game · itch.io', value: itch-io }
+                  - { label: 'Game · Steam', value: steam }
+                  - { label: 'Game · Twitch', value: twitch }
+                  - { label: 'Video · YouTube', value: youtube }
+                  - { label: 'Video · TikTok', value: tiktok }
+                  - { label: 'Sosial · Instagram', value: instagram }
+                  - { label: 'Sosial · Threads', value: threads }
+                  - { label: 'Sosial · X (Twitter)', value: x }
+                  - { label: 'Sosial · Facebook', value: facebook }
+                  - { label: 'Pesan · Discord', value: discord }
+                  - { label: 'Pesan · Telegram', value: telegram }
+                  - { label: 'Pesan · WhatsApp', value: whatsapp }
+                  - { label: 'Lainnya · Situs web', value: website }
+                  - { label: 'Lainnya · Lainnya', value: other }
+              - name: url
+                label: URL
+                widget: string
+                hint: 'Wajib https://. WhatsApp: https://wa.me/62812xxxxxxx (tanpa + dan spasi). Telegram: https://t.me/username.'
               - name: label
                 label: Teks tampilan
                 widget: string
                 required: false
                 maxlength: 40
-                hint: Kosongkan untuk memakai nama platform.
+                hint: 'Kosongkan untuk memakai nama platform. WAJIB diisi bila Platform = Lainnya, mis. "Portofolio lama". Nomor WhatsApp tidak pernah ditampilkan, kecuali kamu tulis sendiri di sini.'
           - name: workModes
             label: Mode kerja yang bersedia
             widget: select

@@ -14,6 +14,8 @@ import {
   PROJECT_DETAIL_KEYS,
   PROJECT_LINKS,
   PROJECT_SUBCATEGORIES,
+  SOCIAL_PLATFORMS,
+  socialAdminLabel,
   type ProjectCategoryValue,
 } from '../../shared/constants.ts'
 import { projectBodyTemplate } from '../../shared/project-templates.ts'
@@ -52,6 +54,7 @@ export interface CmsField {
   min?: number
   max?: number
   default?: unknown
+  hint?: string
 }
 
 export interface CmsCollection {
@@ -69,6 +72,29 @@ export interface CmsConfig {
   media_folder?: string
   public_folder?: string
   collections?: CmsCollection[]
+}
+
+/**
+ * Opsi Platform media sosial harus sama persis dengan SOCIAL_PLATFORMS: nilai, label
+ * ("Grup · Merek"), dan urutan. Hint wajib menjelaskan aturan "Lainnya" karena admin
+ * tidak bisa mewajibkan field secara bersyarat.
+ */
+function checkSocialPlatforms(errors: string[], fields: CmsField[]): void {
+  const socials = fields.find(f => f.name === 'socials')
+  const platform = socials?.fields?.find(f => f.name === 'platform')
+  const label = socials?.fields?.find(f => f.name === 'label')
+  if (!platform) return
+  const actual = (platform.options ?? []).map(o => (typeof o === 'string' ? `${o} · ${o}` : `${o.value} · ${o.label}`))
+  const expected = SOCIAL_PLATFORMS.map(p => `${p.value} · ${socialAdminLabel(p)}`)
+  actual.forEach((option, i) => {
+    if (option !== expected[i]) errors.push(`site.socials.platform: opsi ke-${i + 1} "${option}", seharusnya "${expected[i] ?? '(tidak ada)'}" (urutan & label mengikuti SOCIAL_PLATFORMS)`)
+  })
+  if (expected.length > actual.length) {
+    errors.push(`site.socials.platform: opsi kurang: ${expected.slice(actual.length).join(', ')}`)
+  }
+  if (label && !/lainnya/i.test(label.hint ?? '')) {
+    errors.push('site.socials.label: hint harus menyebut bahwa Teks tampilan wajib diisi bila Platform = Lainnya')
+  }
 }
 
 /** Koleksi CMS (atau `koleksi.file`) → schema zod yang harus dipatuhi. */
@@ -390,6 +416,7 @@ export function checkCmsConfig(config: CmsConfig, expected: string[] = Object.ke
           errors.push('blog.body: isi harus `required: false` agar artikel eksternal bisa disimpan tanpa isi')
         }
       }
+      if (key === 'settings.site') checkSocialPlatforms(errors, entry.fields ?? [])
     }
   }
 

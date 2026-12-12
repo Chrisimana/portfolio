@@ -18,7 +18,7 @@ import {
   PROJECT_STATUSES,
   PROJECT_SUBCATEGORIES,
   PROJECT_TYPES,
-  SOCIAL_PLATFORMS,
+  SOCIAL_PLATFORM_VALUES,
   TECH_CATEGORIES,
   WORK_MODES,
 } from './constants.ts'
@@ -104,10 +104,18 @@ const endMessage = { message: 'tanggal selesai tidak boleh sebelum tanggal mulai
 /* ---------- Pengaturan situs (content/settings/site.json, tanpa terjemahan) ---------- */
 
 export const socialLinkSchema = z.object({
-  platform: z.enum(SOCIAL_PLATFORMS),
-  url: httpUrl,
-  /** Teks tampilan; kosong = nama platform. */
+  platform: z.enum(SOCIAL_PLATFORM_VALUES),
+  url: httpsUrl,
+  /** Teks tampilan; kosong = nama platform. Wajib bila platform = Lainnya. */
   label: emptyToUndefined(trimmed.max(40)),
+}).superRefine((link, ctx) => {
+  if (link.platform === 'other' && !link.label) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['label'],
+      message: 'wajib diisi bila platform = Lainnya (nama situsnya tidak bisa ditebak)',
+    })
+  }
 })
 
 export const navigationSchema = z.object({

@@ -9,15 +9,18 @@
   "socials": [
     {
       "platform": "github",
-      "url": "https://github.com/Chrisimana"
+      "url": "https://github.com/Chrisimana",
+      "label": ""
     },
     {
       "platform": "linkedin",
-      "url": "https://www.linkedin.com/in/christian-imanuel-admojo-a78102324/"
+      "url": "https://www.linkedin.com/in/christian-imanuel-admojo-a78102324/",
+      "label": ""
     },
     {
       "platform": "instagram",
-      "url": "https://www.instagram.com/chrisimana/"
+      "url": "https://www.instagram.com/chrisimana/",
+      "label": ""
     }
   ],
   "workModes": [],
@@ -27,7 +30,7 @@
     "projects": true,
     "achievements": true,
     "contact": true,
-    "blog": false
+    "blog": true
   },
   "seo": {
     "ogImage": "/og-default.png"

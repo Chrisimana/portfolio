@@ -12,8 +12,8 @@ technologies: []
 published: true
 ---
 
-• Building relationships and communication among organization members to support strategic collaboration
+• Building relationships and communication among organization members to support strategic collaboration.
 
-• Facilitating the dissemination of information regarding external activities to members
+• Facilitating the dissemination of information regarding external activities to members.
 
-• Serving as the person in charge of Comparative Studies and Alumni Experience-Sharing Sessions within the External Relations Department
+• Serving as the person in charge of Comparative Studies and Alumni Experience-Sharing Sessions within the External Relations Department.

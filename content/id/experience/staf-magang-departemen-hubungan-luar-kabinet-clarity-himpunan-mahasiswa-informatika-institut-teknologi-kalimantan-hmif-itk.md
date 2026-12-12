@@ -12,10 +12,8 @@ technologies: []
 published: true
 ---
 
-• Membangun hubungan dan komunikasi di antara anggota organisasi untuk mendukung kolaborasi strategis
+• Membangun hubungan dan komunikasi di antara anggota organisasi untuk mendukung kolaborasi strategis.
 
+• Mendukung penyebaran informasi mengenai kegiatan eksternal kepada para anggota.
 
-• Mendukung penyebaran informasi mengenai kegiatan eksternal kepada para anggota
-
-
-• Terdaftar sebagai penanggung jawab Studi Perbandingan dan Sesi Pertukaran Pengalaman Alumni di Departemen Hubungan Eksternal
+• Terdaftar sebagai penanggung jawab Studi Perbandingan dan Sesi Pertukaran Pengalaman Alumni di Departemen Hubungan Eksternal.

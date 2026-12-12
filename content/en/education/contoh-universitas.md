@@ -1,12 +1,11 @@
 ---
-institution: "Example — Nusantara University"
-degree: "Bachelor's Degree"
-major: "Example Study Program"
-location: "Balikpapan"
-logo: /uploads/education/contoh-logo-1.webp
-gpa: "3,80 / 4,00"
-start: 2023-08-01
+institution: Institut Teknologi Kalimantan
+logo: /uploads/education/Logo ITK.webp
+degree: Bachelor's Degree
+major: Informatics
+gpa: 3,30 / 4,00
+start: 2024-08-19
+end: ''
+location: Balikpapan
 published: true
 ---
-
-This is an example entry. An empty end date means it is ongoing.

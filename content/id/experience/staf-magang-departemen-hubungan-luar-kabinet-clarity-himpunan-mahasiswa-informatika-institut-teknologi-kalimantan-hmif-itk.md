@@ -1,6 +1,6 @@
 ---
-position: Staf Magang, Departemen Hubungan Luar, Kabinet Clarity
-organization: Himpunan Mahasiswa Informatika Institut Teknologi Kalimantan (HMIF ITK)
+position: Staf Magang Departemen Hubungan Luar
+organization: HMIF ITK
 logo: /uploads/experience/logo-hmif-itk.webp
 location: Balikpapan
 group: organization

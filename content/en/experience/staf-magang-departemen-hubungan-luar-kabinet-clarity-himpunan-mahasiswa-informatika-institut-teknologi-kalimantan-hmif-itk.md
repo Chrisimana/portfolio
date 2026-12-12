@@ -1,6 +1,6 @@
 ---
-position: Intern, External Relations Department, Clarity Cabinet
-organization: Informatics Student Association of the Kalimantan Institute of Technology (HMIF ITK)
+position: Intern, External Relations Department
+organization: HMIF ITK
 logo: /uploads/experience/logo-hmif-itk.webp
 location: Balikpapan
 group: organization

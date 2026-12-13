@@ -1,9 +1,0 @@
-{
-  "slug": "jupyter",
-  "name": "Jupyter",
-  "category": "Tools",
-  "url": "https://jupyter.org",
-  "main": false,
-  "order": 520,
-  "visible": false
-}

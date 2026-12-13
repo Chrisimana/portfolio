@@ -1,9 +1,0 @@
-{
-  "slug": "postgresql",
-  "name": "PostgreSQL",
-  "category": "Database",
-  "url": "https://www.postgresql.org",
-  "main": false,
-  "order": 550,
-  "visible": false
-}

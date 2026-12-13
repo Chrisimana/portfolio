@@ -1,9 +1,0 @@
-{
-  "slug": "scikit-learn",
-  "name": "scikit-learn",
-  "category": "Data/AI",
-  "url": "https://scikit-learn.org",
-  "main": false,
-  "order": 530,
-  "visible": false
-}

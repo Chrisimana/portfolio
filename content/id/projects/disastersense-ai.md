@@ -58,22 +58,13 @@ seo:
   description: Sistem peringatan dini bencana yang menghitung tingkat risiko secara otomatis dari data cuaca real-time berbasis lokasi.
 ---
 
-\## Ringkasan
-
+## Ringkasan
 DisasterSense AI adalah aplikasi web peringatan dini bencana yang membantu masyarakat Indonesia mempersiapkan diri menghadapi bencana alam. Aplikasi ini menganalisis data cuaca real-time sesuai lokasi pengguna, lalu menghitung tingkat risiko secara otomatis dan memberikan rekomendasi tindakan yang mudah dipahami.
-
-\## Peran Saya
-
+## Peran Saya
 Saya mengerjakan proyek ini secara mandiri untuk lomba IDCamp 2025 Developer Challenge: merancang alur data dari lokasi hingga notifikasi, membangun antarmuka React dan TypeScript, mengintegrasikan peta Leaflet, menulis mesin kalkulasi risiko, menyusun konten edukasi 11 jenis bencana, serta menulis unit test dan property-based test untuk semua service.
-
-\## Tantangan & Solusi
-
-\- \*\*Menentukan ambang risiko dari data cuaca mentah.\*\* Saya memakai aturan ambang yang transparan dan mudah dijelaskan: curah hujan di atas 50 mm/jam atau angin di atas 70 km/jam berarti Bahaya, rentang menengah berarti Waspada.
-
-\- \*\*Izin lokasi ditolak pengguna.\*\* Saya menyediakan input manual berupa nama kota atau koordinat, lengkap dengan reverse geocoding, sehingga alurnya tetap mulus.
-
-\- \*\*API cuaca tidak tersedia.\*\* Aplikasi menampilkan data terakhir yang berhasil diambil dengan penanda bahwa data tersebut lama, jadi pengguna tidak melihat layar kosong.
-
-\## Yang Saya Pelajari
-
+## Tantangan & Solusi
+- **Menentukan ambang risiko dari data cuaca mentah.** Saya memakai aturan ambang yang transparan dan mudah dijelaskan: curah hujan di atas 50 mm/jam atau angin di atas 70 km/jam berarti Bahaya, rentang menengah berarti Waspada.
+- **Izin lokasi ditolak pengguna.** Saya menyediakan input manual berupa nama kota atau koordinat, lengkap dengan reverse geocoding, sehingga alurnya tetap mulus.
+- **API cuaca tidak tersedia.** Aplikasi menampilkan data terakhir yang berhasil diambil dengan penanda bahwa data tersebut lama, jadi pengguna tidak melihat layar kosong.
+## Yang Saya Pelajari
 Proyek ini memperkuat pemahaman saya tentang state management minimal dengan Zustand, pola fallback data saat API gagal, dan property-based testing dengan fast-check untuk memastikan logika risiko selalu menghasilkan status yang valid.

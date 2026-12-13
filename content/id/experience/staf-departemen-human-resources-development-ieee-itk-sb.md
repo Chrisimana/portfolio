@@ -1,7 +1,7 @@
 ---
 position: Staf Departemen Human Resources Development
 organization: IEEE ITK SB
-logo: /uploads/experience/IEEE ITK SB.webp
+logo: ''
 location: Balikpapan
 group: organization
 type: organization

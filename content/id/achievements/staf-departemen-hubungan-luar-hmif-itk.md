@@ -1,5 +1,5 @@
 ---
-title: Staf Departemen Hubungan Luar HMIF ITK
+title: Staf Departemen Hubungan Luar
 type: certificate
 issuer: HMIF ITK
 category: other

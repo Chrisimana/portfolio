@@ -299,7 +299,6 @@ collections:
           - { label: Data/AI, value: Data/AI }
           - { label: Alat, value: Tools }
       - { name: logo, label: Logo, widget: image, required: false, hint: SVG atau WebP. Kosongkan untuk ubin inisial. }
-      - { name: url, label: Situs resmi, widget: string, required: false }
       - { name: main, label: Keahlian utama, widget: boolean, default: false, hint: Tampil di bagian "Keahlian" Beranda. }
       - { name: visible, label: Tampilkan di situs, widget: boolean, default: true, hint: Matikan untuk menyembunyikan tanpa merusak proyek yang merujuknya. }
 

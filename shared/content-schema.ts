@@ -191,13 +191,13 @@ export const technologySchema = z.object({
   category: z.enum(TECH_CATEGORIES),
   /** Logo SVG/WebP. Kosong = ubin inisial. */
   logo: emptyToUndefined(publicAssetPath),
-  url: emptyToUndefined(httpUrl),
   /** Tampil di "Keahlian" Beranda. */
   main: z.boolean().default(false),
   /*
-   * Tidak ada field `order`: teknologi selalu diurutkan abjad menurut nama di situs
-   * (app/utils/techSort.ts). File lama yang masih punya `order` tetap lolos karena
-   * z.object membuang key yang tidak dikenal.
+   * Tidak ada field `order` dan `url` ("Situs resmi"): teknologi selalu diurutkan abjad
+   * menurut nama (app/utils/techSort.ts), dan tautan situs resmi tidak ditampilkan di mana pun.
+   * File lama yang masih punya kedua field itu tetap lolos karena z.object membuang key yang
+   * tidak dikenal (nilainya tidak divalidasi).
    */
   /** false = disembunyikan dari situs, tapi tetap bisa direferensikan proyek. */
   visible: z.boolean().default(true),

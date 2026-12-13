@@ -28,13 +28,20 @@ describe('sortTechByName', () => {
   })
 })
 
-describe('technologySchema tanpa field order', () => {
+describe('technologySchema tanpa field order dan url (Situs resmi)', () => {
   const base = { slug: 'nodejs', name: 'Node.js', category: 'Backend' }
 
   it('data lama yang masih punya order tetap lolos, dan order dibuang', () => {
     const parsed = technologySchema.parse({ ...base, order: 7 })
     expect(parsed).not.toHaveProperty('order')
     expect(technologySchema.safeParse({ ...base, order: 'bukan angka' }).success).toBe(true)
+  })
+
+  it('data lama yang masih punya url (Situs resmi) tetap lolos, dan url dibuang', () => {
+    expect(technologySchema.parse({ ...base, url: 'https://nodejs.org' })).not.toHaveProperty('url')
+    // Nilai lama yang tidak valid pun tidak membuat validasi gagal.
+    expect(technologySchema.safeParse({ ...base, url: 'bukan-url' }).success).toBe(true)
+    expect(technologySchema.safeParse({ ...base, url: '' }).success).toBe(true)
   })
 
   it('data baru tanpa order lolos', () => {

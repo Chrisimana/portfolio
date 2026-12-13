@@ -171,15 +171,20 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     expect(checkCmsConfig(config)).toContainEqual(expect.stringContaining('focusAreas: field ada di schema zod'))
   })
 
-  it('Teknologi tanpa field Urutan; daftar admin default urut nama', () => {
+  it('Teknologi tanpa field Urutan dan Situs resmi; daftar admin default urut nama', () => {
     const tech = collection(load(), 'technologies')
-    expect(tech.fields!.map(f => f.name)).not.toContain('order')
+    expect(tech.fields!.map(f => f.name)).toEqual(['name', 'slug', 'category', 'logo', 'main', 'visible'])
     expect(tech.sortable_fields).toMatchObject({ default: { field: 'name' } })
 
     // Field `order` dikembalikan ke form: schema tidak mengenalnya lagi.
     const withOrder = load()
     collection(withOrder, 'technologies').fields!.push({ name: 'order', widget: 'number' })
     expect(checkCmsConfig(withOrder)).toEqual(['technologies.order: field ada di form tetapi tidak dikenal schema zod'])
+
+    // Begitu juga field `url` (Situs resmi).
+    const withUrl = load()
+    collection(withUrl, 'technologies').fields!.push({ name: 'url', label: 'Situs resmi', widget: 'string', required: false })
+    expect(checkCmsConfig(withUrl)).toEqual(['technologies.url: field ada di form tetapi tidak dikenal schema zod'])
   })
 
   it('pengurutan, filter, dan grup daftar admin hanya merujuk field yang ada', () => {

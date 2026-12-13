@@ -422,9 +422,10 @@ async function writeTechnologyFixtures(dir: string): Promise<void> {
   await rm(target, { recursive: true, force: true })
   await mkdir(target, { recursive: true })
   for (const [i, tech] of FIXTURE_TECHNOLOGIES.entries()) {
-    // `order` = field lama yang sudah dihapus dari schema; ditulis terbalik untuk membuktikan diabaikan.
+    // `order` dan `url` (Situs resmi) = field lama yang sudah dihapus dari schema; `order` ditulis
+    // terbalik dan `url` sengaja tidak valid untuk membuktikan keduanya diabaikan tanpa menggagalkan build.
     const order = FIXTURE_TECHNOLOGIES.length - i
-    await writeFile(join(target, `${tech.slug}.json`), JSON.stringify({ ...tech, order, visible: true }, null, 2))
+    await writeFile(join(target, `${tech.slug}.json`), JSON.stringify({ ...tech, order, url: 'bukan-url', visible: true }, null, 2))
   }
 }
 

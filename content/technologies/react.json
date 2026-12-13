@@ -1,0 +1,9 @@
+{
+  "name": "React",
+  "slug": "react",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/react.svg",
+  "url": "https://react.dev/",
+  "main": true,
+  "visible": true
+}

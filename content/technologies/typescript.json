@@ -1,0 +1,9 @@
+{
+  "name": "TypeScript",
+  "slug": "typescript",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/typescript.svg",
+  "url": "",
+  "main": true,
+  "visible": true
+}

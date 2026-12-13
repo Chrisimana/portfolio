@@ -53,7 +53,9 @@ web:
   endpoints: []
   database: Tanpa database (localStorage)
   impact: 'Pengguna bisa mengetahui estimasi risiko bencana di lokasinya beserta rekomendasi tindakan langsung dari browser, tanpa instalasi. Proyek ini dibuat untuk IDCamp 2025 Developer Challenge: Small Apps for Big Preparedness oleh Dicoding Indonesia, dan logika intinya diuji dengan unit test serta property-based test.'
-seo: null
+seo:
+  title: DisasterSense AI
+  description: Sistem peringatan dini bencana yang menghitung tingkat risiko secara otomatis dari data cuaca real-time berbasis lokasi.
 ---
 
 \## Ringkasan

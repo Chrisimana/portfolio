@@ -53,7 +53,9 @@ web:
   endpoints: []
   database: Tanpa database (localStorage)
   impact: 'Users can check the estimated disaster risk for their location, along with recommended actions, directly in the browser without installing anything. The project was built for the IDCamp 2025 Developer Challenge: Small Apps for Big Preparedness by Dicoding Indonesia, and its core logic is covered by unit tests and property-based tests.'
-seo: null
+seo:
+  title: DisasterSense AI
+  description: An early-warning web app that automatically estimates disaster risk from real-time, location-based weather data.
 ---
 
 \## Overview

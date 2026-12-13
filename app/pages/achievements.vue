@@ -10,7 +10,7 @@ const type = ref('all')
 const category = ref('all')
 const lightboxIndex = ref<number | null>(null)
 
-const sorted = computed(() => [...entries.value].sort((a, b) => b.item.issuedAt.localeCompare(a.item.issuedAt)))
+const sorted = computed(() => sortByDateDesc(entries.value, e => e.item.issuedAt))
 
 const searched = computed(() =>
   sorted.value.filter(({ item }) =>

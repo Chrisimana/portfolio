@@ -1,38 +1,53 @@
 <script setup lang="ts">
 import type { TabItem } from '~/components/ui/Tabs.vue'
 import { EXPERIENCE_GROUPS } from '~~/shared/constants'
+import type { ExperienceGroup } from '~~/shared/constants'
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
 const site = useSiteConfig()
 const { entries, status } = useLocalizedCollection('experience')
 
-/** Terbaru dulu: yang masih berjalan di atas, lalu menurut tanggal mulai. */
-const sorted = computed(() =>
-  [...entries.value].sort((a, b) => {
-    const endA = a.item.end ?? '9999-12-31'
-    const endB = b.item.end ?? '9999-12-31'
-    return endB.localeCompare(endA) || b.item.start.localeCompare(a.item.start)
-  }),
-)
+/** Terbaru dulu: yang masih berjalan di atas, lalu tanggal mulai terbaru (lihat utils/timeline). */
+const sorted = computed(() => sortNewestFirst(entries.value, e => e.item))
 
 const byGroup = computed(() =>
-  Object.fromEntries(EXPERIENCE_GROUPS.map(group => [group, sorted.value.filter(e => e.item.group === group)])),
+  Object.fromEntries(EXPERIENCE_GROUPS.map(group => [group, sorted.value.filter(e => e.item.group === group)])) as
+  Record<ExperienceGroup, typeof sorted.value>,
 )
 
+/** Hanya kelompok yang berisi; tab kosong tidak ditampilkan. */
+const groups = computed(() => EXPERIENCE_GROUPS.filter(group => byGroup.value[group].length))
+
 const tabs = computed<TabItem[]>(() =>
-  EXPERIENCE_GROUPS.map(group => ({
+  groups.value.map(group => ({
     id: group,
-    label: `${t(`enums.experienceGroup.${group}`)} (${byGroup.value[group]?.length ?? 0})`,
+    label: `${t(`enums.experienceGroup.${group}`)} (${byGroup.value[group].length})`,
   })),
 )
 
-// Buka tab pertama yang berisi.
-const activeTab = ref<string>(EXPERIENCE_GROUPS[0])
-watch(byGroup, (groups) => {
-  if (!groups[activeTab.value]?.length) {
-    activeTab.value = EXPERIENCE_GROUPS.find(g => groups[g]?.length) ?? EXPERIENCE_GROUPS[0]
-  }
-}, { immediate: true })
+/*
+ * Tab aktif DITURUNKAN dari data (computed), bukan di-set lewat watch: saat prerender data baru
+ * tersedia setelah setup, sehingga watch membuat HTML server menandai tab yang salah.
+ * `?tab=` dibaca setelah mount agar HTML prerender (tanpa query) dan hydration selalu sama.
+ * Tab yang diminta kosong/tidak dikenal → tab pertama yang berisi.
+ */
+const requested = ref<string>()
+onMounted(() => {
+  const tab = route.query.tab
+  if (typeof tab === 'string') requested.value = tab
+})
+const activeTab = computed<string>({
+  get: () => {
+    const wanted = requested.value
+    return wanted && (groups.value as string[]).includes(wanted) ? wanted : (groups.value[0] ?? EXPERIENCE_GROUPS[0])
+  },
+  set: (tab) => {
+    requested.value = tab
+    router.replace({ query: { ...route.query, tab } })
+  },
+})
 
 usePageSeo({
   title: () => t('experiencePage.title'),
@@ -66,20 +81,30 @@ usePageSeo({
       :description="t('experiencePage.emptyHint')"
     />
 
+    <ul
+      v-else-if="groups.length === 1"
+      class="space-y-4"
+    >
+      <!-- Hanya satu kelompok berisi: tanpa baris tab. -->
+      <li
+        v-for="entry in byGroup[groups[0]!]"
+        :key="entry.slug"
+      >
+        <ExperienceCard :item="entry.item" />
+      </li>
+    </ul>
+
     <Tabs
       v-else
       v-model="activeTab"
       :tabs="tabs"
     >
       <template
-        v-for="group in EXPERIENCE_GROUPS"
+        v-for="group in groups"
         :key="group"
         #[group]
       >
-        <ul
-          v-if="byGroup[group]?.length"
-          class="space-y-4"
-        >
+        <ul class="space-y-4">
           <li
             v-for="entry in byGroup[group]"
             :key="entry.slug"
@@ -87,11 +112,6 @@ usePageSeo({
             <ExperienceCard :item="entry.item" />
           </li>
         </ul>
-        <EmptyState
-          v-else
-          icon="briefcase"
-          :title="t('experiencePage.emptyGroup')"
-        />
       </template>
     </Tabs>
   </div>

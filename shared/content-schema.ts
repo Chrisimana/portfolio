@@ -9,6 +9,7 @@ import {
   DS_TASK_TYPES,
   EXPERIENCE_GROUPS,
   EXPERIENCE_TYPES,
+  PROGRAM_EXPERIENCE_TYPES,
   HTTP_METHODS,
   LIMITS,
   MOBILE_PLATFORMS,
@@ -453,6 +454,23 @@ export const experienceSchema = z
     published: z.boolean(),
   })
   .refine(endNotBeforeStart, endMessage)
+  .superRefine((entry, ctx) => {
+    const programType = (PROGRAM_EXPERIENCE_TYPES as readonly string[]).includes(entry.type)
+    if (entry.group === 'program' && !programType) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['type'],
+        message: `kelompok "Program & Pengabdian" hanya menerima tipe ${PROGRAM_EXPERIENCE_TYPES.join(' / ')}`,
+      })
+    }
+    if (entry.group !== 'program' && programType) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['type'],
+        message: `tipe "${entry.type}" hanya untuk kelompok "Program & Pengabdian" (group: program)`,
+      })
+    }
+  })
 
 /* ---------- Pendidikan (content/<locale>/education/<slug>.md) ---------- */
 

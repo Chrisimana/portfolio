@@ -48,6 +48,9 @@
   --warning: #92400e;
   --error: #b91c1c;
   --ring: #1e4e8c;
+  /* Latar kotak logo: terang di kedua tema agar logo transparan/berlatar putih tetap terbaca. */
+  --logo-bg: #ffffff;
+  --logo-border: #dce4ee;
 }
 
 [data-theme="dark"] {
@@ -67,6 +70,8 @@
   --warning: #fbbf24;
   --error: #f87171;
   --ring: #6cb4f7;
+  --logo-bg: #f4f7fb;
+  --logo-border: #2a4669;
 }
 
 @theme inline {
@@ -78,6 +83,8 @@
   --color-fg-muted: var(--fg-muted);
   --color-fg-subtle: var(--fg-subtle);
   --color-border: var(--border);
+  --color-logo-bg: var(--logo-bg);
+  --color-logo-border: var(--logo-border);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
   --color-accent-soft: var(--accent-soft);
@@ -204,6 +211,14 @@
 }
 
 /* Lebar dan padding kiri-kanan kontainer halaman (dipakai <main> dan footer). */
+/* Bisa digeser (sentuh, trackpad, keyboard) tanpa scrollbar yang terlihat. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 @utility page-container {
   width: 100%;
   max-width: var(--content-max);

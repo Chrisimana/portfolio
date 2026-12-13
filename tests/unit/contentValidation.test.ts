@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -10,6 +10,32 @@ const run = promisify(execFile)
 const root = fileURLToPath(new URL('../..', import.meta.url))
 const validateScript = join(root, 'scripts/validate.ts')
 
+/**
+ * Proyek uji milik test sendiri. Konten nyata berubah lewat admin (proyek bisa dihapus semua),
+ * jadi test yang merusak data proyek memakai berkas ini, bukan proyek sungguhan.
+ */
+const TEST_PROJECT = 'content/id/projects/uji-validasi.md'
+const testProject = (technologies = '[uji-teknologi]') => [
+  '---',
+  'title: Proyek Uji Validasi',
+  'shortDescription: Deskripsi singkat proyek uji.',
+  'category: other',
+  'subcategory: Uji',
+  'projectType: personal',
+  'status: COMPLETED',
+  'start: 2025-01-01',
+  'end: 2025-02-01',
+  'published: true',
+  'cover:',
+  '  src: /uploads/projects/uji-validasi/cover.webp',
+  '  alt: Sampul proyek uji',
+  `technologies: ${technologies}`,
+  '---',
+  '',
+  'Isi proyek uji.',
+  '',
+].join('\n')
+
 describe('validasi konten', () => {
   let sandbox: string
 
@@ -17,6 +43,15 @@ describe('validasi konten', () => {
     sandbox = await mkdtemp(join(tmpdir(), 'portofolio-content-'))
     await cp(join(root, 'content'), join(sandbox, 'content'), { recursive: true })
     await cp(join(root, 'public'), join(sandbox, 'public'), { recursive: true })
+    await mkdir(join(sandbox, 'content/id/projects'), { recursive: true })
+    await mkdir(join(sandbox, 'public/uploads/projects/uji-validasi'), { recursive: true })
+    await cp(join(root, 'public/og-default.png'), join(sandbox, 'public/uploads/projects/uji-validasi/cover.webp'))
+    await writeFile(join(sandbox, TEST_PROJECT), testProject())
+    // Teknologi uji: proyek wajib merujuk minimal satu teknologi, dan koleksinya bisa kosong.
+    await mkdir(join(sandbox, 'content/technologies'), { recursive: true })
+    await writeFile(join(sandbox, 'content/technologies/uji-teknologi.json'), JSON.stringify({
+      slug: 'uji-teknologi', name: 'Uji Teknologi', category: 'Tools', main: false, order: 0, visible: true,
+    }))
   })
   afterAll(async () => {
     await rm(sandbox, { recursive: true, force: true })
@@ -33,13 +68,13 @@ describe('validasi konten', () => {
   })
 
   it('validate MENGGAGALKAN (exit 1) dengan pesan Bahasa Indonesia saat field dirusak', async () => {
-    const target = join(sandbox, 'content/id/projects/saferoute.md')
+    const target = join(sandbox, TEST_PROJECT)
     const original = await readFile(target, 'utf8')
     await writeFile(target, original.replace(/^category:.*$/m, 'category: WEBSITE'))
     try {
       const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
       expect(err).toMatchObject({ code: 1 })
-      expect(err.stdout).toContain('content/id/projects/saferoute.md')
+      expect(err.stdout).toContain(TEST_PROJECT)
       expect(err.stdout).toContain('category: nilai "WEBSITE" tidak dikenal')
     }
     finally {
@@ -66,9 +101,12 @@ describe('validasi konten', () => {
   })
 
   it('field wajib yang hilang dilaporkan sebagai "wajib diisi"', async () => {
-    const target = join(sandbox, 'content/id/experience/contoh-magang-front-end.md')
+    // Entri pengalaman mana pun: isi content/ diubah lewat admin, jadi jangan bergantung pada nama file.
+    const dir = join(sandbox, 'content/id/experience')
+    const file = (await readdir(dir)).find(name => name.endsWith('.md'))!
+    const target = join(dir, file)
     const original = await readFile(target, 'utf8')
-    await writeFile(target, original.replace(/^organization:.*\n/m, ''))
+    await writeFile(target, original.replace(/^organization:.*\r?\n/m, ''))
     try {
       const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
       expect(err).toMatchObject({ code: 1 })
@@ -80,9 +118,9 @@ describe('validasi konten', () => {
   })
 
   it('referensi teknologi yang tidak ada menggagalkan validasi', async () => {
-    const target = join(sandbox, 'content/id/projects/saferoute.md')
+    const target = join(sandbox, TEST_PROJECT)
     const original = await readFile(target, 'utf8')
-    await writeFile(target, original.replace(/^technologies: \[/m, 'technologies: [teknologi-fiktif, '))
+    await writeFile(target, testProject('[uji-teknologi, teknologi-fiktif]'))
     try {
       const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
       expect(err).toMatchObject({ code: 1 })
@@ -96,6 +134,8 @@ describe('validasi konten', () => {
   it('blog: isi kosong hanya boleh untuk artikel eksternal (Link eksternal diisi)', async () => {
     const target = join(sandbox, 'content/id/blog/uji-isi-kosong.md')
     const frontmatter = 'title: Uji\ndate: 2025-01-01\nsummary: Ringkasan.\npublished: true\n'
+    // Folder blog bisa belum ada bila belum ada artikel.
+    await mkdir(join(sandbox, 'content/id/blog'), { recursive: true })
     try {
       await writeFile(target, `---\n${frontmatter}---\n`)
       const err = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)

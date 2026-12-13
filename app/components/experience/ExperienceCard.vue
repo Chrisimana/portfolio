@@ -18,26 +18,10 @@ const hasDetail = computed(() => hasBody.value || technologies.value.length > 0)
 <template>
   <article class="border border-border bg-surface p-5 shadow-[var(--shadow-sm)] rounded-[var(--radius-lg)] sm:p-6">
     <div class="flex gap-4">
-      <NuxtImg
-        v-if="item.logo"
+      <LogoTile
         :src="item.logo"
-        alt=""
-        width="56"
-        height="56"
-        densities="x1 x2"
-        loading="lazy"
-        class="size-14 shrink-0 border border-border bg-surface-2 object-contain p-1 rounded-[var(--radius-md)]"
+        icon="building-2"
       />
-      <span
-        v-else
-        aria-hidden="true"
-        class="inline-flex size-14 shrink-0 items-center justify-center bg-accent-soft text-accent rounded-[var(--radius-md)]"
-      >
-        <Icon
-          name="building-2"
-          :size="24"
-        />
-      </span>
 
       <div class="min-w-0 flex-1">
         <h3 class="type-h3">

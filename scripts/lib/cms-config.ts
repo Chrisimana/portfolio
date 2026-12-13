@@ -10,6 +10,7 @@ import {
   technologySchema,
 } from '../../shared/content-schema.ts'
 import {
+  LIMITS,
   PROJECT_CATEGORIES,
   PROJECT_DETAIL_KEYS,
   PROJECT_LINKS,
@@ -69,6 +70,8 @@ export interface CmsCollection {
 }
 
 export interface CmsConfig {
+  /** Opsi slug global Sveltia; berlaku untuk semua koleksi folder. */
+  slug?: { maxlength?: number, trim?: boolean, [key: string]: unknown }
   media_folder?: string
   public_folder?: string
   collections?: CmsCollection[]
@@ -383,6 +386,12 @@ export function checkCmsConfig(config: CmsConfig, expected: string[] = Object.ke
   const errors: string[] = []
   checkMedia(errors, 'config', config)
 
+  // Nama file entri dibuat dari judul. Sveltia hanya punya batas panjang slug di tingkat atas
+  // (`slug.maxlength`), jadi setiap koleksi folder bergantung pada nilai itu.
+  const slugOptions = config.slug ?? {}
+  const slugLimited = slugOptions.maxlength !== undefined && slugOptions.maxlength <= LIMITS.slugMax
+  if (slugOptions.trim === false) errors.push('slug.trim: jangan `false`; slug yang dipotong bisa berakhir dengan "-"')
+
   const seen = new Set<string>()
   for (const collection of config.collections ?? []) {
     checkMedia(errors, collection.name, collection)
@@ -396,6 +405,9 @@ export function checkCmsConfig(config: CmsConfig, expected: string[] = Object.ke
       if (entry !== collection) checkMedia(errors, key, entry)
       if (collection.folder && !collection.folder.startsWith('content/')) {
         errors.push(`${key}: folder "${collection.folder}" harus di bawah content/`)
+      }
+      if (collection.folder && !slugLimited) {
+        errors.push(`${key}: nama file dari judul bisa melebihi ${LIMITS.slugMax} karakter; set \`slug.maxlength: ${LIMITS.slugMax}\` di tingkat atas config.yml`)
       }
       if ('file' in entry && !String(entry.file).startsWith('content/')) {
         errors.push(`${key}: file "${String(entry.file)}" harus di bawah content/`)

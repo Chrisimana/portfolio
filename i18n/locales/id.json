@@ -244,13 +244,12 @@
   },
   "experiencePage": {
     "title": "Pengalaman",
-    "subtitle": "Pengalaman kerja, magang, organisasi, dan kepanitiaan.",
+    "subtitle": "Pengalaman kerja, magang, organisasi, kepanitiaan, serta program dan pengabdian masyarakat.",
     "empty": "Belum ada pengalaman yang ditambahkan.",
     "emptyHint": "Data pengalaman akan tampil di sini setelah ditambahkan.",
     "showDetail": "Tampilkan detail",
     "hideDetail": "Sembunyikan detail",
-    "technologies": "Teknologi",
-    "emptyGroup": "Belum ada entri di kategori ini."
+    "technologies": "Teknologi"
   },
   "achievementsPage": {
     "title": "Pencapaian",
@@ -314,7 +313,8 @@
     },
     "experienceGroup": {
       "work": "Kerja / Magang",
-      "organization": "Organisasi / Kepanitiaan"
+      "organization": "Organisasi / Kepanitiaan",
+      "program": "Program & Pengabdian"
     },
     "experienceType": {
       "full_time": "Penuh waktu",
@@ -324,7 +324,9 @@
       "contract": "Kontrak",
       "organization": "Organisasi",
       "committee": "Kepanitiaan",
-      "volunteer": "Relawan"
+      "volunteer": "Relawan",
+      "bootcamp": "Bootcamp",
+      "community_service": "Pengabdian Masyarakat"
     },
     "achievementType": {
       "certificate": "Sertifikat",

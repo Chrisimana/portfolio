@@ -47,9 +47,14 @@ function onKeydown(event: KeyboardEvent, index: number): void {
 
 <template>
   <div>
+    <!--
+      Geser horizontal di layar sempit, scrollbar disembunyikan. overflow-y harus eksplisit
+      hidden: overflow-x-auto saja membuat sumbu Y ikut "auto". Garis bawah memakai bayangan
+      inset (bukan border + margin negatif) agar tidak ada isi yang meluber 1px ke bawah.
+    -->
     <div
       role="tablist"
-      class="flex gap-1 overflow-x-auto border-b border-border"
+      class="scrollbar-none flex gap-1 overflow-x-auto overflow-y-hidden shadow-[inset_0_-1px_0_var(--border)]"
     >
       <button
         v-for="(tab, i) in tabs"
@@ -61,14 +66,14 @@ function onKeydown(event: KeyboardEvent, index: number): void {
         :aria-selected="active === tab.id"
         :aria-controls="`${uid}-panel-${tab.id}`"
         :tabindex="active === tab.id ? 0 : -1"
-        class="relative -mb-px shrink-0 px-3 py-2 text-sm font-medium transition-colors duration-150"
+        class="relative shrink-0 px-3 py-2 text-sm font-medium transition-colors duration-150 focus-visible:-outline-offset-2"
         :class="active === tab.id ? 'text-fg' : 'text-fg-subtle hover:text-fg-muted'"
         @click="active = tab.id"
         @keydown="onKeydown($event, i)"
       >
         {{ tab.label }}
         <span
-          class="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-accent transition-opacity duration-150"
+          class="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-accent transition-opacity duration-150"
           :class="active === tab.id ? 'opacity-100' : 'opacity-0'"
         />
       </button>

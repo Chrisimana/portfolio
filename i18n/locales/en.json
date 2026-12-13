@@ -244,13 +244,12 @@
   },
   "experiencePage": {
     "title": "Experience",
-    "subtitle": "Work, internships, organizations, and committees.",
+    "subtitle": "Work, internships, organizations, committees, programs, and community service.",
     "empty": "No experience added yet.",
     "emptyHint": "Experience entries will appear here once added.",
     "showDetail": "Show details",
     "hideDetail": "Hide details",
-    "technologies": "Technologies",
-    "emptyGroup": "No entries in this category yet."
+    "technologies": "Technologies"
   },
   "achievementsPage": {
     "title": "Achievements",
@@ -314,7 +313,8 @@
     },
     "experienceGroup": {
       "work": "Work / Internship",
-      "organization": "Organization / Committee"
+      "organization": "Organization / Committee",
+      "program": "Programs & Community Service"
     },
     "experienceType": {
       "full_time": "Full-time",
@@ -324,7 +324,9 @@
       "contract": "Contract",
       "organization": "Organization",
       "committee": "Committee",
-      "volunteer": "Volunteer"
+      "volunteer": "Volunteer",
+      "bootcamp": "Bootcamp",
+      "community_service": "Community Service"
     },
     "achievementType": {
       "certificate": "Certificate",

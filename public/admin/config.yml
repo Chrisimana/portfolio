@@ -42,10 +42,15 @@ site_url: https://chrisimana.pages.dev
 logo:
   src: /favicon.svg
 
+# Nama file entri dibuat dari judul saat entri PERTAMA KALI dibuat. Berlaku untuk semua
+# koleksi folder (Sveltia hanya mendukung opsi ini di tingkat atas). maxlength = LIMITS.slugMax
+# (scripts/validate.ts menggagalkan build di atas 80); trim membuang "-" di ujung.
 slug:
   encoding: ascii
   clean_accents: true
   sanitize_replacement: '-'
+  maxlength: 80
+  trim: true
 
 i18n:
   structure: multiple_folders
@@ -1281,10 +1286,11 @@ collections:
         widget: select
         i18n: duplicate
         default: work
-        hint: Menentukan tab tempat entri ini tampil.
+        hint: 'Menentukan tab tempat entri ini tampil. "Program & Pengabdian" untuk bootcamp (mis. Coding Camp DBS, Bangkit) dan KKN / Inovasi Sosial ITK.'
         options:
           - { label: Kerja / Magang, value: work }
           - { label: Organisasi / Kepanitiaan, value: organization }
+          - { label: Program & Pengabdian, value: program }
       - name: type
         label: Tipe
         widget: select
@@ -1299,6 +1305,9 @@ collections:
           - { label: Organisasi, value: organization }
           - { label: Kepanitiaan, value: committee }
           - { label: Relawan, value: volunteer }
+          - { label: Bootcamp (Program & Pengabdian), value: bootcamp }
+          - { label: Pengabdian Masyarakat (Program & Pengabdian), value: community_service }
+        hint: 'Tampil sebagai badge di kartu. Kelompok "Program & Pengabdian" hanya menerima Bootcamp (mis. Coding Camp DBS, Bangkit) atau Pengabdian Masyarakat (KKN / Inovasi Sosial ITK), dan kedua tipe ini hanya untuk kelompok itu; build gagal bila tidak cocok.'
       - name: mode
         label: Mode kerja
         widget: select

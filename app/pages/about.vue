@@ -5,7 +5,7 @@ const profile = useProfile()
 const { entries: educationEntries } = useLocalizedCollection('education')
 
 const education = computed(() =>
-  [...educationEntries.value].sort((a, b) => b.item.start.localeCompare(a.item.start)),
+  sortNewestFirst(educationEntries.value, e => e.item),
 )
 const languages = computed(() => profile.value?.languages ?? [])
 const hasBio = computed(() => Boolean(profile.value?.body?.value?.length))

@@ -166,11 +166,20 @@ export const SIDEBAR_SOCIALS_MAX = 5
 /** Urutan kartu media sosial di halaman Kontak. Label admin: "Abjad (A–Z)" / "Sesuai urutan daftar". */
 export const CONTACT_SOCIAL_ORDERS = ['alphabetical', 'list'] as const
 export type ContactSocialOrder = (typeof CONTACT_SOCIAL_ORDERS)[number]
-export const EXPERIENCE_GROUPS = ['work', 'organization'] as const
+/** Urutan = urutan tab di halaman Pengalaman. */
+export const EXPERIENCE_GROUPS = ['work', 'organization', 'program'] as const
+export type ExperienceGroup = (typeof EXPERIENCE_GROUPS)[number]
 export const EXPERIENCE_TYPES = [
   'full_time', 'part_time', 'internship', 'freelance', 'contract',
   'organization', 'committee', 'volunteer',
+  'bootcamp', 'community_service',
 ] as const
+export type ExperienceType = (typeof EXPERIENCE_TYPES)[number]
+/**
+ * Tipe khusus kelompok "Program & Pengabdian" (bootcamp, KKN/Inovasi Sosial). Hanya boleh dipakai
+ * di kelompok `program`, dan kelompok `program` hanya menerima tipe ini.
+ */
+export const PROGRAM_EXPERIENCE_TYPES = ['bootcamp', 'community_service'] as const satisfies readonly ExperienceType[]
 export const ACHIEVEMENT_TYPES = ['certificate', 'award', 'badge'] as const
 export const ACHIEVEMENT_CATEGORIES = [
   'web', 'mobile', 'data_ai', 'design', 'cloud', 'programming', 'soft_skill', 'other',

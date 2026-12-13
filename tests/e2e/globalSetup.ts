@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import matter from 'gray-matter'
 import type { TestProject } from 'vitest/node'
-import { BASE_URL, E2E_PORT, FIXTURE_BLOG, FIXTURE_FOCUS_AREAS, FIXTURE_SOCIALS, SITE_URL } from './config'
+import { BASE_URL, E2E_PORT, FIXTURE_BLOG, FIXTURE_EXPERIENCE, FIXTURE_FOCUS_AREAS, FIXTURE_SOCIALS, FIXTURE_TECHNOLOGIES, SITE_URL } from './config'
 
 /*
  * E2E membangun situs dari SALINAN SEMENTARA repo (di folder temp OS), bukan
@@ -388,9 +388,45 @@ async function writeBlogFixtures(dir: string): Promise<void> {
   }
 }
 
+/** Pengalaman fikstur (hanya ID; EN jatuh ke versi ID). Logo lebar dibuat dengan sharp. */
+async function writeExperienceFixtures(dir: string): Promise<void> {
+  for (const locale of ['id', 'en'] as const) await rm(join(dir, `content/${locale}/experience`), { recursive: true, force: true })
+  const target = join(dir, 'content/id/experience')
+  await mkdir(target, { recursive: true })
+  for (const e of FIXTURE_EXPERIENCE) {
+    const data: Record<string, unknown> = {
+      position: e.position,
+      organization: 'Organisasi Contoh',
+      group: e.group,
+      type: e.type,
+      start: e.start,
+      end: e.end,
+      technologies: [],
+      published: true,
+    }
+    if ('logo' in e) {
+      await makeImage(join(dir, 'public/uploads/experience'), 'logo-lebar.webp', 200)
+      data.logo = '/uploads/experience/logo-lebar.webp'
+    }
+    await writeFile(join(target, `${e.slug}.md`), matter.stringify('\nTugas contoh.\n', data))
+  }
+}
+
+/** Ganti koleksi Teknologi dengan fikstur (tanpa logo: ubin inisial). */
+async function writeTechnologyFixtures(dir: string): Promise<void> {
+  const target = join(dir, 'content/technologies')
+  await rm(target, { recursive: true, force: true })
+  await mkdir(target, { recursive: true })
+  for (const [order, tech] of FIXTURE_TECHNOLOGIES.entries()) {
+    await writeFile(join(target, `${tech.slug}.json`), JSON.stringify({ ...tech, order, visible: true }, null, 2))
+  }
+}
+
 async function writeFixtures(dir: string): Promise<void> {
   await pinSettings(dir)
+  await writeTechnologyFixtures(dir)
   await writeBlogFixtures(dir)
+  await writeExperienceFixtures(dir)
   const idProjects = join(dir, 'content/id/projects')
   const enProjects = join(dir, 'content/en/projects')
   const images = join(dir, 'public/uploads/projects')

@@ -46,3 +46,30 @@ export const FIXTURE_SOCIALS = [
   { platform: 'whatsapp', url: 'https://wa.me/6281200000000', label: 'WhatsApp', sidebar: true },
   { platform: 'other', url: 'https://contoh.my.id/arsip', label: 'Arsip Tulisan', custom: true, sidebar: true },
 ] as const
+
+/**
+ * Pengalaman fikstur. Sengaja tanpa kelompok "work": tab kosong harus disembunyikan dan tab
+ * pertama yang berisi (Organisasi) aktif sejak HTML prerender. Urutan yang diharapkan per tab:
+ * masih berjalan dulu, lalu tanggal mulai terbaru. Logo lebar (16:9) untuk cek "tidak terpotong".
+ */
+export const FIXTURE_EXPERIENCE = [
+  { slug: 'org-lama', position: 'Staf Lama', group: 'organization', type: 'organization', start: '2024-01-01', end: '2024-12-31', logo: true },
+  { slug: 'org-berjalan', position: 'Ketua Berjalan', group: 'organization', type: 'committee', start: '2023-05-01', end: '' },
+  { slug: 'org-baru', position: 'Staf Baru', group: 'organization', type: 'organization', start: '2025-02-01', end: '2025-06-30' },
+  { slug: 'program-bootcamp', position: 'Peserta Bootcamp', group: 'program', type: 'bootcamp', start: '2025-02-01', end: '2025-07-01' },
+  { slug: 'program-kkn', position: 'Peserta Inovasi Sosial', group: 'program', type: 'community_service', start: '2024-07-01', end: '2024-08-30' },
+] as const
+/** Urutan tampil yang diharapkan di tab Organisasi. */
+export const EXPECTED_ORGANIZATION_ORDER = ['Ketua Berjalan', 'Staf Baru', 'Staf Lama']
+
+/**
+ * Teknologi fikstur yang dirujuk proyek fikstur. Koleksi Teknologi asli bisa dikosongkan lewat
+ * admin, jadi e2e memakai daftarnya sendiri. `main: true` memunculkan bagian Keahlian di Beranda.
+ */
+export const FIXTURE_TECHNOLOGIES = [
+  { slug: 'nuxt', name: 'Nuxt', category: 'Frontend', main: true },
+  { slug: 'vue', name: 'Vue', category: 'Frontend', main: true },
+  { slug: 'typescript', name: 'TypeScript', category: 'Frontend', main: true },
+  { slug: 'tailwind', name: 'Tailwind CSS', category: 'Frontend', main: false },
+  { slug: 'nuxt-content', name: 'Nuxt Content', category: 'Tools', main: false },
+] as const

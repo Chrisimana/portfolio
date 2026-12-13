@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import matter from 'gray-matter'
 import { describe, expect, it } from 'vitest'
@@ -110,6 +110,35 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     const errors = checkCmsConfig(config)
     expect(errors).toContainEqual(expect.stringContaining('showInSidebar: field ada di schema zod'))
     expect(errors).toContainEqual(expect.stringContaining('contactSocialOrder: pilihan'))
+  })
+
+  it('nama file (slug) dari admin dibatasi 80 karakter untuk semua koleksi folder', () => {
+    const config = load()
+    expect(config.slug).toMatchObject({ maxlength: 80, trim: true })
+    const folders = config.collections!.filter(c => c.folder).map(c => c.name)
+    expect(folders.length).toBeGreaterThan(5)
+
+    delete config.slug!.maxlength
+    let errors = checkCmsConfig(config)
+    for (const name of folders) {
+      expect(errors).toContainEqual(expect.stringContaining(`${name}: nama file dari judul bisa melebihi 80 karakter`))
+    }
+
+    config.slug!.maxlength = 120
+    config.slug!.trim = false
+    errors = checkCmsConfig(config)
+    expect(errors).toContainEqual(expect.stringContaining('experience: nama file dari judul bisa melebihi 80'))
+    expect(errors).toContainEqual(expect.stringContaining('slug.trim: jangan `false`'))
+  })
+
+  it('opsi kelompok dan tipe Pengalaman cocok dengan schema (termasuk Program & Pengabdian)', () => {
+    const config = load()
+    const experience = collection(config, 'experience')
+    const values = (name: string) => field(experience.fields!, name).options!.map(o => (typeof o === 'string' ? o : o.value))
+    expect(values('group')).toEqual(['work', 'organization', 'program'])
+    expect(values('type')).toEqual(expect.arrayContaining(['bootcamp', 'community_service']))
+    field(experience.fields!, 'group').options!.pop()
+    expect(checkCmsConfig(config)).toContainEqual(expect.stringContaining('experience.group: pilihan'))
   })
 
   it('subfield list harus menyatakan i18n sendiri (Sveltia tidak mewariskannya)', () => {
@@ -272,6 +301,8 @@ describe('koleksi proyek per bidang', () => {
     const problems: string[] = []
     for (const locale of ['id', 'en']) {
       const dir = fileURLToPath(new URL(`../../content/${locale}/projects/`, import.meta.url))
+      // Folder hilang bila semua proyek dihapus lewat admin: tidak ada yang perlu dicek.
+      if (!existsSync(dir)) continue
       for (const file of readdirSync(dir).filter(f => f.endsWith('.md'))) {
         const { data } = matter(readFileSync(dir + file, 'utf8'))
         const c = collection(config, projectCollectionName(data.category))

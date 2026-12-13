@@ -1,7 +1,7 @@
 ---
 position: Human Resources Development Department Staff
 organization: IEEE ITK SB
-logo: ''
+logo: /uploads/experience/ieee-itk-sb.webp
 location: Balikpapan
 group: organization
 type: organization

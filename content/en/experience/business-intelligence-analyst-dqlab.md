@@ -5,7 +5,7 @@ logo: /uploads/experience/dqlab.webp
 location: ''
 group: program
 type: bootcamp
-mode: hybrid
+mode: remote
 start: 2026-10-05
 end: 2026-11-16
 technologies: []

@@ -1,0 +1,9 @@
+{
+  "name": "Vercel",
+  "slug": "vercel",
+  "category": "Tools",
+  "logo": "/uploads/technologies/vercel.svg",
+  "url": "",
+  "main": true,
+  "visible": true
+}

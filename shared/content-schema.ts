@@ -194,7 +194,11 @@ export const technologySchema = z.object({
   url: emptyToUndefined(httpUrl),
   /** Tampil di "Keahlian" Beranda. */
   main: z.boolean().default(false),
-  order: z.number({ invalid_type_error: 'urutan harus angka' }).int().default(0),
+  /*
+   * Tidak ada field `order`: teknologi selalu diurutkan abjad menurut nama di situs
+   * (app/utils/techSort.ts). File lama yang masih punya `order` tetap lolos karena
+   * z.object membuang key yang tidak dikenal.
+   */
   /** false = disembunyikan dari situs, tapi tetap bisa direferensikan proyek. */
   visible: z.boolean().default(true),
 })

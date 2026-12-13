@@ -54,7 +54,7 @@ export const FIXTURE_SOCIALS = [
  */
 export const FIXTURE_EXPERIENCE = [
   { slug: 'org-lama', position: 'Staf Lama', group: 'organization', type: 'organization', start: '2024-01-01', end: '2024-12-31', logo: true },
-  { slug: 'org-berjalan', position: 'Ketua Berjalan', group: 'organization', type: 'committee', start: '2023-05-01', end: '' },
+  { slug: 'org-berjalan', position: 'Ketua Berjalan', group: 'organization', type: 'committee', start: '2023-05-01', end: '', tech: ['typescript', 'nodejs', 'd3'] },
   { slug: 'org-baru', position: 'Staf Baru', group: 'organization', type: 'organization', start: '2025-02-01', end: '2025-06-30' },
   { slug: 'program-bootcamp', position: 'Peserta Bootcamp', group: 'program', type: 'bootcamp', start: '2025-02-01', end: '2025-07-01' },
   { slug: 'program-kkn', position: 'Peserta Inovasi Sosial', group: 'program', type: 'community_service', start: '2024-07-01', end: '2024-08-30' },
@@ -65,6 +65,8 @@ export const EXPECTED_ORGANIZATION_ORDER = ['Ketua Berjalan', 'Staf Baru', 'Staf
 /**
  * Teknologi fikstur yang dirujuk proyek fikstur. Koleksi Teknologi asli bisa dikosongkan lewat
  * admin, jadi e2e memakai daftarnya sendiri. `main: true` memunculkan bagian Keahlian di Beranda.
+ * Sengaja tidak urut abjad, ada huruf kecil ("d3.js") dan titik ("Node.js"); globalSetup juga menulis
+ * field lama `order` secara terbalik. Situs harus tetap menampilkan urutan abjad (lihat EXPECTED_TECH_ORDER).
  */
 export const FIXTURE_TECHNOLOGIES = [
   { slug: 'nuxt', name: 'Nuxt', category: 'Frontend', main: true },
@@ -72,4 +74,18 @@ export const FIXTURE_TECHNOLOGIES = [
   { slug: 'typescript', name: 'TypeScript', category: 'Frontend', main: true },
   { slug: 'tailwind', name: 'Tailwind CSS', category: 'Frontend', main: false },
   { slug: 'nuxt-content', name: 'Nuxt Content', category: 'Tools', main: false },
+  { slug: 'nodejs', name: 'Node.js', category: 'Backend', main: true },
+  { slug: 'd3', name: 'd3.js', category: 'Frontend', main: true },
 ] as const
+
+/** Urutan abjad yang diharapkan di situs. */
+export const EXPECTED_TECH_ORDER = {
+  /** Keahlian Beranda, filter "Semua" (hanya `main`). */
+  skillsAll: ['d3.js', 'Node.js', 'Nuxt', 'TypeScript', 'Vue'],
+  /** Keahlian Beranda, filter Frontend. */
+  skillsFrontend: ['d3.js', 'Nuxt', 'TypeScript', 'Vue'],
+  /** Chip proyek toko-hijau (detail); kartu menampilkan 4 pertama + "+1". */
+  project: ['d3.js', 'Node.js', 'Nuxt', 'Tailwind CSS', 'TypeScript'],
+  /** Chip pengalaman "Ketua Berjalan". */
+  experience: ['d3.js', 'Node.js', 'TypeScript'],
+}

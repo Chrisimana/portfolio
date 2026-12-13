@@ -1,14 +1,17 @@
 import type { Technology } from '~~/types'
 import { TECH_CATEGORIES } from '~~/shared/constants'
 
-/** Koleksi `technologies` (`content/technologies/<slug>.json`). */
+/**
+ * Koleksi `technologies` (`content/technologies/<slug>.json`).
+ * Semua daftar turunan sudah urut abjad menurut nama (lihat `sortTechByName`).
+ */
 export function useTechnologies() {
   const { data } = useAsyncData(
     'technologies',
-    () => queryCollection('technologies').order('order', 'ASC').all(),
+    () => queryCollection('technologies').all(),
   )
 
-  const all = computed<Technology[]>(() => data.value ?? [])
+  const all = computed<Technology[]>(() => sortTechByName(data.value ?? []))
   const visible = computed(() => all.value.filter(tech => tech.visible))
   /** "Keahlian utama" untuk Beranda. */
   const main = computed(() => visible.value.filter(tech => tech.main))

@@ -1,5 +1,8 @@
 <script setup lang="ts">
-/** Chip teknologi berlogo dari slug; slug yang tak dikenal tampil apa adanya. */
+/**
+ * Chip teknologi berlogo dari slug; slug yang tak dikenal tampil apa adanya.
+ * Urut abjad menurut nama (bukan urutan di file proyek); `max` diambil setelah diurutkan.
+ */
 const { slugs, max, size = 'sm' } = defineProps<{
   slugs: readonly string[]
   /** Tampilkan sebanyak ini, sisanya jadi "+N". */
@@ -9,12 +12,13 @@ const { slugs, max, size = 'sm' } = defineProps<{
 
 const { bySlug } = useTechnologies()
 
-const items = computed(() =>
-  (max ? slugs.slice(0, max) : slugs).map((slug) => {
+const sorted = computed(() =>
+  sortTechByName(slugs.map((slug) => {
     const tech = bySlug.value.get(slug)
     return { slug, name: tech?.name ?? slug, logo: tech?.logo }
-  }),
+  })),
 )
+const items = computed(() => (max ? sorted.value.slice(0, max) : sorted.value))
 const rest = computed(() => (max && slugs.length > max ? slugs.length - max : 0))
 </script>
 

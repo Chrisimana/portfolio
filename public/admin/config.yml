@@ -260,7 +260,7 @@ collections:
   - name: technologies
     label: Teknologi
     label_singular: Teknologi
-    description: Daftar teknologi yang dirujuk oleh proyek dan pengalaman.
+    description: Daftar teknologi yang dirujuk oleh proyek dan pengalaman. Di situs selalu tampil urut abjad menurut nama.
     icon: code
     folder: content/technologies
     extension: json
@@ -273,8 +273,8 @@ collections:
     public_folder: /uploads/technologies
     summary: '{{name}} · {{category}}'
     sortable_fields:
-      fields: [name, category, order]
-      default: { field: order, direction: ascending }
+      fields: [name, category]
+      default: { field: name, direction: ascending }
     view_groups:
       - { label: Kategori, field: category }
     editor:
@@ -301,7 +301,6 @@ collections:
       - { name: logo, label: Logo, widget: image, required: false, hint: SVG atau WebP. Kosongkan untuk ubin inisial. }
       - { name: url, label: Situs resmi, widget: string, required: false }
       - { name: main, label: Keahlian utama, widget: boolean, default: false, hint: Tampil di bagian "Keahlian" Beranda. }
-      - { name: order, label: Urutan, widget: number, value_type: int, default: 0, hint: Angka kecil tampil lebih dulu. }
       - { name: visible, label: Tampilkan di situs, widget: boolean, default: true, hint: Matikan untuk menyembunyikan tanpa merusak proyek yang merujuknya. }
 
   # ------------------------------------------------------------------ Proyek

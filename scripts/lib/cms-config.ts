@@ -32,7 +32,9 @@ import { projectBodyTemplate } from '../../shared/project-templates.ts'
  * - `maxlength` teks dan `min`/`max` daftar sama dengan batas schema;
  * - di koleksi berterjemahan, setiap field menyatakan `i18n` (true / duplicate),
  *   supaya file bahasa Inggris tetap memuat field wajib;
- * - media_folder per koleksi ada di bawah public/uploads/.
+ * - media_folder per koleksi ada di bawah public/uploads/;
+ * - `sortable_fields`, `view_filters`, dan `view_groups` hanya merujuk field yang ada di form
+ *   (mis. field `order` Teknologi yang sudah dihapus); Teknologi default urut `name`.
  *
  * Proyek punya satu koleksi per bidang (`projects-web`, `projects-mobile`, ...).
  * Masing-masing dicek terhadap projectSchema yang "dikunci" ke bidangnya: hanya
@@ -67,6 +69,9 @@ export interface CmsCollection {
   public_folder?: string
   fields?: CmsField[]
   files?: Array<CmsCollection & { file: string }>
+  sortable_fields?: string[] | { fields?: string[], default?: { field?: string, direction?: string } }
+  view_filters?: Array<{ field?: string }>
+  view_groups?: Array<{ field?: string }>
 }
 
 export interface CmsConfig {
@@ -97,6 +102,31 @@ function checkSocialPlatforms(errors: string[], fields: CmsField[]): void {
   }
   if (label && !/lainnya/i.test(label.hint ?? '')) {
     errors.push('site.socials.label: hint harus menyebut bahwa Teks tampilan wajib diisi bila Platform = Lainnya')
+  }
+}
+
+/**
+ * Pengurutan, filter, dan pengelompokan daftar entri di admin hanya boleh memakai field form.
+ * Field yang tidak ada (mis. `order` setelah dihapus) membuat daftar admin tidak bisa diurutkan.
+ */
+function checkListViews(errors: string[], collection: CmsCollection): void {
+  const names = new Set((collection.fields ?? []).map(f => f.name))
+  const sortable = collection.sortable_fields
+  const sortFields = Array.isArray(sortable) ? sortable : (sortable?.fields ?? [])
+  const sortDefault = Array.isArray(sortable) ? undefined : sortable?.default?.field
+  const refs: Array<[string, string | undefined]> = [
+    ...sortFields.map(f => ['sortable_fields', f] as [string, string]),
+    ['sortable_fields.default', sortDefault],
+    ...(collection.view_filters ?? []).map(v => ['view_filters', v.field] as [string, string | undefined]),
+    ...(collection.view_groups ?? []).map(v => ['view_groups', v.field] as [string, string | undefined]),
+  ]
+  for (const [option, ref] of refs) {
+    if (ref !== undefined && !names.has(ref.split('.')[0]!)) {
+      errors.push(`${collection.name}.${option}: field "${ref}" tidak ada di form`)
+    }
+  }
+  if (collection.name === 'technologies' && sortDefault !== 'name') {
+    errors.push(`technologies.sortable_fields.default: harus "name" (situs selalu mengurutkan teknologi abjad), di form "${sortDefault ?? '(tidak ada)'}"`)
   }
 }
 
@@ -395,6 +425,7 @@ export function checkCmsConfig(config: CmsConfig, expected: string[] = Object.ke
   const seen = new Set<string>()
   for (const collection of config.collections ?? []) {
     checkMedia(errors, collection.name, collection)
+    if (collection.folder) checkListViews(errors, collection)
 
     const targets = collection.files
       ? collection.files.map(file => ({ key: `${collection.name}.${file.name}`, entry: file, translated: collection.i18n === true && file.i18n !== false }))

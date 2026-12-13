@@ -84,7 +84,7 @@ function onPointerUp(): void {
   if (!wasDrag) toggleZoom()
 }
 
-/** Klik di area gelap (bukan gambar/tombol) menutup. */
+/** Klik di area latar (bukan gambar/tombol) menutup. */
 function onBackdropClick(event: MouseEvent): void {
   if (event.target === event.currentTarget) close()
 }
@@ -93,7 +93,7 @@ function onBackdropClick(event: MouseEvent): void {
 <template>
   <dialog
     ref="dialog"
-    class="lightbox m-0 size-full max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/85"
+    class="lightbox m-0 size-full max-h-none max-w-none bg-transparent p-0 backdrop:bg-background/95"
     :aria-label="current?.alt || t('gallery.lightboxLabel')"
     @close="close"
     @keydown="onKeydown"
@@ -193,8 +193,9 @@ function onBackdropClick(event: MouseEvent): void {
 .lightbox-btn:hover {
   background: rgb(0 0 0 / 0.8);
 }
+/* Latar mengikuti tema (terang/gelap), jadi ring fokus memakai token tema, bukan putih. */
 .lightbox-btn:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
 </style>

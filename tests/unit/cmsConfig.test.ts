@@ -171,6 +171,29 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     expect(checkCmsConfig(config)).toContainEqual(expect.stringContaining('focusAreas: field ada di schema zod'))
   })
 
+  it('Teknologi tanpa field Urutan; daftar admin default urut nama', () => {
+    const tech = collection(load(), 'technologies')
+    expect(tech.fields!.map(f => f.name)).not.toContain('order')
+    expect(tech.sortable_fields).toMatchObject({ default: { field: 'name' } })
+
+    // Field `order` dikembalikan ke form: schema tidak mengenalnya lagi.
+    const withOrder = load()
+    collection(withOrder, 'technologies').fields!.push({ name: 'order', widget: 'number' })
+    expect(checkCmsConfig(withOrder)).toEqual(['technologies.order: field ada di form tetapi tidak dikenal schema zod'])
+  })
+
+  it('pengurutan, filter, dan grup daftar admin hanya merujuk field yang ada', () => {
+    const config = load()
+    collection(config, 'technologies').sortable_fields = { fields: ['name', 'order'], default: { field: 'order', direction: 'ascending' } }
+    collection(config, 'experience').view_groups = [{ field: 'kelompok' }]
+    expect(checkCmsConfig(config)).toEqual([
+      'technologies.sortable_fields: field "order" tidak ada di form',
+      'technologies.sortable_fields.default: field "order" tidak ada di form',
+      'technologies.sortable_fields.default: harus "name" (situs selalu mengurutkan teknologi abjad), di form "order"',
+      'experience.view_groups: field "kelompok" tidak ada di form',
+    ])
+  })
+
   it('field bersarang di dalam object dan daftar ikut dicek', () => {
     const config = load()
     const projects = collection(config, 'projects-web')

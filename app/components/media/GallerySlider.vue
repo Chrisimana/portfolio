@@ -98,16 +98,22 @@ const arrowClass
               :aria-label="t('gallery.openImage', { alt: image.alt })"
               @click="openLightbox(i)"
             >
+              <!--
+                Gambar utuh dalam kotak 16:9 (tinggi halaman stabil antar-slide). fit="inside":
+                IPX mengecilkan gambar agar MUAT di kotak, tanpa memotong (bawaannya cover).
+                Screenshot tegak/rasio lain tampil penuh dengan latar surface-2 di sisinya.
+              -->
               <NuxtImg
                 :src="image.src"
                 :alt="image.alt"
                 :width="1200"
                 :height="675"
+                fit="inside"
                 sizes="xs:100vw lg:864px"
                 :loading="priorityFirst && i === 0 ? 'eager' : 'lazy'"
                 :fetchpriority="priorityFirst && i === 0 ? 'high' : undefined"
                 :preload="priorityFirst && i === 0"
-                class="aspect-[16/9] w-full object-cover"
+                class="aspect-[16/9] w-full object-contain"
                 draggable="false"
               />
             </button>
@@ -189,13 +195,16 @@ const arrowClass
               :aria-current="i === selected ? 'true' : undefined"
               @click="scrollTo(i)"
             >
+              <!-- Thumbnail sengaja dipotong (cover) agar seragam; bagian tengah gambar yang tampil. -->
               <NuxtImg
                 :src="image.src"
                 alt=""
                 :width="160"
                 :height="90"
+                fit="cover"
+                :modifiers="{ position: 'centre' }"
                 loading="lazy"
-                class="aspect-[16/9] w-full object-cover"
+                class="aspect-[16/9] w-full object-cover object-center"
                 draggable="false"
               />
             </button>

@@ -43,6 +43,8 @@ interface Fixture {
   tech: string[]
   /** Jumlah gambar galeri (slider = sampul + galeri). */
   gallery?: number
+  /** Nomor gambar galeri yang tegak (screenshot HP 9:19,5), untuk cek "tidak terpotong". */
+  portraitGallery?: number[]
   id: { title: string, short: string }
   en: { title: string, short: string } | null
   /** Baris YAML objek field khusus bidang (tanpa indentasi awal), per bahasa. */
@@ -61,8 +63,10 @@ const FIXTURES: Fixture[] = [
     status: 'COMPLETED',
     featuredOrder: 1,
     start: '2026-01-15',
-    tech: ['nuxt', 'typescript', 'tailwind'],
+    // Sengaja tidak urut abjad: situs harus menampilkannya A–Z.
+    tech: ['typescript', 'tailwind', 'nuxt', 'nodejs', 'd3'],
     gallery: 3,
+    portraitGallery: [2],
     id: { title: 'Toko Hijau', short: 'Etalase produk ramah lingkungan dengan checkout cepat.' },
     en: { title: 'Green Store', short: 'An eco-friendly product storefront with fast checkout.' },
     images: [{ name: 'arsitektur.webp' }],
@@ -401,7 +405,7 @@ async function writeExperienceFixtures(dir: string): Promise<void> {
       type: e.type,
       start: e.start,
       end: e.end,
-      technologies: [],
+      technologies: 'tech' in e ? [...e.tech] : [],
       published: true,
     }
     if ('logo' in e) {
@@ -417,7 +421,9 @@ async function writeTechnologyFixtures(dir: string): Promise<void> {
   const target = join(dir, 'content/technologies')
   await rm(target, { recursive: true, force: true })
   await mkdir(target, { recursive: true })
-  for (const [order, tech] of FIXTURE_TECHNOLOGIES.entries()) {
+  for (const [i, tech] of FIXTURE_TECHNOLOGIES.entries()) {
+    // `order` = field lama yang sudah dihapus dari schema; ditulis terbalik untuk membuktikan diabaikan.
+    const order = FIXTURE_TECHNOLOGIES.length - i
     await writeFile(join(target, `${tech.slug}.json`), JSON.stringify({ ...tech, order, visible: true }, null, 2))
   }
 }
@@ -439,7 +445,7 @@ async function writeFixtures(dir: string): Promise<void> {
     if (f.en) await writeFile(join(enProjects, `${f.slug}.md`), frontmatter(f, 'en'))
     await makeImage(join(images, f.slug), 'cover.webp', 120)
     for (let i = 1; i <= (f.gallery ?? 0); i++) {
-      await makeImage(join(images, f.slug), `galeri-${i}.webp`, 40 * i)
+      await makeImage(join(images, f.slug), `galeri-${i}.webp`, 40 * i, f.portraitGallery?.includes(i))
     }
     for (const [i, image] of (f.images ?? []).entries()) {
       await makeImage(join(images, f.slug), image.name, 30 + 50 * i, image.portrait)

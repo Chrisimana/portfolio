@@ -1,0 +1,9 @@
+{
+  "name": "Vite",
+  "slug": "vite",
+  "category": "Tools",
+  "logo": "/uploads/technologies/vite.svg",
+  "url": "",
+  "main": true,
+  "visible": true
+}

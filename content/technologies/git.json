@@ -1,0 +1,9 @@
+{
+  "name": "Git",
+  "slug": "git",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/git.svg",
+  "url": "",
+  "main": true,
+  "visible": true
+}

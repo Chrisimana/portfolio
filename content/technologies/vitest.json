@@ -1,0 +1,9 @@
+{
+  "name": "Vitest",
+  "slug": "vitest",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/vitest.svg",
+  "url": "",
+  "main": true,
+  "visible": true
+}

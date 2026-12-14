@@ -26,9 +26,11 @@ const displayProject = computed(() =>
 )
 const availableLocales = computed(() => (enProject.value ? ['id', 'en'] : ['id']))
 
+// SEO opsional: kosong = judul & deskripsi singkat proyek.
+const meta = computed(() => projectMeta(displayProject.value))
 usePageSeo({
-  title: () => displayProject.value?.title,
-  description: () => displayProject.value?.shortDescription,
+  title: () => meta.value.title,
+  description: () => meta.value.description,
   image: () => displayProject.value?.cover.src,
   imageAlt: () => displayProject.value?.cover.alt,
   type: 'article',

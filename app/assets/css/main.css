@@ -145,8 +145,6 @@
 /* Kontainer halaman (lihat .page-container): satu-satunya sumber lebar, padding kiri-kanan,
    dan jarak atas konten, sehingga tepi kiri semua halaman sejajar. */
 :root {
-  /* Lebar baris paragraf isi: ±70 karakter. */
-  --measure: 68ch;
   --page-gutter: 1.25rem;
   --page-top: 2.5rem;
   --page-bottom: 3.5rem;
@@ -197,12 +195,15 @@
   color: var(--color-fg);
 }
 
-/* Paragraf isi: ukuran, line-height, warna, dan lebar baris yang sama di semua halaman. */
+/*
+ * Paragraf isi: ukuran, line-height, dan warna yang sama di semua halaman. Sengaja tanpa
+ * max-width: blok teks memakai lebar penuh kontainer supaya tepi kanannya sejajar dengan
+ * slider, gambar, dan kartu (dicek tests/e2e/contentWidth.test.ts).
+ */
 @utility type-body {
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
   color: var(--color-fg-muted);
-  max-width: var(--measure);
 }
 
 @utility type-small {
@@ -309,9 +310,8 @@
     }
   }
 
-  /* Prose markdown (bio lengkap, isi proyek/blog): gaya paragraf sama dengan type-body. */
+  /* Prose markdown (bio lengkap, isi proyek/blog): gaya sama dengan type-body, lebar penuh kontainer. */
   .content-body {
-    max-width: var(--measure);
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     color: var(--color-fg-muted);

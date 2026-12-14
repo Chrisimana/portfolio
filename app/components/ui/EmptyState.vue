@@ -22,7 +22,7 @@ const { title, description, icon = 'inbox' } = defineProps<{
     </p>
     <p
       v-if="description"
-      class="mt-1 max-w-(--measure) type-small text-fg-muted"
+      class="mt-1 type-small text-fg-muted"
     >
       {{ description }}
     </p>

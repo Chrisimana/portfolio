@@ -1,8 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { projectSchema } from '~~/shared/content-schema'
+import { profileSchema, projectSchema } from '~~/shared/content-schema'
 import { DASHBOARD_EMBED_HOSTS, PROJECT_CATEGORIES, PROJECT_DETAIL_KEYS } from '~~/shared/constants'
+import { projectMeta } from '~/utils/projectSeo'
 import { mapLegacyCategory, projectDetailKey, projectImagePaths, projectSortDate } from '~~/shared/project'
 import { PROJECT_BODY_HEADINGS, projectBodyTemplate } from '~~/shared/project-templates'
 
@@ -103,9 +104,52 @@ describe('projectSchema per bidang', () => {
     expect(messages(bi('http://app.powerbi.com/view?r=abc'))[0]).toMatch(/URL embed harus https/)
   })
 
+  it.each(PROJECT_CATEGORIES)('SEO opsional (%s): tanpa seo, seo null dari admin, atau seo kosong tetap lolos', (category) => {
+    const base = project(category)
+    delete (base as Record<string, unknown>).seo
+    expect(messages(base)).toEqual([])
+    // Kotak "Add SEO" tidak dicentang: Sveltia menulis `seo: null` (dulu gagal "seo: wajib diisi").
+    expect(messages(project(category, { seo: null }))).toEqual([])
+    expect(projectSchema.parse(project(category, { seo: null })).seo).toBeUndefined()
+    expect(messages(project(category, { seo: {} }))).toEqual([])
+    expect(messages(project(category, { seo: { title: '', description: null } }))).toEqual([])
+  })
+
+  it('proyek dengan seo tetap lolos, dan batas panjangnya tetap dicek', () => {
+    const seo = { title: 'Judul SEO', description: 'Deskripsi SEO' }
+    expect(messages(project('web', { seo }))).toEqual([])
+    expect(projectSchema.parse(project('web', { seo })).seo).toEqual(seo)
+    expect(messages(project('web', { seo: { title: 'x'.repeat(500) } }))[0]).toMatch(/^seo.title: /)
+  })
+
+  it('links null dari admin (kotak Tautan tidak dicentang) dianggap tidak diisi', () => {
+    expect(messages(project('web', { links: null }))).toEqual([])
+  })
+
+  it('SEO profil juga opsional (null dari admin lolos)', () => {
+    const profile = { roles: ['Data Scientist'], headline: 'Halo', shortBio: 'Bio.' }
+    expect(profileSchema.safeParse({ ...profile, seo: null }).success).toBe(true)
+    expect(profileSchema.safeParse(profile).success).toBe(true)
+  })
+
   it('gambar opsional kosong dari admin dianggap tidak diisi', () => {
     const web = { ...DETAILS.web, architectureDiagram: { src: '', alt: '' } }
     expect(messages(project('web', { web }))).toEqual([])
+  })
+})
+
+describe('projectMeta (meta title & description detail proyek)', () => {
+  const p = { title: 'DisasterSense AI', shortDescription: 'Peringatan dini bencana.' }
+
+  it('tanpa seo: judul dan deskripsi singkat', () => {
+    expect(projectMeta(p)).toEqual({ title: p.title, description: p.shortDescription })
+    expect(projectMeta({ ...p, seo: null })).toEqual({ title: p.title, description: p.shortDescription })
+  })
+
+  it('seo diisi sebagian atau penuh: bagian yang diisi menang', () => {
+    expect(projectMeta({ ...p, seo: { title: 'Judul SEO' } })).toEqual({ title: 'Judul SEO', description: p.shortDescription })
+    expect(projectMeta({ ...p, seo: { title: '  ', description: 'Deskripsi SEO' } })).toEqual({ title: p.title, description: 'Deskripsi SEO' })
+    expect(projectMeta(null)).toEqual({})
   })
 })
 

@@ -46,6 +46,22 @@ const bounded = (max: number) =>
 const emptyToUndefined = <T extends z.ZodTypeAny>(schema: T) =>
   z.preprocess(v => (v === '' || v === null ? undefined : v), schema.optional())
 
+/**
+ * Objek opsional dari Sveltia (`widget: object`, `required: false`). Bila kotak "Add ..."
+ * tidak dicentang, Sveltia menulis `null`: anggap tidak diisi, bukan "wajib diisi".
+ */
+const optionalObject = <T extends z.ZodTypeAny>(schema: T) => emptyToUndefined(schema)
+
+/** SEO halaman (proyek, profil). Opsional; kosong = judul & deskripsi biasa. */
+const seoSchema = optionalObject(
+  z
+    .object({
+      title: emptyToUndefined(trimmed.max(LIMITS.titleMax)),
+      description: emptyToUndefined(trimmed.max(LIMITS.shortDescriptionMax)),
+    })
+    .partial(),
+)
+
 /** Daftar opsional: null / tidak ada → []. */
 const optionalList = <T extends z.ZodTypeAny>(item: T, max?: number) => {
   const list = max ? z.array(item).max(max, { message: `maksimal ${max} item` }) : z.array(item)
@@ -173,13 +189,7 @@ export const profileSchema = z.object({
   headline: bounded(LIMITS.headlineMax),
   shortBio: bounded(LIMITS.shortBioMax),
   languages: optionalList(languageSkillSchema, 10),
-  seo: z
-    .object({
-      title: emptyToUndefined(trimmed.max(LIMITS.titleMax)),
-      description: emptyToUndefined(trimmed.max(LIMITS.shortDescriptionMax)),
-    })
-    .partial()
-    .optional(),
+  seo: seoSchema,
 })
 
 /* ---------- Teknologi (content/technologies/<slug>.json) ---------- */
@@ -370,13 +380,14 @@ export const projectSchema = z
     technologies: z
       .array(slugValue)
       .min(1, { message: 'minimal satu teknologi' }),
-    links: z
-      .object({
-        ...linkUrls,
-        other: optionalList(z.object({ label: bounded(40), url: httpUrl }), 6),
-      })
-      .partial()
-      .optional(),
+    links: optionalObject(
+      z
+        .object({
+          ...linkUrls,
+          other: optionalList(z.object({ label: bounded(40), url: httpUrl }), 6),
+        })
+        .partial(),
+    ),
     gallery: optionalList(imageObject, LIMITS.galleryMax),
     web: webDetailsSchema.optional(),
     mobile: mobileDetailsSchema.optional(),
@@ -384,13 +395,7 @@ export const projectSchema = z
     businessIntelligence: businessIntelligenceDetailsSchema.optional(),
     dataScience: dataScienceDetailsSchema.optional(),
     uiUx: uiUxDetailsSchema.optional(),
-    seo: z
-      .object({
-        title: emptyToUndefined(trimmed.max(LIMITS.titleMax)),
-        description: emptyToUndefined(trimmed.max(LIMITS.shortDescriptionMax)),
-      })
-      .partial()
-      .optional(),
+    seo: seoSchema,
     placeholder: z.boolean().optional(),
   })
   .superRefine((d, ctx) => {

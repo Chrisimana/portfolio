@@ -1,0 +1,8 @@
+{
+  "name": "TensorFlow.js",
+  "slug": "tensorflowjs",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/tensorflow.svg",
+  "main": true,
+  "visible": true
+}

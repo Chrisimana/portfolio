@@ -1,0 +1,8 @@
+{
+  "name": "Three.js",
+  "slug": "threejs",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/three-js.svg",
+  "main": true,
+  "visible": true
+}

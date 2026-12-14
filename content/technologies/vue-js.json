@@ -1,0 +1,8 @@
+{
+  "name": "Vue.js",
+  "slug": "vue-js",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/vue.svg",
+  "main": true,
+  "visible": true
+}

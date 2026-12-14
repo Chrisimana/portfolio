@@ -1,0 +1,8 @@
+{
+  "name": "Netlify",
+  "slug": "netlify",
+  "category": "Tools",
+  "logo": "/uploads/technologies/netlify.svg",
+  "main": true,
+  "visible": true
+}

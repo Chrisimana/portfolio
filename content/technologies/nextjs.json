@@ -1,0 +1,8 @@
+{
+  "name": "Next.js",
+  "slug": "nextjs",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/nextjs.svg",
+  "main": true,
+  "visible": true
+}

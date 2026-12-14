@@ -1,0 +1,8 @@
+{
+  "name": "Chart.js",
+  "slug": "chartjs",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/chart-js.svg",
+  "main": true,
+  "visible": true
+}

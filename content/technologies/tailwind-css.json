@@ -1,0 +1,8 @@
+{
+  "name": "Tailwind CSS",
+  "slug": "tailwind-css",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/tailwind-css.svg",
+  "main": true,
+  "visible": true
+}

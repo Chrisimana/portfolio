@@ -1,7 +1,7 @@
 {
   "name": "Supabase",
   "slug": "supabase",
-  "category": "Backend",
+  "category": "Database",
   "logo": "/uploads/technologies/supabase.svg",
   "main": true,
   "visible": true

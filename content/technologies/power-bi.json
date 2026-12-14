@@ -1,0 +1,8 @@
+{
+  "name": "Power BI",
+  "slug": "power-bi",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/power-bi.svg",
+  "main": true,
+  "visible": true
+}

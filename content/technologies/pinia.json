@@ -1,0 +1,8 @@
+{
+  "name": "Pinia",
+  "slug": "pinia",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/pinia.svg",
+  "main": true,
+  "visible": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Pandas",
+  "slug": "pandas",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/pandas.svg",
+  "main": true,
+  "visible": true
+}

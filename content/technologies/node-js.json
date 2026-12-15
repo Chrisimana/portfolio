@@ -1,0 +1,8 @@
+{
+  "name": "Node.js",
+  "slug": "node-js",
+  "category": "Backend",
+  "logo": "/uploads/technologies/nodejs.svg",
+  "main": true,
+  "visible": true
+}

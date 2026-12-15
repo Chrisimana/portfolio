@@ -1,0 +1,8 @@
+{
+  "name": "Python",
+  "slug": "python",
+  "category": "Backend",
+  "logo": "/uploads/technologies/python.svg",
+  "main": true,
+  "visible": true
+}

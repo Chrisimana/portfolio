@@ -1,0 +1,8 @@
+{
+  "name": "Docker",
+  "slug": "docker",
+  "category": "Tools",
+  "logo": "/uploads/technologies/docker.svg",
+  "main": true,
+  "visible": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Plotly",
+  "slug": "plotly",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/plotly.svg",
+  "main": true,
+  "visible": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Streamlit",
+  "slug": "streamlit",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/streamlit.svg",
+  "main": true,
+  "visible": true
+}

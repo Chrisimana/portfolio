@@ -27,6 +27,9 @@ technologies:
   - git
   - github
   - midtrans
+  - docker
+  - node-js
+  - postgresql
 links:
   demo: https://nadalaya-app.netlify.app/
   repo: ''

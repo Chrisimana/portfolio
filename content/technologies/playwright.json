@@ -1,0 +1,8 @@
+{
+  "name": "Playwright",
+  "slug": "playwright",
+  "category": "Tools",
+  "logo": "/uploads/technologies/playwright.svg",
+  "main": true,
+  "visible": true
+}

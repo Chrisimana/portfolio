@@ -1,0 +1,8 @@
+{
+  "name": "Midtrans",
+  "slug": "midtrans",
+  "category": "Backend",
+  "logo": "/uploads/technologies/midtrans.svg",
+  "main": true,
+  "visible": true
+}

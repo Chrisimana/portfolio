@@ -1,0 +1,8 @@
+{
+  "name": "PostgreSQL",
+  "slug": "postgresql",
+  "category": "Database",
+  "logo": "/uploads/technologies/postgresql.svg",
+  "main": true,
+  "visible": true
+}

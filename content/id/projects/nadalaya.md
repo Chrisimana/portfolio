@@ -26,6 +26,7 @@ technologies:
   - netlify
   - git
   - github
+  - midtrans
 links:
   demo: https://nadalaya-app.netlify.app/
   repo: ''

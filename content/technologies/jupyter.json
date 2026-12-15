@@ -1,0 +1,8 @@
+{
+  "name": "Jupyter",
+  "slug": "jupyter",
+  "category": "Tools",
+  "logo": "/uploads/technologies/jupyter.svg",
+  "main": true,
+  "visible": true
+}

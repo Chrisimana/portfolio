@@ -1,0 +1,8 @@
+{
+  "name": "Cloudflare",
+  "slug": "cloudflare",
+  "category": "Tools",
+  "logo": "/uploads/technologies/cloudflare.svg",
+  "main": true,
+  "visible": true
+}

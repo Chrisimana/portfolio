@@ -1,0 +1,8 @@
+{
+  "name": "Microsoft Excel",
+  "slug": "microsoft-excel",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/excel.svg",
+  "main": true,
+  "visible": true
+}

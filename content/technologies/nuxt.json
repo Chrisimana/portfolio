@@ -1,0 +1,8 @@
+{
+  "name": "Nuxt",
+  "slug": "nuxt",
+  "category": "Frontend",
+  "logo": "/uploads/technologies/nuxt.svg",
+  "main": true,
+  "visible": true
+}

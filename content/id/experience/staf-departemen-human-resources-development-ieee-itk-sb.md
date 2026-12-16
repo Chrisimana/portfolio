@@ -13,5 +13,9 @@ published: true
 ---
 
 • Mempelajari dan menjalankan peran serta tanggung jawab Human Resources Development dalam menjaga kenyamanan dan kinerja
+
+
 • Berpartisipasi dalam rapat untuk memahami strategi pengembangan anggota.
+
+
 • Terdaftar sebagai penanggung jawab kegiatan open recruitment chairman dan open recruitment staf magang di Departemen Human Resources Development.

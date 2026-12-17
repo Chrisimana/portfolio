@@ -19,6 +19,8 @@ import {
   socialAdminLabel,
   type ProjectCategoryValue,
 } from '../../shared/constants.ts'
+import { LOCALE_SHARED_FIELDS } from '../../shared/locale-shared.ts'
+import { projectDetailKey } from '../../shared/project.ts'
 import { projectBodyTemplate } from '../../shared/project-templates.ts'
 
 /*
@@ -33,6 +35,8 @@ import { projectBodyTemplate } from '../../shared/project-templates.ts'
  * - di koleksi berterjemahan, setiap field menyatakan `i18n` (true / duplicate),
  *   supaya file bahasa Inggris tetap memuat field wajib;
  * - media_folder per koleksi ada di bawah public/uploads/;
+ * - field "ikut ID" proyek (LOCALE_SHARED_FIELDS: Dataset, Nama metrik, Nilai) memakai
+ *   `i18n: duplicate`, dan induk object/list-nya `i18n: true` agar saudaranya tetap diterjemahkan;
  * - `sortable_fields`, `view_filters`, dan `view_groups` hanya merujuk field yang ada di form
  *   (mis. field `order` Teknologi yang sudah dihapus); Teknologi default urut `name`.
  *
@@ -393,6 +397,35 @@ function checkProjectCollection(errors: string[], key: string, category: Project
   }
 }
 
+/**
+ * Field "ikut ID" (shared/locale-shared.ts) harus `i18n: duplicate` di form: tab EN terkunci
+ * dan otomatis menyalin nilai ID. Induknya (objek Dataset, list Metrik) harus `i18n: true`:
+ * `duplicate` di induk ikut mengunci Keterangan/Periode, `false` menyembunyikannya di EN.
+ * Di list `i18n: true`, subfield `duplicate` membuat item ID-EN berpasangan (jumlah & urutan
+ * sama; tambah/hapus/urutkan hanya di tab ID).
+ */
+function checkLocaleShared(errors: string[], key: string, category: ProjectCategoryValue, collection: CmsCollection) {
+  const detailKey = projectDetailKey(category)
+  const paths = detailKey ? LOCALE_SHARED_FIELDS[detailKey] : undefined
+  if (!detailKey || !paths) return
+  const detail = collection.fields?.find(f => f.name === detailKey)
+  for (const path of paths) {
+    const [parentName, childName] = path.replace('[]', '').split('.') as [string, string]
+    const parent = detail?.fields?.find(f => f.name === parentName)
+    const child = parent?.fields?.find(f => f.name === childName)
+    const where = `${key}.${detailKey}.${parentName}.${childName}`
+    if (!child) {
+      errors.push(`${where}: field tidak ada di form`)
+      continue
+    }
+    if (child.i18n !== 'duplicate') {
+      errors.push(`${where}: harus \`i18n: duplicate\` (cukup diisi di tab ID, tab EN mengikuti), di form ${String(child.i18n)}`)
+    }
+    const parentError = `${key}.${detailKey}.${parentName}: harus \`i18n: true\` (subfield lain tetap diterjemahkan), di form ${String(parent!.i18n)}`
+    if (parent!.i18n !== true && !errors.includes(parentError)) errors.push(parentError)
+  }
+}
+
 function shapeOf(schema: z.ZodTypeAny) {
   const info = inspect(schema)
   if (!info.shape) throw new Error('schema koleksi harus berupa object')
@@ -455,6 +488,7 @@ export function checkCmsConfig(config: CmsConfig, expected: string[] = Object.ke
       const category = PROJECT_COLLECTIONS[key]
       if (category) {
         checkProjectCollection(errors, key, category, collection)
+        checkLocaleShared(errors, key, category, collection)
         checkFields({ errors, translated }, key, entry.fields ?? [], projectShapeFor(category), translated, SCHEMA_ONLY[key] ?? [], { category })
       }
       else {

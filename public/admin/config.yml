@@ -686,10 +686,10 @@ collections:
             widget: object
             i18n: true
             fields:
-              - &ds_name { name: name, label: Nama dataset, widget: string, maxlength: 120, i18n: true }
-              - &ds_source { name: source, label: Sumber, widget: string, required: false, maxlength: 120, i18n: true, hint: 'Mis. Kaggle, BPS, data internal.' }
-              - &ds_url { name: url, label: Link dataset, widget: string, required: false, i18n: duplicate }
-              - &ds_size { name: size, label: Ukuran, widget: string, required: false, maxlength: 60, i18n: true, hint: 'Mis. "12.000 baris, 18 kolom".' }
+              - &ds_name { name: name, label: Nama dataset, widget: string, maxlength: 120, i18n: duplicate, hint: Cukup diisi di tab ID; tab EN mengikuti. }
+              - &ds_source { name: source, label: Sumber, widget: string, required: false, maxlength: 120, i18n: duplicate, hint: 'Mis. Kaggle, BPS, data internal. Cukup diisi di tab ID.' }
+              - &ds_url { name: url, label: Link dataset, widget: string, required: false, i18n: duplicate, hint: Cukup diisi di tab ID. }
+              - &ds_size { name: size, label: Ukuran, widget: string, required: false, maxlength: 60, i18n: duplicate, hint: 'Mis. "12.000 baris, 18 kolom". Cukup diisi di tab ID; sama di kedua bahasa.' }
               - { name: period, label: Periode data, widget: string, required: false, maxlength: 60, i18n: true, hint: 'Mis. "Jan 2023 – Des 2024".' }
           - name: cleaningSteps
             label: Langkah pembersihan data
@@ -993,11 +993,11 @@ collections:
             min: 1
             max: 8
             i18n: true
-            hint: Ditampilkan sebagai kartu angka besar.
+            hint: Ditampilkan sebagai kartu angka besar. Tambah, hapus, dan urutkan metrik di tab ID; tab EN mengikuti (hanya Keterangan yang diterjemahkan).
             summary: '{{fields.name}}: {{fields.value}}'
             fields:
-              - { name: name, label: Nama metrik, widget: string, maxlength: 40, i18n: true, hint: 'Mis. F1-score.' }
-              - { name: value, label: Nilai, widget: string, maxlength: 20, i18n: true, hint: 'Teks, mis. "0,92" atau "92%".' }
+              - { name: name, label: Nama metrik, widget: string, maxlength: 40, i18n: duplicate, hint: 'Mis. F1-score. Cukup diisi di tab ID.' }
+              - { name: value, label: Nilai, widget: string, maxlength: 20, i18n: duplicate, hint: 'Pakai titik desimal, mis. "0.92" atau "92%". Cukup diisi di tab ID.' }
               - { name: description, label: Keterangan, widget: string, required: false, maxlength: 160, i18n: true }
           - name: resultImages
             label: Gambar hasil

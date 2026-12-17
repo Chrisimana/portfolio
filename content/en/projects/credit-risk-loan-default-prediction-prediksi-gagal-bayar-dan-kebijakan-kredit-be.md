@@ -45,7 +45,7 @@ dataScience:
     name: Credit Risk Dataset
     source: Kaggle
     url: https://www.kaggle.com/datasets/laotse/credit-risk-dataset
-    size: 32,580 rows, 12 columns (32,409 after cleaning)
+    size: 32.580 baris, 12 kolom (32.409 setelah dibersihkan)
   preprocessing:
     - Removed 165 duplicate rows and 6 rows with impossible values (age over 100, employment over 60 years, or work starting before age 14), leaving 32,409 rows.
     - 'Checked missing-value patterns: rows without person_emp_length default at 31.7% (vs 21.6%), so "missing" is used as information.'
@@ -68,22 +68,22 @@ dataScience:
   selectedModel: XGBoost (tuned Optuna)
   metrics:
     - name: ROC-AUC
-      value: '0,953'
+      value: '0.953'
       description: 'Ability to rank defaulters above good borrowers (Logistic Regression: 0.870).'
     - name: Gini
-      value: '0,907'
+      value: '0.907'
       description: Credit industry standard measure (2 × AUC − 1).
     - name: KS
-      value: '0,767'
+      value: '0.767'
       description: Maximum separation between the score distributions of good and defaulting borrowers.
     - name: PR-AUC
-      value: '0,912'
+      value: '0.912'
       description: Performance on the minority class (defaults).
     - name: Brier score
-      value: '0,050'
+      value: '0.050'
       description: Probability quality; lower is better. Test log loss 0.181.
     - name: Laba kebijakan
-      value: 3,30 jt USD
+      value: 3.30 jt USD
       description: Per-loan break-even policy; bad rate drops from 21.9% to 4.0% (assuming 60% LGD).
   resultImages:
     - src: /uploads/projects/credit-risk-evaluasi-roc-pr-ks.webp

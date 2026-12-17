@@ -150,7 +150,8 @@ describe('section khusus bidang di halaman detail', () => {
   it('Data Science: kartu metrik, model terpilih, dan gambar hasil', async () => {
     await open('/id/projects/prediksi-churn')
     const metrics = section(page, 'Metrik evaluasi')
-    expect(await metrics.textContent()).toMatch(/F1-score[\s\S]*0,87/)
+    // Nilai metrik sama di ID dan EN, dengan titik desimal.
+    expect(await metrics.textContent()).toMatch(/F1-score[\s\S]*0\.87/)
     const models = section(page, 'Model yang dicoba')
     expect(await models.getByRole('listitem').filter({ hasText: 'Random Forest' }).textContent()).toContain('Terpilih')
     expect(await models.getByRole('listitem').filter({ hasText: 'Logistic Regression' }).textContent()).not.toContain('Terpilih')

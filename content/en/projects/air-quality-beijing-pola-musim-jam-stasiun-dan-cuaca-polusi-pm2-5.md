@@ -45,7 +45,7 @@ dataAnalysis:
     name: Beijing Multi-Site Air Quality Data (PRSA)
     source: UCI Machine Learning Repository
     url: https://archive.ics.uci.edu/dataset/501/beijing+multi+site+air+quality+data
-    size: 12 stations, 420,768 hourly rows
+    size: 12 stasiun, 420.768 baris data per jam
     period: Mar 2013 – Feb 2017
   cleaningSteps:
     - Combined 12 CSV files (one per station) with the same structure into 420,768 hourly rows.

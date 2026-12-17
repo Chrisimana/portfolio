@@ -199,6 +199,38 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     ])
   })
 
+  it('Dataset (Nama, Sumber, Link, Ukuran) dan Metrik (Nama, Nilai) ikut ID; Periode & Keterangan diterjemahkan', () => {
+    const config = load()
+    for (const [name, key] of [['projects-data-analysis', 'dataAnalysis'], ['projects-data-science', 'dataScience']] as const) {
+      const dataset = field(field(collection(config, name).fields!, key).fields!, 'dataset')
+      expect(dataset.i18n).toBe(true)
+      for (const sub of ['name', 'source', 'url', 'size']) expect(field(dataset.fields!, sub).i18n).toBe('duplicate')
+      if (key === 'dataAnalysis') expect(field(dataset.fields!, 'period').i18n).toBe(true)
+    }
+    const metrics = field(field(collection(config, 'projects-data-science').fields!, 'dataScience').fields!, 'metrics')
+    expect(metrics.i18n).toBe(true)
+    expect(metrics.fields!.map(f => [f.name, f.i18n])).toEqual([['name', 'duplicate'], ['value', 'duplicate'], ['description', true]])
+  })
+
+  it('field ikut ID yang bisa diterjemahkan, atau induk yang dikunci, ditolak', () => {
+    const config = load()
+    const ds = field(collection(config, 'projects-data-science').fields!, 'dataScience')
+    field(field(ds.fields!, 'metrics').fields!, 'value').i18n = true
+    // Objek Dataset memakai alias YAML: satu perubahan berlaku di Analisis Data dan Data Science.
+    field(field(ds.fields!, 'dataset').fields!, 'size').i18n = true
+    expect(checkCmsConfig(config)).toEqual([
+      'projects-data-analysis.dataAnalysis.dataset.size: harus `i18n: duplicate` (cukup diisi di tab ID, tab EN mengikuti), di form true',
+      'projects-data-science.dataScience.dataset.size: harus `i18n: duplicate` (cukup diisi di tab ID, tab EN mengikuti), di form true',
+      'projects-data-science.dataScience.metrics.value: harus `i18n: duplicate` (cukup diisi di tab ID, tab EN mengikuti), di form true',
+    ])
+
+    const locked = load()
+    field(field(collection(locked, 'projects-data-science').fields!, 'dataScience').fields!, 'metrics').i18n = 'duplicate'
+    expect(checkCmsConfig(locked)).toEqual([
+      'projects-data-science.dataScience.metrics: harus `i18n: true` (subfield lain tetap diterjemahkan), di form duplicate',
+    ])
+  })
+
   it('field bersarang di dalam object dan daftar ikut dicek', () => {
     const config = load()
     const projects = collection(config, 'projects-web')

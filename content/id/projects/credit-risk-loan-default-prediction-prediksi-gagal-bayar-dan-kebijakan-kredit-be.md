@@ -68,22 +68,22 @@ dataScience:
   selectedModel: XGBoost (tuned Optuna)
   metrics:
     - name: ROC-AUC
-      value: '0,953'
+      value: '0.953'
       description: 'Kemampuan memeringkat peminjam gagal bayar di atas yang lancar (Logistic Regression: 0,870).'
     - name: Gini
-      value: '0,907'
+      value: '0.907'
       description: Ukuran standar industri kredit (2 × AUC − 1).
     - name: KS
-      value: '0,767'
+      value: '0.767'
       description: Pemisahan maksimum distribusi skor peminjam lancar dan gagal bayar.
     - name: PR-AUC
-      value: '0,912'
+      value: '0.912'
       description: Kinerja pada kelas minoritas (gagal bayar).
     - name: Brier score
-      value: '0,050'
+      value: '0.050'
       description: Kualitas probabilitas; makin kecil makin baik. Log loss test 0,181.
     - name: Laba kebijakan
-      value: 3,30 jt USD
+      value: 3.30 jt USD
       description: Kebijakan titik impas per pinjaman, bad rate turun dari 21,9% ke 4,0% (asumsi LGD 60%).
   resultImages:
     - src: /uploads/projects/credit-risk-evaluasi-roc-pr-ks.webp

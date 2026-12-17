@@ -255,7 +255,7 @@ const insightSchema = z.object({
 /** Angka yang ditampilkan besar: metrik model, hasil usability testing. */
 const metricSchema = z.object({
   name: bounded(40),
-  /** Teks agar bisa "0,92", "92%", atau "82/100". */
+  /** Teks agar bisa "0.92", "92%", atau "82/100". Nilai metrik Data Science wajib titik desimal (validate.ts). */
   value: bounded(20),
   description: optionalText(160),
 })

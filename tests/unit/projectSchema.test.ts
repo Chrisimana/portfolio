@@ -15,7 +15,7 @@ const DETAILS = {
   mobile: { platforms: ['android'], features: ['Fitur'] },
   dataAnalysis: { questions: ['Pertanyaan?'], dataset: { name: 'Data' }, insights: [{ title: 'Insight', detail: 'Rinci' }] },
   businessIntelligence: { kpis: [{ name: 'Pendapatan' }] },
-  dataScience: { problemStatement: 'Masalah', taskType: 'classification', dataset: { name: 'Data' }, metrics: [{ name: 'F1', value: '0,8' }] },
+  dataScience: { problemStatement: 'Masalah', taskType: 'classification', dataset: { name: 'Data' }, metrics: [{ name: 'F1', value: '0.8' }] },
   uiUx: { problem: 'Masalah' },
 }
 

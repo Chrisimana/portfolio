@@ -45,7 +45,7 @@ dataAnalysis:
     name: Brazilian E-Commerce Public Dataset by Olist
     source: Kaggle (Olist)
     url: https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
-    size: 6 tables, 99,441 orders, 112,650 items
+    size: 6 tabel, 99.441 pesanan, 112.650 item
     period: Sep 2016 – Aug 2018
   cleaningSteps:
     - Joined 6 relational tables (orders, order_items, products, customers, order_reviews, category translation) on order_id, product_id, and customer_id.

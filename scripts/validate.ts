@@ -2,6 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import process from 'node:process'
 import matter from 'gray-matter'
+import { parse as parseYaml } from 'yaml'
 import type { z } from 'zod'
 import {
   achievementSchema,
@@ -15,8 +16,11 @@ import {
   siteSchema,
   technologySchema,
 } from '../shared/content-schema.ts'
-import { projectImagePaths } from '../shared/project.ts'
+import { sharedFieldIssues } from '../shared/locale-shared.ts'
+import { projectDetailKey, projectImagePaths } from '../shared/project.ts'
 import { idErrorMap } from '../shared/zod-id.ts'
+import type { CmsConfig } from './lib/cms-config.ts'
+import { decimalCommaFindings, duplicateFieldPaths } from './lib/decimal-comma.ts'
 
 /*
  * Gerbang konten sebelum build (`prebuild` / `pregenerate`). Konten yang tidak
@@ -110,6 +114,8 @@ else {
 
 /* ---------- Profil ---------- */
 
+const profileRecords: Array<{ rel: string, data: Record<string, unknown> }> = []
+
 for (const locale of LOCALES) {
   const rel = `content/${locale}/settings/profile.md`
   const abs = join(ROOT, rel)
@@ -120,7 +126,8 @@ for (const locale of LOCALES) {
   }
   const file = readFrontmatter(abs, rel)
   if (!file) continue
-  parseWith(profileSchema, file.data, rel)
+  const profile = parseWith(profileSchema, file.data, rel)
+  if (profile) profileRecords.push({ rel, data: profile })
   if (!file.body.trim()) warn(`${rel}: bio lengkap (isi markdown) masih kosong.`)
 }
 
@@ -271,6 +278,18 @@ if (featuredCount > LIMITS.homeFeaturedMax) {
   warn(`${featuredCount} proyek unggulan; Beranda hanya menampilkan ${LIMITS.homeFeaturedMax} teratas.`)
 }
 
+// Field "ikut ID" (Dataset, Nama metrik, Nilai; lihat shared/locale-shared.ts) harus sama di
+// file EN, termasuk jumlah item Metrik evaluasi. Admin menyalinnya otomatis (i18n: duplicate);
+// ini menangkap file yang diedit manual atau dibuat sebelum aturan ini ada.
+for (const en of projects) {
+  if (en.locale !== 'en') continue
+  const id = projects.find(p => p.locale === 'id' && p.slug === en.slug)
+  if (!id) continue
+  for (const issue of sharedFieldIssues(projectDetailKey(id.data.category), id.data, en.data)) {
+    fail(`content/en/projects/${en.slug}.md: ${issue.message}. Isi field ini di tab ID saja (tab EN mengikuti), atau samakan dengan content/id/projects/${en.slug}.md.`)
+  }
+}
+
 /* ---------- Aturan khusus blog ---------- */
 
 // Isi markdown hanya boleh kosong untuk artikel eksternal (Link eksternal diisi).
@@ -284,6 +303,28 @@ for (const locale of LOCALES) {
     if (!entry.body.trim()) {
       fail(`${rel}: isi artikel kosong. Tulis isinya, atau isi "Link eksternal" bila artikel ada di Medium/platform lain.`)
     }
+  }
+}
+
+/* ---------- Koma desimal di field yang EN-nya mengikuti ID ---------- */
+// Daftar field diambil dari public/admin/config.yml (`i18n: duplicate`, termasuk bersarang).
+// Nilai Metrik evaluasi dengan koma desimal menggagalkan build; field duplicate lain hanya
+// diperingatkan (koma + 3 digit seperti "32,580" bisa jadi pemisah ribuan).
+
+const cmsConfig = parseYaml(readFileSync(join(ROOT, 'public/admin/config.yml'), 'utf8')) as CmsConfig
+const duplicatePaths = duplicateFieldPaths(cmsConfig)
+const decimalTargets: Array<{ rel: string, data: Record<string, unknown>, key: string }> = [
+  ...profileRecords.map(r => ({ ...r, key: 'settings.profile' })),
+  ...[...records.entries()].flatMap(([name, list]) => list.map(r => ({
+    rel: `content/${r.locale}/${name}/${r.slug}.md`,
+    data: r.data as Record<string, unknown>,
+    key: name === 'projects' ? `projects-${String(r.data.category)}` : name,
+  }))),
+]
+for (const { rel, data, key } of decimalTargets) {
+  for (const finding of decimalCommaFindings(rel, data, duplicatePaths.get(key) ?? [])) {
+    if (finding.level === 'error') fail(finding.message)
+    else warn(finding.message)
   }
 }
 

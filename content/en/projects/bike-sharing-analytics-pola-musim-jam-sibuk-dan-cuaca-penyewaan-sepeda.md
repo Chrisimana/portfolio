@@ -45,7 +45,7 @@ dataAnalysis:
     name: Bike Sharing Dataset (Capital Bikeshare)
     source: UCI Machine Learning Repository
     url: https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset
-    size: day.csv 731 rows, hour.csv 17,379 rows
+    size: day.csv 731 baris, hour.csv 17.379 baris
     period: Jan 2011 – Dec 2012
   cleaningSteps:
     - Checked both tables for missing values and duplicates. There were none.

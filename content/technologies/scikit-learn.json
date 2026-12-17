@@ -1,0 +1,8 @@
+{
+  "name": "scikit-learn",
+  "slug": "scikit-learn",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/scikit-learn.svg",
+  "main": true,
+  "visible": true
+}

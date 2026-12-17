@@ -27,6 +27,8 @@ links:
   other:
     - label: Demo
       url: https://chrisimana-bike-sharing-analysis.streamlit.app/
+    - label: Repository github
+      url: https://github.com/Chrisimana/bike-sharing-analysis
 gallery:
   - src: /uploads/projects/bike-sharing-dashboard.webp
     alt: 'Halaman utama dashboard: filter tanggal dan musim, empat kartu KPI, dan grafik rata-rata penyewaan per musim'

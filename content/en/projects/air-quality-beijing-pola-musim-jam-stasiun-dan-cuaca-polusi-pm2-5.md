@@ -27,6 +27,8 @@ links:
   other:
     - label: Demo
       url: https://chrisimana-air-quality-analysis.streamlit.app/
+    - label: Repository github
+      url: https://github.com/Chrisimana/air-quality-analysis
 gallery:
   - src: /uploads/projects/air-quality-dashboard.webp
     alt: 'Main dashboard page: date, station, and season filters, three KPI cards, and PM2.5 charts by season and year'

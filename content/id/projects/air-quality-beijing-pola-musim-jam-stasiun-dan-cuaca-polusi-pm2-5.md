@@ -27,6 +27,8 @@ links:
   other:
     - label: Demo
       url: https://chrisimana-air-quality-analysis.streamlit.app/
+    - label: Repository github
+      url: https://github.com/Chrisimana/air-quality-analysis
 gallery:
   - src: /uploads/projects/air-quality-dashboard.webp
     alt: 'Halaman utama dashboard: filter tanggal, stasiun, dan musim, tiga kartu KPI, serta grafik PM2.5 per musim dan tahun'

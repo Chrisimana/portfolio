@@ -27,8 +27,6 @@ links:
   other:
     - label: Demo
       url: https://chrisimana-bike-sharing-analysis.streamlit.app/
-    - label: Repository
-      url: https://github.com/Chrisimana/bike-sharing-analysis
 gallery:
   - src: /uploads/projects/bike-sharing-dashboard.webp
     alt: 'Main dashboard page: date and season filters, four KPI cards, and a chart of average rentals by season'

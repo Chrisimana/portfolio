@@ -1,0 +1,8 @@
+{
+  "name": "XGBoost",
+  "slug": "xgboost",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/xgboost.webp",
+  "main": true,
+  "visible": true
+}

@@ -1,0 +1,8 @@
+{
+  "name": "SHAP",
+  "slug": "shap",
+  "category": "Data/AI",
+  "logo": "/uploads/technologies/shap.webp",
+  "main": true,
+  "visible": true
+}

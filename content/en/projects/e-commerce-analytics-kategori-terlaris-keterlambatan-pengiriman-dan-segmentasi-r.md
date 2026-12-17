@@ -27,6 +27,8 @@ links:
   other:
     - label: Demo
       url: https://chrisimana-ecommerce-analysis.streamlit.app/
+    - label: Repository github
+      url: https://github.com/Chrisimana/ecommerce-analysis
 gallery:
   - src: /uploads/projects/ecommerce-dashboard.webp
     alt: 'Main dashboard page: date and state filters, five KPI cards, and a chart of revenue by product category'

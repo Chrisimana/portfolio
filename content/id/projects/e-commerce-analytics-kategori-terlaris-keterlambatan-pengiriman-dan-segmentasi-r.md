@@ -27,6 +27,8 @@ links:
   other:
     - label: Demo
       url: https://chrisimana-ecommerce-analysis.streamlit.app/
+    - label: Repository github
+      url: https://github.com/Chrisimana/ecommerce-analysis
 gallery:
   - src: /uploads/projects/ecommerce-dashboard.webp
     alt: 'Halaman utama dashboard: filter tanggal dan negara bagian, lima kartu KPI, dan grafik pendapatan per kategori'

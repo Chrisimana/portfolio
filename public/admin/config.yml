@@ -371,7 +371,7 @@ collections:
           - { label: Selesai, value: COMPLETED }
           - { label: Dalam pengerjaan, value: IN_PROGRESS }
           - { label: Diarsipkan, value: ARCHIVED }
-      - &p_role { name: role, label: Peran saya, widget: string, required: false, maxlength: 80, i18n: true, hint: 'Mis. "Front-End Developer".' }
+      - &p_role { name: role, label: Peran saya, widget: string, required: false, maxlength: 80, i18n: duplicate, hint: 'Mis. "Front-End Developer". Cukup diisi di tab ID; tab EN mengikuti.' }
       - &p_featured { name: featured, label: Unggulan, widget: boolean, default: false, i18n: duplicate, hint: Tampil di Beranda dan diberi lencana. }
       - &p_featured_order { name: featuredOrder, label: Urutan unggulan, widget: number, value_type: int, min: 1, required: false, i18n: duplicate, hint: Wajib diisi bila Unggulan aktif. 1 = paling depan. }
       - &p_start { name: start, label: Tanggal mulai, widget: datetime, time_format: false, format: YYYY-MM-DD, picker_utc: true, i18n: duplicate }

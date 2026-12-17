@@ -19,7 +19,7 @@ import {
   socialAdminLabel,
   type ProjectCategoryValue,
 } from '../../shared/constants.ts'
-import { LOCALE_SHARED_FIELDS } from '../../shared/locale-shared.ts'
+import { LOCALE_SHARED_FIELDS, LOCALE_SHARED_PROJECT_FIELDS } from '../../shared/locale-shared.ts'
 import { projectDetailKey } from '../../shared/project.ts'
 import { projectBodyTemplate } from '../../shared/project-templates.ts'
 
@@ -35,7 +35,7 @@ import { projectBodyTemplate } from '../../shared/project-templates.ts'
  * - di koleksi berterjemahan, setiap field menyatakan `i18n` (true / duplicate),
  *   supaya file bahasa Inggris tetap memuat field wajib;
  * - media_folder per koleksi ada di bawah public/uploads/;
- * - field "ikut ID" proyek (LOCALE_SHARED_FIELDS: Dataset, Nama metrik, Nilai) memakai
+ * - field "ikut ID" proyek (Peran saya; LOCALE_SHARED_FIELDS: Dataset, Nama metrik, Nilai) memakai
  *   `i18n: duplicate`, dan induk object/list-nya `i18n: true` agar saudaranya tetap diterjemahkan;
  * - `sortable_fields`, `view_filters`, dan `view_groups` hanya merujuk field yang ada di form
  *   (mis. field `order` Teknologi yang sudah dihapus); Teknologi default urut `name`.
@@ -405,6 +405,15 @@ function checkProjectCollection(errors: string[], key: string, category: Project
  * sama; tambah/hapus/urutkan hanya di tab ID).
  */
 function checkLocaleShared(errors: string[], key: string, category: ProjectCategoryValue, collection: CmsCollection) {
+  // Field tingkat atas (mis. Peran saya) di semua koleksi proyek.
+  for (const name of LOCALE_SHARED_PROJECT_FIELDS) {
+    const top = collection.fields?.find(f => f.name === name)
+    if (!top) errors.push(`${key}.${name}: field tidak ada di form`)
+    else if (top.i18n !== 'duplicate') {
+      errors.push(`${key}.${name}: harus \`i18n: duplicate\` (cukup diisi di tab ID, tab EN mengikuti), di form ${String(top.i18n)}`)
+    }
+  }
+
   const detailKey = projectDetailKey(category)
   const paths = detailKey ? LOCALE_SHARED_FIELDS[detailKey] : undefined
   if (!detailKey || !paths) return

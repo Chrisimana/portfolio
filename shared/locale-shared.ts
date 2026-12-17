@@ -1,7 +1,7 @@
 import type { ProjectDetailKey } from './constants.ts'
 
 /*
- * Field proyek yang isinya SAMA di semua bahasa: cukup diisi di tab ID, tab EN mengikuti
+ * Field proyek yang isinya SAMA di semua bahasa (Peran saya, Dataset, Nama metrik & Nilai): cukup diisi di tab ID, tab EN mengikuti
  * dan terkunci (Sveltia `i18n: duplicate`). Satu sumber untuk:
  * - public/admin/config.yml: field-field ini wajib `i18n: duplicate` (dicek check:cms);
  * - scripts/validate.ts: build gagal bila nilai di file EN berbeda dari file ID, atau
@@ -20,8 +20,15 @@ export const LOCALE_SHARED_FIELDS: Partial<Record<ProjectDetailKey, readonly str
   ],
 }
 
+/**
+ * Field "ikut ID" di tingkat atas proyek, berlaku di SEMUA bidang (ketujuh koleksi proyek).
+ * Mis. Peran saya: "Frontend Developer" sama di kedua bahasa.
+ */
+export const LOCALE_SHARED_PROJECT_FIELDS: readonly string[] = ['role']
+
 /** Label admin untuk pesan error (ID). */
 const FIELD_LABELS: Record<string, string> = {
+  'role': 'Peran saya',
   'dataset.name': 'Dataset → Nama dataset',
   'dataset.source': 'Dataset → Sumber',
   'dataset.url': 'Dataset → Link dataset',
@@ -58,11 +65,18 @@ export function sharedFieldIssues(
   idData: Record<string, unknown>,
   enData: Record<string, unknown>,
 ): SharedFieldIssue[] {
+  const issues: SharedFieldIssue[] = []
+  for (const key of LOCALE_SHARED_PROJECT_FIELDS) {
+    const a = idData[key]
+    const b = enData[key]
+    const label = FIELD_LABELS[key] ?? key
+    if (!same(a, b)) issues.push({ path: key, label, id: a, en: b, message: `${label} (${key}) harus sama dengan versi ID: ID ${show(a)}, EN ${show(b)}` })
+  }
+
   const paths = detailKey ? LOCALE_SHARED_FIELDS[detailKey] : undefined
-  if (!detailKey || !paths) return []
+  if (!detailKey || !paths) return issues
   const idDetail = idData[detailKey]
   const enDetail = enData[detailKey]
-  const issues: SharedFieldIssue[] = []
   const lists = new Set<string>()
 
   for (const path of paths) {

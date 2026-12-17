@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { projectSchema } from '~~/shared/content-schema'
-import { LOCALE_SHARED_FIELDS, sharedFieldIssues } from '~~/shared/locale-shared'
+import { LOCALE_SHARED_FIELDS, LOCALE_SHARED_PROJECT_FIELDS, sharedFieldIssues } from '~~/shared/locale-shared'
 
 /** Fikstur proyek Data Science (bukan konten asli). */
 const dsProject = (over: { dataset?: Record<string, unknown>, metrics?: Array<Record<string, unknown>> } = {}) => ({
@@ -23,6 +23,10 @@ describe('LOCALE_SHARED_FIELDS', () => {
     const dataset = ['dataset.name', 'dataset.source', 'dataset.url', 'dataset.size']
     expect(LOCALE_SHARED_FIELDS.dataAnalysis).toEqual(dataset)
     expect(LOCALE_SHARED_FIELDS.dataScience).toEqual([...dataset, 'metrics[].name', 'metrics[].value'])
+  })
+
+  it('Peran saya ikut ID di semua bidang', () => {
+    expect(LOCALE_SHARED_PROJECT_FIELDS).toEqual(['role'])
   })
 
   it('Keterangan metrik dan Periode dataset tetap diterjemahkan (tidak ikut ID)', () => {
@@ -82,6 +86,18 @@ describe('sharedFieldIssues', () => {
     const id = projectSchema.parse({ ...base, ...dsProject({ dataset: { url: '' } }) })
     const en = projectSchema.parse({ ...base, ...dsProject({ dataset: { url: undefined } }) })
     expect(sharedFieldIssues('dataScience', id, en)).toEqual([])
+  })
+
+  it.each(['web', 'dataScience', undefined] as const)('Peran saya berbeda terdeteksi di bidang mana pun (%s)', (key) => {
+    const id = { role: 'Frontend Developer & UI/UX Designer', ...dsProject() }
+    const en = { role: 'Front-End Developer', ...dsProject() }
+    expect(sharedFieldIssues(key, id, en).map(i => i.message)).toEqual([
+      'Peran saya (role) harus sama dengan versi ID: ID "Frontend Developer & UI/UX Designer", EN "Front-End Developer"',
+    ])
+    expect(sharedFieldIssues(key, id, { ...en, role: id.role })).toEqual([])
+    // Kosong di kedua bahasa = sama; terisi hanya di ID = berbeda.
+    expect(sharedFieldIssues(key, {}, {})).toEqual([])
+    expect(sharedFieldIssues(key, { role: 'Data Analyst' }, {}).map(i => i.path)).toEqual(['role'])
   })
 
   it('Analisis Data hanya membandingkan Dataset; bidang tanpa aturan tidak dicek', () => {

@@ -212,6 +212,17 @@ describe('checkCmsConfig mendeteksi ketidakcocokan', () => {
     expect(metrics.fields!.map(f => [f.name, f.i18n])).toEqual([['name', 'duplicate'], ['value', 'duplicate'], ['description', true]])
   })
 
+  it('Peran saya ikut ID di ketujuh koleksi proyek', () => {
+    const config = load()
+    for (const category of PROJECT_CATEGORIES) {
+      expect(field(collection(config, projectCollectionName(category)).fields!, 'role').i18n).toBe('duplicate')
+    }
+    // Alias YAML: satu perubahan berlaku di semua koleksi proyek, dan semuanya dilaporkan.
+    field(collection(config, 'projects-web').fields!, 'role').i18n = true
+    expect(checkCmsConfig(config)).toEqual(PROJECT_CATEGORIES.map(category =>
+      `${projectCollectionName(category)}.role: harus \`i18n: duplicate\` (cukup diisi di tab ID, tab EN mengikuti), di form true`))
+  })
+
   it('field ikut ID yang bisa diterjemahkan, atau induk yang dikunci, ditolak', () => {
     const config = load()
     const ds = field(collection(config, 'projects-data-science').fields!, 'dataScience')

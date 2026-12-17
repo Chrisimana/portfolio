@@ -156,9 +156,9 @@ describe('validasi konten', () => {
     }
   })
 
-  it('Dataset, Nama metrik, dan Nilai di file EN wajib sama dengan ID; jumlah metrik juga', async () => {
+  it('Peran saya, Dataset, Nama metrik, dan Nilai di file EN wajib sama dengan ID; jumlah metrik juga', async () => {
     // Pasangan fikstur Data Science milik test (bukan konten asli).
-    const ds = (locale: 'id' | 'en', size: string, metrics: string[]) => [
+    const ds = (locale: 'id' | 'en', size: string, metrics: string[], role = 'Data Scientist') => [
       '---',
       `title: Uji Metrik ${locale}`,
       'shortDescription: Proyek uji metrik.',
@@ -173,6 +173,7 @@ describe('validasi konten', () => {
       '  src: /uploads/projects/uji-validasi/cover.webp',
       '  alt: Sampul',
       'technologies: [uji-teknologi]',
+      `role: ${role}`,
       'dataScience:',
       '  problemStatement: Masalah uji.',
       '  taskType: classification',
@@ -208,6 +209,12 @@ describe('validasi konten', () => {
       expect(count).toMatchObject({ code: 1 })
       expect(count.stdout).toContain(`${enRel}: Metrik evaluasi (dataScience.metrics): jumlah item harus sama dengan versi ID: ID 2, EN 1`)
 
+      // Peran saya berbeda antara ID dan EN menggagalkan build.
+      await writeFile(enFile, ds('en', '100 baris', ['F1=0.92', 'Recall=78%'], 'Data Science Lead'))
+      const role = await run('node', [validateScript], { cwd: sandbox }).catch(e => e)
+      expect(role).toMatchObject({ code: 1 })
+      expect(role.stdout).toContain(`${enRel}: Peran saya (role) harus sama dengan versi ID: ID "Data Scientist", EN "Data Science Lead"`)
+
       // Koma desimal di Nilai metrik menggagalkan build, di ID maupun EN, dengan contoh perbaikan.
       await writeFile(idFile, ds('id', '100 baris', ['F1=0,92', 'Recall=95,3%']))
       await writeFile(enFile, ds('en', '100 baris', ['F1=0,92', 'Recall=95,3%']))
@@ -228,7 +235,7 @@ describe('validasi konten', () => {
       await rm(idFile, { force: true })
       await rm(enFile, { force: true })
     }
-  })
+  }, 60_000) // validate dijalankan 6 kali
 
   it('tanggal selesai sebelum tanggal mulai ditolak', async () => {
     const target = join(sandbox, 'content/id/education/contoh-sma.md')
